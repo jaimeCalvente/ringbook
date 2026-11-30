@@ -1,0 +1,129 @@
+{
+  "id": "valencia-01-complete-appointment",
+  "profile": "dental-clinic-valencia",
+  "title": "Cleaning appointment, mobile number given",
+  "call": {
+    "caller": "+34 960 000 377",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-23T10:05:00+01:00",
+    "duration_seconds": 104
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.3,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Pablo."
+      },
+      {
+        "start": 4.9,
+        "end": 11.1,
+        "speaker": "caller",
+        "text": "Buenos días. Quería pedir cita para una limpieza, hace más de un año que no me la hago."
+      },
+      {
+        "start": 11.7,
+        "end": 14.8,
+        "speaker": "staff",
+        "text": "Muy bien. ¿Es usted paciente de la clínica?"
+      },
+      {
+        "start": 15.4,
+        "end": 19.3,
+        "speaker": "caller",
+        "text": "No, es la primera vez. Me llamo Lucía Martínez Ortega."
+      },
+      {
+        "start": 19.9,
+        "end": 27.2,
+        "speaker": "staff",
+        "text": "Encantado, Lucía. Para limpieza tengo hueco el jueves a las cinco de la tarde o el viernes a las diez."
+      },
+      {
+        "start": 27.8,
+        "end": 31.4,
+        "speaker": "caller",
+        "text": "El jueves a las cinco de la tarde me viene genial."
+      },
+      {
+        "start": 32.0,
+        "end": 38.6,
+        "speaker": "staff",
+        "text": "Perfecto, le dejo la cita el jueves a las cinco de la tarde. ¿Me da un teléfono de contacto?"
+      },
+      {
+        "start": 39.2,
+        "end": 41.4,
+        "speaker": "caller",
+        "text": "Sí, mi móvil es el 600 000 214."
+      },
+      {
+        "start": 42.0,
+        "end": 45.8,
+        "speaker": "staff",
+        "text": "Apuntado. Le enviaremos un recordatorio el día antes."
+      },
+      {
+        "start": 46.4,
+        "end": 48.8,
+        "speaker": "caller",
+        "text": "Sí, perfecto, ahí estaré. Gracias."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Lucía Martínez Ortega, paciente nueva, pide una limpieza. Cita el jueves a las 17:00.",
+        "confirmation": {
+          "caller_quote": "El jueves a las cinco de la tarde me viene genial.",
+          "staff_quote": "Perfecto, le dejo la cita el jueves a las cinco de la tarde."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Lucía Martínez Ortega",
+          "quote": "Me llamo Lucía Martínez Ortega."
+        },
+        "phone": {
+          "value": "600 000 214",
+          "quote": "mi móvil es el 600 000 214"
+        },
+        "reason": {
+          "value": "cleaning",
+          "quote": "Quería pedir cita para una limpieza"
+        },
+        "appointment": {
+          "value": "2026-11-26 17:00",
+          "quote": "El jueves a las cinco de la tarde me viene genial."
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "name": "Lucía Martínez Ortega",
+      "phone": "+34600000214",
+      "reason": "cleaning",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "17:00",
+        "end": null
+      }
+    }
+  }
+}

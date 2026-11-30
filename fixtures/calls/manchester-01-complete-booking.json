@@ -1,0 +1,117 @@
+{
+  "id": "manchester-01-complete-booking",
+  "profile": "hair-salon-manchester",
+  "title": "Cut and finish with a named stylist",
+  "call": {
+    "caller": "+44 7700 900417",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-24T10:20:00+00:00",
+    "duration_seconds": 82
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.2,
+        "speaker": "staff",
+        "text": "Whitlock Hair, Daniel speaking."
+      },
+      {
+        "start": 2.8,
+        "end": 9.9,
+        "speaker": "caller",
+        "text": "Hi, it's Chloe Barnes. I'd like to book a cut and finish with Megan if she's got anything this week."
+      },
+      {
+        "start": 10.5,
+        "end": 16.9,
+        "speaker": "staff",
+        "text": "Let me have a look. Megan's free Thursday at half five, or Saturday at quarter past nine."
+      },
+      {
+        "start": 17.5,
+        "end": 20.3,
+        "speaker": "caller",
+        "text": "Thursday at half five would be perfect."
+      },
+      {
+        "start": 20.9,
+        "end": 28.4,
+        "speaker": "staff",
+        "text": "Lovely, that's you booked in with Megan on Thursday at half five. It's £42 for a cut and finish with her."
+      },
+      {
+        "start": 29.0,
+        "end": 33.1,
+        "speaker": "caller",
+        "text": "Great, thank you. My mobile's 07700 900417 if you need it."
+      },
+      {
+        "start": 33.7,
+        "end": 36.0,
+        "speaker": "staff",
+        "text": "Got it. See you Thursday, Chloe."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Chloe Barnes booked a cut and finish with Megan on Thursday at 17:30, quoted £42.",
+        "confirmation": {
+          "caller_quote": "Thursday at half five would be perfect.",
+          "staff_quote": "Lovely, that's you booked in with Megan on Thursday at half five."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Chloe Barnes",
+          "quote": "it's Chloe Barnes"
+        },
+        "phone": {
+          "value": "07700 900417",
+          "quote": "My mobile's 07700 900417 if you need it."
+        },
+        "service": {
+          "value": "cut",
+          "quote": "I'd like to book a cut and finish with Megan"
+        },
+        "stylist": {
+          "value": "Megan",
+          "quote": "I'd like to book a cut and finish with Megan"
+        },
+        "appointment": {
+          "value": "2026-11-26 17:30",
+          "quote": "Thursday at half five would be perfect."
+        },
+        "price": {
+          "value": "42",
+          "quote": "It's £42 for a cut and finish with her."
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "name": "Chloe Barnes",
+      "phone": "+447700900417",
+      "service": "cut",
+      "stylist": "Megan",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "17:30",
+        "end": null
+      },
+      "price": "42.00 GBP"
+    }
+  }
+}

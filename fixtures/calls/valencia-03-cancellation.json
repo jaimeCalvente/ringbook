@@ -1,0 +1,64 @@
+{
+  "id": "valencia-03-cancellation",
+  "profile": "dental-clinic-valencia",
+  "title": "Patient cancels a check-up",
+  "call": {
+    "caller": "+34 600 000 488",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-24T09:50:00+01:00",
+    "duration_seconds": 47
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días."
+      },
+      {
+        "start": 3.6,
+        "end": 11.7,
+        "speaker": "caller",
+        "text": "Buenos días, soy Carmen Ruiz. Tenía cita el viernes para la revisión y tengo que anularla, me ha surgido un viaje."
+      },
+      {
+        "start": 12.3,
+        "end": 16.4,
+        "speaker": "staff",
+        "text": "No se preocupe, Carmen. ¿Quiere que le busquemos otro día?"
+      },
+      {
+        "start": 17.0,
+        "end": 19.9,
+        "speaker": "caller",
+        "text": "Mejor la llamo yo cuando vuelva, gracias."
+      },
+      {
+        "start": 20.5,
+        "end": 23.6,
+        "speaker": "staff",
+        "text": "Muy bien, la anulamos. Que tenga buen viaje."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "cancellation",
+        "summary": "Carmen Ruiz anula su revisión del viernes por un viaje. Llamará ella para una nueva cita.",
+        "confirmation": null
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "cancellation",
+    "outcome": "needs_staff",
+    "fields": {}
+  }
+}

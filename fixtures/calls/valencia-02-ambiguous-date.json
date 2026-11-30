@@ -1,0 +1,117 @@
+{
+  "id": "valencia-02-ambiguous-date",
+  "profile": "dental-clinic-valencia",
+  "title": "Toothache, Tuesday or Wednesday morning",
+  "call": {
+    "caller": "+34 600 000 362",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-23T12:30:00+01:00",
+    "duration_seconds": 71
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.6,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, dígame."
+      },
+      {
+        "start": 3.2,
+        "end": 9.6,
+        "speaker": "caller",
+        "text": "Hola, buenas. Me duele mucho una muela desde el fin de semana y quería que me la miraran."
+      },
+      {
+        "start": 10.2,
+        "end": 13.1,
+        "speaker": "staff",
+        "text": "Vaya, lo siento. ¿Cuándo le vendría bien?"
+      },
+      {
+        "start": 13.7,
+        "end": 17.8,
+        "speaker": "caller",
+        "text": "Pues el martes o el miércoles por la mañana, me da igual."
+      },
+      {
+        "start": 18.4,
+        "end": 23.8,
+        "speaker": "staff",
+        "text": "De acuerdo, le reservo un hueco y le mandamos un mensaje con la hora exacta."
+      },
+      {
+        "start": 24.4,
+        "end": 26.6,
+        "speaker": "caller",
+        "text": "Vale, perfecto, muchas gracias."
+      },
+      {
+        "start": 27.2,
+        "end": 28.8,
+        "speaker": "staff",
+        "text": "¿Su nombre, por favor?"
+      },
+      {
+        "start": 29.4,
+        "end": 30.9,
+        "speaker": "caller",
+        "text": "Javier Gómez."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Javier Gómez tiene dolor de muelas y puede venir el martes o el miércoles por la mañana. La clínica le enviará la hora por mensaje.",
+        "confirmation": {
+          "caller_quote": "Vale, perfecto, muchas gracias.",
+          "staff_quote": "De acuerdo, le reservo un hueco y le mandamos un mensaje con la hora exacta."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Javier Gómez",
+          "quote": "Javier Gómez."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "pain",
+          "quote": "Me duele mucho una muela"
+        },
+        "appointment": {
+          "value": "2026-11-24 09:30",
+          "quote": "el martes o el miércoles por la mañana"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "needs_staff",
+    "reasons_include": [
+      "Appointment rejected"
+    ],
+    "fields": {
+      "name": "Javier Gómez",
+      "phone": "+34600000362",
+      "reason": "pain",
+      "appointment": null
+    }
+  },
+  "notes": "The recorded extraction picks Tuesday although two days were named."
+}

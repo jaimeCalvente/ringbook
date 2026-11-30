@@ -1,0 +1,151 @@
+{
+  "id": "berlin-01-complete-booking",
+  "profile": "appliance-repair-berlin",
+  "title": "Washing machine repair, everything agreed",
+  "call": {
+    "caller": "+49 151 99990311",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T09:14:00+01:00",
+    "duration_seconds": 118
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.9,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Morgen, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 5.5,
+        "end": 12.4,
+        "speaker": "caller",
+        "text": "Guten Morgen, Hoffmann hier, Katrin Hoffmann. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+      },
+      {
+        "start": 13.0,
+        "end": 16.9,
+        "speaker": "staff",
+        "text": "Oh, das ist ärgerlich. Was für ein Gerät ist das denn?"
+      },
+      {
+        "start": 17.5,
+        "end": 23.3,
+        "speaker": "caller",
+        "text": "Eine Bosch, ungefähr acht Jahre alt. Sie bleibt mit Wasser in der Trommel stehen."
+      },
+      {
+        "start": 23.9,
+        "end": 29.4,
+        "speaker": "staff",
+        "text": "Das ist oft die Laugenpumpe oder ein Fremdkörper. Wo steht die Maschine denn?"
+      },
+      {
+        "start": 30.0,
+        "end": 34.6,
+        "speaker": "caller",
+        "text": "Kastanienallee 41, 10435 Berlin, im dritten Stock, Seitenflügel."
+      },
+      {
+        "start": 35.2,
+        "end": 45.8,
+        "speaker": "staff",
+        "text": "Alles klar. Die Anfahrt kostet 59 Euro, die Reparatur rechnet der Techniker vor Ort ab. Ich hätte Mittwochvormittag zwischen acht und zwölf Uhr frei."
+      },
+      {
+        "start": 46.4,
+        "end": 50.1,
+        "speaker": "caller",
+        "text": "Mittwochvormittag zwischen acht und zwölf, das geht."
+      },
+      {
+        "start": 50.7,
+        "end": 59.8,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie für Mittwoch zwischen acht und zwölf Uhr ein. Erreichen wir Sie unter der Nummer, mit der Sie gerade anrufen?"
+      },
+      {
+        "start": 60.4,
+        "end": 64.3,
+        "speaker": "caller",
+        "text": "Ja, das ist mein Handy. Das passt mir gut, vielen Dank."
+      },
+      {
+        "start": 64.9,
+        "end": 71.3,
+        "speaker": "staff",
+        "text": "Gern, Frau Hoffmann. Der Techniker ruft etwa eine halbe Stunde vorher an. Auf Wiederhören."
+      },
+      {
+        "start": 71.9,
+        "end": 73.4,
+        "speaker": "caller",
+        "text": "Auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Frau Hoffmann meldet eine Waschmaschine, die nicht mehr abpumpt. Termin am Mittwochvormittag zwischen 8 und 12 Uhr vereinbart.",
+        "confirmation": {
+          "caller_quote": "Das passt mir gut, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie für Mittwoch zwischen acht und zwölf Uhr ein."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Katrin Hoffmann",
+          "quote": "Hoffmann hier, Katrin Hoffmann"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Kastanienallee 41, 10435 Berlin",
+          "quote": "Kastanienallee 41, 10435 Berlin"
+        },
+        "appliance": {
+          "value": "washing_machine",
+          "quote": "Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "fault": {
+          "value": "pumpt das Wasser nicht mehr ab",
+          "quote": "Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "appointment": {
+          "value": "2026-11-25 08:00-12:00",
+          "quote": "Mittwochvormittag zwischen acht und zwölf, das geht."
+        },
+        "callout_fee": {
+          "value": "59",
+          "quote": "Die Anfahrt kostet 59 Euro"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "name": "Katrin Hoffmann",
+      "phone": "+4915199990311",
+      "address": "Kastanienallee 41, 10435 Berlin",
+      "appliance": "washing_machine",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "08:00",
+        "end": "12:00"
+      },
+      "callout_fee": "59.00 EUR"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+# Intake for a small employment and tenancy law firm in Hamburg. Ringbook never books
+# here (book_on is empty): every new enquiry goes to a lawyer, who decides whether to take it.
+id: law-firm-hamburg
+business_name: Kanzlei Albers Voss
+business_kind: law firm intake
+languages: [de]
+timezone: Europe/Berlin
+phone_region: DE
+opening_hours:
+  mon: ["09:00-17:00"]
+  tue: ["09:00-17:00"]
+  wed: ["09:00-17:00"]
+  thu: ["09:00-17:00"]
+  fri: ["09:00-14:00"]
+
+recording:
+  mode: consent_first
+  consent_prompt:
+    de: >-
+      Kanzlei Albers Voss. Wir möchten dieses Gespräch aufzeichnen, damit Ihr Anliegen
+      vollständig bei der zuständigen Anwältin ankommt. Wenn Sie einverstanden sind,
+      drücken Sie bitte die 1. Sonst bleiben Sie einfach dran.
+
+call_types:
+  new_enquiry:
+    description: >-
+      Someone who is not yet a client describes a legal problem and wants advice or
+      representation, for example after a dismissal or a dispute with a landlord.
+    extract: true
+  existing_matter:
+    description: A current client calls about their case, a document or a deadline.
+  professional:
+    description: A court, another law firm, an insurer or an authority calls about a case.
+  spam:
+    description: Sales calls, recorded messages, wrong numbers and silent calls.
+    ignore: true
+book_on: []
+
+fields:
+  - name: name
+    type: text
+    description: The caller's full name.
+    required: true
+  - name: phone
+    type: phone
+    description: A callback number.
+    required: true
+    caller_id_fallback: true
+  - name: area_of_law
+    type: choice
+    description: The area of law the problem belongs to.
+    required: true
+    options:
+      - value: employment
+        label: Arbeitsrecht
+        keywords: [kündigung, gekündigt, arbeitgeber, arbeitsvertrag, abmahnung, arbeitsrecht]
+      - value: tenancy
+        label: Mietrecht
+        keywords: [vermieter, mieterhöhung, mietvertrag, nebenkosten, eigenbedarf, mietrecht]
+      - value: other
+        label: Sonstiges
+        keywords: [sonstiges, anderes thema]
+  - name: deadline
+    type: text
+    description: Any deadline the caller mentions, such as the date a dismissal letter arrived, in their words.
+  - name: matter
+    type: text
+    description: A short description of the problem in the caller's words.
+
+destination:
+  type: builtin
+
+notifications:
+  email_to: [sekretariat@kanzlei-albers-voss.test]
+
+retention:
+  audio_hours: 24
+  transcript_days: 14
+  record_days: 60
+
+spam:
+  min_duration_seconds: 6
+
+telephony:
+  staff_numbers: ["+49 40 9999 0201"]
+
+model_privacy:
+  mode: local_only

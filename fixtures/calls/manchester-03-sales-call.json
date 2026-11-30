@@ -1,0 +1,64 @@
+{
+  "id": "manchester-03-sales-call",
+  "profile": "hair-salon-manchester",
+  "title": "Marketing agency cold call",
+  "call": {
+    "caller": "+44 20 7946 0321",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-26T11:30:00+00:00",
+    "duration_seconds": 41
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.2,
+        "speaker": "staff",
+        "text": "Whitlock Hair, Daniel speaking."
+      },
+      {
+        "start": 2.8,
+        "end": 12.5,
+        "speaker": "caller",
+        "text": "Hi there, is that the owner? I'm calling from a digital marketing agency, we help salons get to the top of Google and fill their chairs."
+      },
+      {
+        "start": 13.1,
+        "end": 15.7,
+        "speaker": "staff",
+        "text": "Sorry, we're not interested, thanks."
+      },
+      {
+        "start": 16.3,
+        "end": 22.5,
+        "speaker": "caller",
+        "text": "It'll only take two minutes, we've got a special offer this month for local businesses."
+      },
+      {
+        "start": 23.1,
+        "end": 24.7,
+        "speaker": "staff",
+        "text": "No thank you. Bye now."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spam",
+        "summary": "Sales call from a marketing agency.",
+        "confirmation": null
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "spam",
+    "outcome": "ignored",
+    "fields": {}
+  }
+}

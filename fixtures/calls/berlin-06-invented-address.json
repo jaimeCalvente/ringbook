@@ -1,0 +1,136 @@
+{
+  "id": "berlin-06-invented-address",
+  "profile": "appliance-repair-berlin",
+  "title": "The model makes up a house number",
+  "call": {
+    "caller": "+49 172 99990461",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-26T09:40:00+01:00",
+    "duration_seconds": 88
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.2,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, Brandt."
+      },
+      {
+        "start": 2.8,
+        "end": 10.4,
+        "speaker": "caller",
+        "text": "Hallo, Neumann. Mein Herd geht nicht mehr, also das Kochfeld schon, aber der Backofen wird nicht mehr warm."
+      },
+      {
+        "start": 11.0,
+        "end": 16.0,
+        "speaker": "staff",
+        "text": "Dann ist es vermutlich die Heizung oder der Thermostat. Wo wohnen Sie?"
+      },
+      {
+        "start": 16.6,
+        "end": 24.5,
+        "speaker": "caller",
+        "text": "In Friedrichshain, in der Boxhagener Straße. Die Hausnummer schreibe ich Ihnen noch, das Klingelschild ist neu."
+      },
+      {
+        "start": 25.1,
+        "end": 28.6,
+        "speaker": "staff",
+        "text": "Gut. Ich kann Ihnen Freitag um zehn Uhr anbieten."
+      },
+      {
+        "start": 29.2,
+        "end": 30.8,
+        "speaker": "caller",
+        "text": "Freitag um zehn passt."
+      },
+      {
+        "start": 31.4,
+        "end": 36.2,
+        "speaker": "staff",
+        "text": "Dann haben Sie den Termin am Freitag um zehn Uhr. Ihr Vorname noch?"
+      },
+      {
+        "start": 36.8,
+        "end": 38.3,
+        "speaker": "caller",
+        "text": "Julia."
+      },
+      {
+        "start": 38.9,
+        "end": 41.3,
+        "speaker": "staff",
+        "text": "Danke, Frau Neumann, bis Freitag."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Frau Neumann meldet einen Backofen, der nicht mehr heizt. Termin am Freitag um 10 Uhr, Hausnummer fehlt noch.",
+        "confirmation": {
+          "caller_quote": "Freitag um zehn passt.",
+          "staff_quote": "Dann haben Sie den Termin am Freitag um zehn Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Julia Neumann",
+          "quote": "Neumann ... Julia."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Boxhagener Straße 88, 10245 Berlin",
+          "quote": "in der Boxhagener Straße 88"
+        },
+        "appliance": {
+          "value": "oven",
+          "quote": "der Backofen wird nicht mehr warm"
+        },
+        "fault": {
+          "value": "Backofen wird nicht mehr warm",
+          "quote": "der Backofen wird nicht mehr warm"
+        },
+        "appointment": {
+          "value": "2026-11-27 10:00",
+          "quote": "Freitag um zehn passt."
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "reasons_include": [
+      "Address rejected"
+    ],
+    "fields": {
+      "name": "Julia Neumann",
+      "phone": "+4917299990461",
+      "address": null,
+      "appliance": "oven",
+      "appointment": {
+        "date": "2026-11-27",
+        "start": "10:00",
+        "end": null
+      }
+    }
+  },
+  "notes": "The recorded extraction invents a house number and postcode. The check must reject the address."
+}

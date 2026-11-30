@@ -1,0 +1,98 @@
+# A small dental clinic in Valencia with split opening hours. Calls are answered in Spanish.
+# Health data, so recordings are short-lived and only made after the caller agrees.
+id: dental-clinic-valencia
+business_name: Clínica Dental Marqués Soler
+business_kind: dental clinic
+languages: [es]
+timezone: Europe/Madrid
+phone_region: ES
+opening_hours:
+  mon: ["09:30-14:00", "16:00-20:00"]
+  tue: ["09:30-14:00", "16:00-20:00"]
+  wed: ["09:30-14:00", "16:00-20:00"]
+  thu: ["09:30-14:00", "16:00-20:00"]
+  fri: ["09:30-14:30"]
+
+recording:
+  mode: consent_first
+  consent_prompt:
+    es: >-
+      Clínica Dental Marqués Soler. Para gestionar su cita podemos grabar esta llamada.
+      Si está de acuerdo, pulse 1. Si no, espere y le atenderemos sin grabar.
+
+call_types:
+  new_appointment:
+    description: >-
+      The caller (or a relative) asks for a new appointment for a check-up, cleaning, pain,
+      orthodontics or any other treatment, and a date is discussed.
+    extract: true
+  reschedule:
+    description: The caller wants to move an appointment they already have.
+  cancellation:
+    description: The caller wants to cancel an appointment they already have.
+  treatment_question:
+    description: >-
+      The caller is a current patient asking about their treatment, a quote, a prescription
+      or how they feel after a visit.
+  enquiry:
+    description: General questions about prices, insurance companies accepted, location or opening hours.
+  spam:
+    description: Sales calls, surveys, recorded messages, wrong numbers and silent calls.
+    ignore: true
+book_on: [new_appointment]
+
+fields:
+  - name: name
+    type: text
+    description: Full name of the patient (not of the person calling, if different).
+    required: true
+  - name: phone
+    type: phone
+    description: Contact phone number for the patient.
+    required: true
+    caller_id_fallback: true
+  - name: reason
+    type: choice
+    description: The reason for the visit.
+    required: true
+    options:
+      - value: checkup
+        label: Revisión
+        keywords: [revisión, revision, chequeo]
+      - value: cleaning
+        label: Limpieza
+        keywords: [limpieza]
+      - value: pain
+        label: Dolor o urgencia
+        keywords: [dolor, duele, urgencia, flemón, muela rota]
+      - value: orthodontics
+        label: Ortodoncia
+        keywords: [ortodoncia, brackets, invisalign]
+  - name: appointment
+    type: date_window
+    description: The appointment date and time that was agreed.
+    required: true
+  - name: notes
+    type: text
+    description: Anything the dentist should know before the visit, in the caller's words.
+
+destination:
+  type: builtin
+  default_duration_minutes: 30
+
+notifications:
+  email_to: [recepcion@clinicamarquessoler.test]
+
+retention:
+  audio_hours: 24
+  transcript_days: 7
+  record_days: 90
+
+spam:
+  min_duration_seconds: 6
+
+telephony:
+  staff_numbers: ["+34 960 000 101"]
+
+model_privacy:
+  mode: local_only

@@ -1,0 +1,148 @@
+{
+  "id": "berlin-02-missing-address",
+  "profile": "appliance-repair-berlin",
+  "title": "Dishwasher booked, but the address was never given",
+  "call": {
+    "caller": "+49 176 99990187",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T11:02:00+01:00",
+    "duration_seconds": 96
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.0,
+        "speaker": "unknown",
+        "text": "Kühn Hausgeräteservice, Brandt am Apparat."
+      },
+      {
+        "start": 3.6,
+        "end": 12.0,
+        "speaker": "unknown",
+        "text": "Ja, hallo, Yılmaz mein Name. Unsere Spülmaschine zeigt seit gestern den Fehler E24 und das Wasser bleibt unten stehen."
+      },
+      {
+        "start": 12.6,
+        "end": 17.8,
+        "speaker": "unknown",
+        "text": "E24 ist meistens der Ablauf. Das schauen wir uns an. Wann passt es Ihnen?"
+      },
+      {
+        "start": 18.4,
+        "end": 22.0,
+        "speaker": "unknown",
+        "text": "Am besten Donnerstag, nachmittags bin ich zu Hause."
+      },
+      {
+        "start": 22.6,
+        "end": 25.5,
+        "speaker": "unknown",
+        "text": "Donnerstag um 14 Uhr könnte ich anbieten."
+      },
+      {
+        "start": 26.1,
+        "end": 29.2,
+        "speaker": "unknown",
+        "text": "Donnerstag um 14 Uhr, ja, das machen wir so."
+      },
+      {
+        "start": 29.8,
+        "end": 33.8,
+        "speaker": "unknown",
+        "text": "Gut, dann ist das fest eingetragen. Wie ist die Adresse?"
+      },
+      {
+        "start": 34.4,
+        "end": 42.5,
+        "speaker": "unknown",
+        "text": "Die schicke ich Ihnen gleich per SMS, ich habe die neue Hausnummer gerade nicht im Kopf, wir sind erst umgezogen."
+      },
+      {
+        "start": 43.1,
+        "end": 45.2,
+        "speaker": "unknown",
+        "text": "Kein Problem. Und Ihr Vorname?"
+      },
+      {
+        "start": 45.8,
+        "end": 47.4,
+        "speaker": "unknown",
+        "text": "Mehmet. Mehmet Yılmaz."
+      },
+      {
+        "start": 48.0,
+        "end": 50.5,
+        "speaker": "unknown",
+        "text": "Danke, Herr Yılmaz. Bis Donnerstag."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Herr Yılmaz meldet einen Geschirrspüler mit Fehler E24. Termin am Donnerstag um 14 Uhr, die Adresse will er per SMS schicken.",
+        "confirmation": {
+          "caller_quote": "Donnerstag um 14 Uhr, ja, das machen wir so.",
+          "staff_quote": "Gut, dann ist das fest eingetragen."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Mehmet Yılmaz",
+          "quote": "Mehmet. Mehmet Yılmaz."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": null,
+          "quote": null
+        },
+        "appliance": {
+          "value": "dishwasher",
+          "quote": "Unsere Spülmaschine zeigt seit gestern den Fehler E24"
+        },
+        "fault": {
+          "value": "zeigt seit gestern den Fehler E24",
+          "quote": "Unsere Spülmaschine zeigt seit gestern den Fehler E24"
+        },
+        "appointment": {
+          "value": "2026-11-26 14:00",
+          "quote": "Donnerstag um 14 Uhr, ja, das machen wir so."
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "reasons_include": [
+      "Address missing"
+    ],
+    "fields": {
+      "name": "Mehmet Yılmaz",
+      "phone": "+4917699990187",
+      "address": null,
+      "appliance": "dishwasher",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "14:00",
+        "end": null
+      }
+    }
+  },
+  "notes": "Recorded by an on-site phone system on one channel, so speakers are not labelled."
+}

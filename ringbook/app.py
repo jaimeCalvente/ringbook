@@ -1,0 +1,779 @@
+"""The HTTP side: telephony webhooks, the staff JSON API and the staff desk pages."""
+
+import hashlib
+import hmac
+import json
+import logging
+import re
+import secrets
+import threading
+import time
+from collections import deque
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
+from threading import Lock
+from typing import Annotated
+
+from fastapi import (
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from . import staff as staff_actions, subjects
+from .audit import audit, entries
+from .evidence import Transcript
+from .fixtures import call_kwargs, recent_shift
+from .pipeline import Stop, audio_path, ingest
+from .privacy import install_log_masking, mask_number
+from .profiles import ROOT, all_profiles
+from .retention import purge
+from .services import Workspace
+from .signing import verify
+from .store import STATES, connect, now_iso
+from .telephony import twilio
+from .telephony.upload import ingest_folder, parse_start, upload_message
+from .users import DEMO_USERS, authenticate, seed_demo_users
+
+log = logging.getLogger("ringbook")
+STATIC = ROOT / "ringbook" / "static"
+COOKIE = "ringbook_session"
+SESSION_SECONDS = 10 * 3600
+JSON_LIMIT = 64 * 1024
+UPLOAD_LIMIT = 50 * 1024 * 1024
+DEMO_PASSWORD = "ringbook-demo"
+WORK_INTERVAL = 30
+RETENTION_INTERVAL = 3600
+PAGES = ("/", "/sign-in", "/inbox", "/calls", "/bookings", "/overview", "/privacy", "/settings")
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Login(Input):
+    username: str = Field(max_length=32)
+    password: str = Field(max_length=200)
+
+
+class FieldChanges(Input):
+    fields: dict[str, str | dict | None]
+
+
+class Resolution(Input):
+    resolution: str
+
+
+class SubjectRequest(Input):
+    phone: str = Field(min_length=5, max_length=40)
+    include_audio: bool = False
+
+
+class SubjectDeletion(Input):
+    phone: str = Field(min_length=5, max_length=40)
+    include_bookings: bool = False
+    confirm: bool
+
+
+class ProfileChoice(Input):
+    profile: str = Field(max_length=80)
+
+
+def create_app(settings=None, *, services=None, start_worker=True):
+    if services is None:
+        from .config import Settings
+
+        workspace = Workspace(settings or Settings.from_env())
+    else:
+        workspace = Workspace(services.settings, services)
+    settings = workspace.settings
+    install_log_masking()
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        install_log_masking(logging.getLogger(name))
+    secret = settings.secret_key
+    revoked: dict[str, float] = {}
+    buckets: dict[tuple[str, str], deque] = {}
+    rate_lock = Lock()
+    stop = threading.Event()
+
+    if settings.seed:
+        languages = DEMO_USERS if settings.demo else [workspace.active.profile.language]
+        seed_demo_users(settings.db_path, languages, DEMO_PASSWORD)
+    if settings.key_file:
+        log.warning("No RINGBOOK_ENCRYPTION_KEYS set: using the key in %s. Keep it out of backups of the "
+                    "data folder, or set the variable.", settings.key_file)
+
+    def worker():
+        last_retention = 0.0
+        while not stop.wait(WORK_INTERVAL if last_retention else 1):
+            try:
+                if settings.watch_dir and settings.watch_dir.exists():
+                    ingest_folder(workspace.active, settings.watch_dir)
+                for profile_id in workspace.profiles_with_calls():
+                    pipeline = workspace.pipeline(profile_id)
+                    for call_id in pipeline.pending():
+                        pipeline.run(call_id)
+                if time.time() - last_retention >= RETENTION_INTERVAL:
+                    for profile_id in workspace.profiles_with_calls():
+                        purge(workspace.get(profile_id))
+                    last_retention = time.time()
+            except Exception:
+                log.exception("Background work failed; trying again shortly")
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        thread = None
+        if start_worker:
+            thread = threading.Thread(target=worker, name="ringbook-worker", daemon=True)
+            thread.start()
+        yield
+        stop.set()
+        if thread:
+            thread.join(timeout=5)
+
+    app = FastAPI(title="Ringbook", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts, www_redirect=False)
+    app.state.workspace = workspace
+
+    # Sessions and request checks ---------------------------------------------
+
+    def sign(message):
+        return hmac.new(secret, message.encode(), hashlib.sha256).hexdigest()
+
+    def read_session(token):
+        parts = token.split(".")
+        if len(parts) != 4:
+            return None
+        username, expiry, nonce, signature = parts
+        message = f"{username}.{expiry}.{nonce}"
+        if not (expiry.isdigit() and int(expiry) >= time.time() and nonce not in revoked
+                and hmac.compare_digest(signature, sign(message))):
+            return None
+        with connect(settings.db_path) as conn:
+            row = conn.execute("SELECT username, display_name, role FROM users WHERE username=?",
+                               (username,)).fetchone()
+        return {**dict(row), "nonce": nonce, "expiry": int(expiry)} if row else None
+
+    def csrf_token(nonce):
+        return sign(f"csrf.{nonce}")
+
+    def rate_limit(request, name, count, window):
+        key = (name, request.client.host if request.client else "unknown")
+        now = time.monotonic()
+        with rate_lock:
+            history = buckets.setdefault(key, deque())
+            while history and history[0] <= now - window:
+                history.popleft()
+            if len(history) >= count:
+                raise HTTPException(429, "Too many attempts. Try again shortly.", headers={"Retry-After": str(window)})
+            history.append(now)
+
+    def current_user(request: Request):
+        user = read_session(request.cookies.get(COOKIE, ""))
+        if not user:
+            raise HTTPException(401, "Sign in first.")
+        if request.method not in {"GET", "HEAD"}:
+            supplied = request.headers.get("x-csrf-token", "")
+            if not hmac.compare_digest(supplied, csrf_token(user["nonce"])):
+                raise HTTPException(403, "Missing or wrong CSRF token. Reload the page.")
+        return user
+
+    def admin_user(user=Depends(current_user)):
+        if user["role"] != "admin":
+            raise HTTPException(403, "Only an admin can do this.")
+        return user
+
+    Staff = Annotated[dict, Depends(current_user)]
+    Admin = Annotated[dict, Depends(admin_user)]
+
+    @app.middleware("http")
+    async def safeguards(request: Request, call_next):
+        path = request.url.path
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            if path.startswith("/api/"):
+                supplied = request.headers.get("origin")
+                if (supplied and supplied != settings.public_url and supplied != str(request.base_url).rstrip("/")) \
+                        or request.headers.get("sec-fetch-site") == "cross-site":
+                    return JSONResponse({"detail": "Cross-site requests are blocked."}, status_code=403)
+            ceiling = UPLOAD_LIMIT if path == "/telephony/upload" else JSON_LIMIT
+            length = request.headers.get("content-length")
+            if length and (not length.isdigit() or int(length) > ceiling):
+                return JSONResponse({"detail": "Request is too large."}, status_code=413)
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > ceiling:
+                    return JSONResponse({"detail": "Request is too large."}, status_code=413)
+            request._body = bytes(body)
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; "
+            "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        )
+        if settings.secure_cookies:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        if path.startswith(("/api/", "/telephony/")):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def run_in_background(tasks: BackgroundTasks, profile_id, call_id):
+        tasks.add_task(workspace.pipeline(profile_id).run, call_id)
+
+    def guarded(action, *args):
+        try:
+            return action(*args)
+        except staff_actions.ActionRefused as error:
+            raise HTTPException(409, str(error)) from None
+        except Stop:
+            raise HTTPException(409, "The call changed while you were working on it. Reload it.") from None
+
+    # Pages -------------------------------------------------------------------
+
+    @app.get("/health")
+    def health():
+        with connect(settings.db_path) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ok"}
+
+    def page():
+        return FileResponse(STATIC / "index.html")
+
+    for path in PAGES:
+        app.add_api_route(path, page, methods=["GET"], include_in_schema=False)
+
+    @app.get("/calls/{call_id}")
+    @app.get("/inbox/{call_id}")
+    def call_page(call_id: str):
+        return page()
+
+    @app.get("/static/{name}")
+    def static(name: str):
+        path = STATIC / name
+        if not re.fullmatch(r"[a-z0-9-]+\.(css|js|svg)", name) or not path.exists():
+            raise HTTPException(404)
+        return FileResponse(path)
+
+    @app.get("/static/fonts/{name}")
+    def font(name: str):
+        path = STATIC / "fonts" / name
+        if not re.fullmatch(r"[a-z0-9-]+\.woff2", name) or not path.exists():
+            raise HTTPException(404)
+        return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+    # Sessions ----------------------------------------------------------------
+
+    @app.post("/api/login")
+    def login(payload: Login, request: Request, response: Response):
+        rate_limit(request, "login", 10, 300)
+        user = authenticate(settings.db_path, payload.username.strip().lower(), payload.password)
+        if not user:
+            raise HTTPException(401, "Wrong username or password.")
+        nonce = secrets.token_hex(12)
+        message = f"{user['username']}.{int(time.time()) + SESSION_SECONDS}.{nonce}"
+        response.set_cookie(COOKIE, f"{message}.{sign(message)}", httponly=True, samesite="strict",
+                            secure=settings.secure_cookies, max_age=SESSION_SECONDS, path="/")
+        with connect(settings.db_path, write=True) as conn:
+            audit(conn, user["username"], "session.signed_in")
+        return {"username": user["username"], "display_name": user["display_name"], "role": user["role"],
+                "csrf_token": csrf_token(nonce)}
+
+    @app.post("/api/logout")
+    def logout(user: Staff, response: Response):
+        revoked[user["nonce"]] = user["expiry"]
+        for nonce, expiry in list(revoked.items()):
+            if expiry < time.time():
+                revoked.pop(nonce, None)
+        response.delete_cookie(COOKIE, samesite="strict", secure=settings.secure_cookies, path="/")
+        return {"signed_out": True}
+
+    @app.get("/api/session")
+    def session(request: Request):
+        user = read_session(request.cookies.get(COOKIE, ""))
+        profile = workspace.active.profile
+        base = {"business_name": profile.business_name, "business_kind": profile.business_kind,
+                "demo": settings.demo}
+        if not user:
+            demo_users = None
+            if settings.seed:
+                demo_users = [{"username": u, "display_name": n, "role": r}
+                              for lang in (DEMO_USERS if settings.demo else [profile.language])
+                              for u, n, r in DEMO_USERS[lang]]
+            return {**base, "signed_in": False, "demo_password": DEMO_PASSWORD if settings.seed else None,
+                    "demo_users": demo_users}
+        return {**base, "signed_in": True, "username": user["username"], "display_name": user["display_name"],
+                "role": user["role"], "csrf_token": csrf_token(user["nonce"])}
+
+    # Overview, inbox, calls --------------------------------------------------
+
+    def local_time(iso):
+        return datetime.fromisoformat(iso).astimezone(workspace.active.profile.zone).isoformat(timespec="minutes")
+
+    def call_summary(row, *, reveal=False):
+        vault = workspace.active.vault
+        caller = vault.decrypt_text(row["caller_enc"])
+        fields = (vault.decrypt_json(row["extraction_enc"]) or {}).get("fields", {})
+        accepted = {name: f["value"] for name, f in fields.items() if f.get("status") == "accepted"}
+        return {
+            "name": accepted.get("name"),
+            "appointment": accepted.get("appointment"),
+            "id": row["id"],
+            "state": row["state"],
+            "call_type": row["call_type"],
+            "source": row["source"],
+            "started_at": local_time(row["started_at"]),
+            "duration_seconds": row["duration_seconds"],
+            "caller": caller if reveal else (mask_number(caller) if caller else None),
+            "caller_withheld": caller is None,
+            "reasons": json.loads(row["reasons"]),
+            "check_notes": json.loads(row["check_notes"]),
+            "resolution": row["resolution"],
+            "booking_ref": row["booking_ref"],
+            "booked_by": row["booked_by"],
+            "has_audio": bool(row["audio_file"]),
+            "has_transcript": bool(row["transcript_enc"]),
+            "attempts": row["attempts"],
+        }
+
+    def load_row(conn, call_id):
+        row = conn.execute("SELECT * FROM calls WHERE id=? AND profile_id=?",
+                           (call_id, workspace.active_id)).fetchone()
+        if not row:
+            raise HTTPException(404, "Call not found.")
+        return row
+
+    def model_info():
+        services = workspace.active
+        return {
+            "llm": services.llm.label,
+            "speech": services.stt.label,
+            "hosts_in_use": sorted({h for h in (services.llm.host, services.stt.host) if h}),
+            "privacy": services.policy.describe(),
+        }
+
+    @app.get("/api/overview")
+    def overview(user: Staff):
+        profile = workspace.active.profile
+        now = datetime.now(UTC).astimezone(profile.zone)
+        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        windows = {"today": midnight, "last_7_days": midnight - timedelta(days=6)}
+        result = {"business_name": profile.business_name, "business_kind": profile.business_kind}
+        with connect(settings.db_path) as conn:
+            for name, since in windows.items():
+                rows = conn.execute("SELECT state, COUNT(*) n FROM calls WHERE profile_id=? AND started_at >= ?"
+                                    " GROUP BY state", (profile.id, since.astimezone(UTC).isoformat())).fetchall()
+                result[name] = {r["state"]: r["n"] for r in rows}
+            result["all_time"] = {r["state"]: r["n"] for r in conn.execute(
+                "SELECT state, COUNT(*) n FROM calls WHERE profile_id=? GROUP BY state", (profile.id,))}
+            result["open_alerts"] = conn.execute(
+                "SELECT COUNT(*) FROM alerts JOIN calls ON calls.id = alerts.call_id"
+                " WHERE alerts.resolved_at IS NULL AND calls.profile_id=?", (profile.id,)).fetchone()[0]
+            result["job_board_bookings"] = conn.execute(
+                "SELECT COUNT(*) FROM jb_bookings b JOIN calls c ON c.id = b.marker WHERE c.profile_id=?",
+                (profile.id,)).fetchone()[0]
+            rows = conn.execute("SELECT state, started_at FROM calls WHERE profile_id=? AND started_at >= ?",
+                                (profile.id, windows["last_7_days"].astimezone(UTC).isoformat())).fetchall()
+        days = {(midnight - timedelta(days=n)).date().isoformat(): {} for n in range(6, -1, -1)}
+        for row in rows:
+            day = datetime.fromisoformat(row["started_at"]).astimezone(profile.zone).date().isoformat()
+            if day in days:
+                days[day][row["state"]] = days[day].get(row["state"], 0) + 1
+        result["days"] = [{"date": day, **counts} for day, counts in days.items()]
+        result["models"] = model_info()
+        return result
+
+    @app.get("/api/inbox")
+    def inbox(user: Staff):
+        with connect(settings.db_path) as conn:
+            rows = conn.execute(
+                "SELECT calls.*, alerts.reason AS alert_reason, alerts.created_at AS alerted_at FROM alerts"
+                " JOIN calls ON calls.id = alerts.call_id WHERE alerts.resolved_at IS NULL AND calls.profile_id=?"
+                " ORDER BY calls.started_at", (workspace.active_id,)).fetchall()
+        return {"items": [{**call_summary(r), "alert": r["alert_reason"], "alerted_at": r["alerted_at"]}
+                          for r in rows]}
+
+    @app.get("/api/calls")
+    def calls(user: Staff, state: str | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 200,
+              reveal: bool = False):
+        if state and state not in STATES:
+            raise HTTPException(422, "Unknown state.")
+        query, args = "SELECT * FROM calls WHERE profile_id=?", [workspace.active_id]
+        if state:
+            query += " AND state=?"
+            args.append(state)
+        with connect(settings.db_path, write=reveal) as conn:
+            rows = conn.execute(query + " ORDER BY started_at DESC LIMIT ?", (*args, limit)).fetchall()
+            if reveal:
+                audit(conn, user["username"], "numbers.revealed", count=len(rows))
+        return {"calls": [call_summary(r, reveal=reveal) for r in rows]}
+
+    @app.get("/api/calls/{call_id}")
+    def call_detail(call_id: str, user: Staff):
+        services = workspace.active
+        vault = services.vault
+        with connect(settings.db_path) as conn:
+            row = load_row(conn, call_id)
+            alert = conn.execute("SELECT * FROM alerts WHERE call_id=?", (call_id,)).fetchone()
+            timeline = [dict(r) for r in conn.execute(
+                "SELECT state, at, actor FROM call_events WHERE call_id=? ORDER BY id", (call_id,))]
+            history = [{**row, "at": local_time(row["at"])} for row in entries(conn, call_id=call_id)]
+        extraction = vault.decrypt_json(row["extraction_enc"]) or {}
+        verdict = vault.decrypt_json(row["classification_enc"]) or {}
+        fields = []
+        for spec in services.profile.fields:
+            result = extraction.get("fields", {}).get(spec.name, {})
+            fields.append({
+                "name": spec.name, "type": spec.type, "description": spec.description, "required": spec.required,
+                "options": [{"value": o.value, "label": o.label} for o in spec.options],
+                "status": result.get("status", "not_extracted"), "value": result.get("value"),
+                "source": result.get("source"), "reason": result.get("reason"),
+            })
+        booking = None
+        if row["booking_ref"] and services.profile.destination.type == "builtin":
+            booking = services.destination.get_booking(int(row["booking_ref"]))
+        for event in timeline:
+            event["at"] = local_time(event["at"])
+        meta = json.loads(row["meta"])
+        return {
+            **call_summary(row, reveal=True),
+            "called_number": row["called_number"],
+            "summary": vault.decrypt_text(row["summary_enc"]),
+            "confirmation_problem": verdict.get("confirmation_problem"),
+            "fields": fields,
+            "field_history": extraction.get("history", []),
+            "alert": dict(alert) if alert else None,
+            "booking": booking,
+            "timeline": timeline,
+            "audio_deleted_at": row["audio_deleted_at"] and local_time(row["audio_deleted_at"]),
+            "transcript_deleted_at": row["transcript_deleted_at"] and local_time(row["transcript_deleted_at"]),
+            "recording_basis": meta.get("recording_basis"),
+            "last_error": row["last_error"],
+            "resolved_by": row["resolved_by"],
+            "resolved_at": row["resolved_at"] and local_time(row["resolved_at"]),
+            "audit": history,
+            "can_book": bool(services.profile.book_on) and row["state"] == "needs_staff",
+            "can_edit": row["state"] in {"needs_staff", "failed"},
+            "retention": services.profile.retention.model_dump(),
+            "models": model_info(),
+            # Timing and speaker of each turn, without the words: enough to draw the call when there is
+            # no recording, without opening the transcript (which is audited).
+            "turns": [{"start": t.get("start", 0), "end": t.get("end", 0), "speaker": t.get("speaker", "unknown")}
+                      for t in (vault.decrypt_json(row["transcript_enc"]) or {}).get("segments", [])],
+        }
+
+    @app.get("/api/calls/{call_id}/transcript")
+    def transcript(call_id: str, user: Staff):
+        vault = workspace.active.vault
+        with connect(settings.db_path, write=True) as conn:
+            row = load_row(conn, call_id)
+            if not row["transcript_enc"]:
+                raise HTTPException(404, "There is no transcript for this call (never made or already deleted).")
+            audit(conn, user["username"], "transcript.viewed", call_id)
+        extraction = vault.decrypt_json(row["extraction_enc"]) or {}
+        verdict = vault.decrypt_json(row["classification_enc"]) or {}
+        stored = vault.decrypt_json(row["transcript_enc"])
+        lines = Transcript(stored["segments"])
+        quotes = {name: f.get("quote") for name, f in extraction.get("fields", {}).items() if f.get("quote")}
+        highlights = []
+        for name, quote in quotes.items():
+            accepted = extraction["fields"][name].get("status") == "accepted"
+            highlights += [{"segment": i, "start": a, "end": b, "field": name, "accepted": accepted}
+                           for i, a, b in lines.locate(quote)]
+        confirmation = (verdict.get("answer") or {}).get("confirmation")
+        if confirmation:
+            ok = not verdict.get("confirmation_problem")
+            for key in ("caller_quote", "staff_quote"):
+                highlights += [{"segment": i, "start": a, "end": b, "field": "confirmation", "accepted": ok}
+                               for i, a, b in lines.locate(confirmation.get(key))]
+        return {**stored, "quotes": quotes, "confirmation": confirmation, "highlights": highlights}
+
+    @app.get("/api/calls/{call_id}/audio")
+    def audio(call_id: str, user: Staff):
+        with connect(settings.db_path, write=True) as conn:
+            row = load_row(conn, call_id)
+            if not row["audio_file"]:
+                raise HTTPException(404, "There is no audio for this call (never recorded or already deleted).")
+            audit(conn, user["username"], "audio.played", call_id)
+        data = workspace.active.vault.decrypt(audio_path(workspace.active, row["audio_file"]).read_bytes())
+        kind = "audio/wav" if data[:4] == b"RIFF" else "audio/mpeg" if data[:3] == b"ID3" else "application/octet-stream"
+        return Response(data, media_type=kind)
+
+    def own_call(call_id):
+        with connect(settings.db_path) as conn:
+            load_row(conn, call_id)
+        return workspace.pipeline()
+
+    @app.patch("/api/calls/{call_id}/fields")
+    def change_fields(call_id: str, payload: FieldChanges, user: Staff):
+        fields = guarded(staff_actions.update_fields, own_call(call_id), call_id, payload.fields, user["username"])
+        return {"fields": fields}
+
+    @app.post("/api/calls/{call_id}/book")
+    def book(call_id: str, user: Staff):
+        return {"state": guarded(staff_actions.staff_book, own_call(call_id), call_id, user["username"])}
+
+    @app.post("/api/calls/{call_id}/resolve")
+    def resolve(call_id: str, payload: Resolution, user: Staff):
+        guarded(staff_actions.resolve, own_call(call_id), call_id, user["username"], payload.resolution)
+        return {"resolution": payload.resolution}
+
+    @app.post("/api/calls/{call_id}/retry")
+    def retry(call_id: str, user: Staff):
+        return {"state": guarded(staff_actions.retry, own_call(call_id), call_id, user["username"])}
+
+    @app.get("/api/bookings")
+    def bookings(user: Staff):
+        with connect(settings.db_path) as conn:
+            rows = conn.execute(
+                "SELECT b.*, c.name AS customer_name, c.phone AS customer_phone, c.address AS customer_address,"
+                " calls.id AS call_id, calls.booked_by AS booked_by FROM jb_bookings b"
+                " JOIN jb_customers c ON c.id = b.customer_id JOIN calls ON calls.id = b.marker"
+                " WHERE calls.profile_id=? ORDER BY b.starts_at", (workspace.active_id,)).fetchall()
+            notes = {}
+            for row in rows:
+                notes[row["id"]] = [dict(n) for n in conn.execute(
+                    "SELECT body, created_at FROM jb_notes WHERE booking_id=? ORDER BY id", (row["id"],))]
+        labels = {s.name: s for s in workspace.active.profile.fields}
+        result = []
+        for row in rows:
+            details = json.loads(row["details"])
+            readable = {}
+            for name, value in details.items():
+                spec = labels.get(name)
+                if spec and spec.type == "choice":
+                    value = next((o.label for o in spec.options if o.value == value), value)
+                readable[name] = value
+            result.append({**dict(row), "details": readable, "notes": notes[row["id"]]})
+        return {"destination": workspace.active.destination.label, "bookings": result}
+
+    # Admin -------------------------------------------------------------------
+
+    @app.get("/api/settings")
+    def profile_settings(user: Admin):
+        services = workspace.active
+        profile = services.profile
+        return {
+            "profile": profile.model_dump(exclude={"telephony"}),
+            "staff_numbers": [mask_number(n) for n in profile.telephony.staff_numbers],
+            "destination": services.destination.label,
+            "notification_channels": services.notifier.channels(),
+            "models": model_info(),
+            "telephony": {
+                "twilio": bool(services.twilio),
+                "upload": bool(settings.upload_secret),
+                "watched_folder": bool(settings.watch_dir),
+                "delete_twilio_recordings": settings.twilio_delete_recordings,
+            },
+            "encryption": {"keys": len(settings.encryption_keys), "key_from_file": bool(settings.key_file)},
+        }
+
+    @app.get("/api/audit")
+    def audit_log(user: Admin, call_id: str | None = None):
+        with connect(settings.db_path) as conn:
+            rows = entries(conn, call_id=call_id, limit=500)
+        return {"entries": [{**row, "at": local_time(row["at"])} for row in rows]}
+
+    @app.post("/api/privacy/export")
+    def privacy_export(payload: SubjectRequest, user: Admin):
+        try:
+            return subjects.export(workspace.active, payload.phone, user["username"],
+                                   include_audio=payload.include_audio)
+        except subjects.SubjectError as error:
+            raise HTTPException(422, str(error)) from None
+
+    @app.post("/api/privacy/delete")
+    def privacy_delete(payload: SubjectDeletion, user: Admin):
+        if not payload.confirm:
+            raise HTTPException(422, "Set confirm to true to delete. This cannot be undone.")
+        try:
+            return {"deleted": subjects.delete(workspace.active, payload.phone, user["username"],
+                                               include_bookings=payload.include_bookings)}
+        except subjects.SubjectError as error:
+            raise HTTPException(422, str(error)) from None
+
+    @app.post("/api/retention/run")
+    def retention_run(user: Admin):
+        return {"deleted": purge(workspace.active)}
+
+    # Demo --------------------------------------------------------------------
+
+    def demo_only():
+        if not settings.demo:
+            raise HTTPException(404, "Demo mode is off.")
+
+    @app.get("/api/demo")
+    def demo_info(user: Staff):
+        demo_only()
+        return {
+            "active": workspace.active_id,
+            "profiles": [{"id": p.id, "business_name": p.business_name, "business_kind": p.business_kind,
+                          "language": p.language} for p in all_profiles().values()],
+        }
+
+    @app.post("/api/demo/profile")
+    def demo_profile(payload: ProfileChoice, user: Admin):
+        demo_only()
+        try:
+            workspace.switch(payload.profile)
+        except ValueError:
+            raise HTTPException(422, "Unknown profile.") from None
+        with connect(settings.db_path, write=True) as conn:
+            audit(conn, user["username"], "demo.profile_switched", profile=payload.profile)
+        return {"active": workspace.active_id}
+
+    @app.post("/api/demo/sample-calls")
+    def sample_calls(user: Admin, tasks: BackgroundTasks):
+        demo_only()
+        services = workspace.active
+        if getattr(services.stt, "needs_audio", True):
+            raise HTTPException(409, "Sample calls need the fake speech provider (RINGBOOK_STT_PROVIDER=fake).")
+        fixtures = list(services.stt.fixtures.values())
+        shift = recent_shift(fixtures) if fixtures else timedelta(0)
+        created = []
+        for fixture in fixtures:
+            kwargs = call_kwargs(fixture)
+            kwargs["started_at"] += shift
+            call_id, new = ingest(services, **kwargs)
+            if new:
+                created.append(call_id)
+                run_in_background(tasks, services.profile.id, call_id)
+        with connect(settings.db_path, write=True) as conn:
+            audit(conn, user["username"], "demo.sample_calls_loaded", count=len(created))
+        return {"created": created}
+
+    # Telephony ---------------------------------------------------------------
+
+    async def twilio_form(request: Request):
+        form = await request.form()
+        params = {key: str(value) for key, value in form.multi_items()}
+        url = settings.public_url + request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        if not twilio.valid_signature(settings.twilio_auth_token, url, params,
+                                      request.headers.get("x-twilio-signature", "")):
+            raise HTTPException(403, "Twilio signature does not match.")
+        if params.get("AccountSid") != settings.twilio_account_sid:
+            raise HTTPException(403, "Unknown Twilio account.")
+        return params
+
+    def twiml(body):
+        return Response(body, media_type="application/xml")
+
+    def recording_basis(pending):
+        if pending is None:
+            return "unknown (the call was not seen by the voice webhook)"
+        if workspace.active.profile.recording.mode == "consent_first":
+            return "caller pressed 1 to agree" if pending["record"] else "unknown"
+        return "announced at the start of the call"
+
+    @app.post("/telephony/twilio/voice")
+    async def twilio_voice(request: Request):
+        params = await twilio_form(request)
+        services = workspace.active
+        record = services.profile.recording.mode == "announce"
+        with connect(settings.db_path, write=True) as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO twilio_pending (call_sid, caller_enc, called_number, started_at, record,"
+                " created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (params.get("CallSid", ""), services.vault.encrypt_text(params.get("From")), params.get("To"),
+                 now_iso(), int(record), now_iso()),
+            )
+        return twiml(twilio.answer(services.profile, settings.public_url))
+
+    @app.post("/telephony/twilio/consent")
+    async def twilio_consent(request: Request):
+        params = await twilio_form(request)
+        profile = workspace.active.profile
+        agreed = params.get("Digits") == "1" and profile.recording.mode == "consent_first"
+        with connect(settings.db_path, write=True) as conn:
+            conn.execute("UPDATE twilio_pending SET record=? WHERE call_sid=?", (int(agreed), params.get("CallSid")))
+        return twiml(twilio.after_consent(profile, settings.public_url, "1" if agreed else ""))
+
+    @app.post("/telephony/twilio/recording", status_code=204)
+    async def twilio_recording(request: Request, tasks: BackgroundTasks):
+        params = await twilio_form(request)
+        if params.get("RecordingStatus") != "completed":
+            return Response(status_code=204)
+        services = workspace.active
+        call_sid = params.get("CallSid", "")
+        with connect(settings.db_path) as conn:
+            pending = conn.execute("SELECT * FROM twilio_pending WHERE call_sid=?", (call_sid,)).fetchone()
+        started = datetime.fromisoformat(pending["started_at"]) if pending else datetime.now(UTC)
+        if not pending:
+            started -= timedelta(seconds=int(params.get("RecordingDuration") or 0))
+        call_id, new = ingest(
+            services, source="twilio", external_id=call_sid,
+            caller=services.vault.decrypt_text(pending["caller_enc"]) if pending else None,
+            called=pending["called_number"] if pending else None, started_at=started,
+            duration=int(params.get("RecordingDuration") or 0),
+            meta={"recording_sid": params.get("RecordingSid"), "recording_url": params.get("RecordingUrl"),
+                  "dual_channel": params.get("RecordingChannels") == "2",
+                  "recording_basis": recording_basis(pending)},
+        )
+        if pending:
+            with connect(settings.db_path, write=True) as conn:
+                conn.execute("DELETE FROM twilio_pending WHERE call_sid=?", (call_sid,))
+        if new:
+            run_in_background(tasks, services.profile.id, call_id)
+        return Response(status_code=204)
+
+    @app.post("/telephony/upload")
+    def upload(
+        tasks: BackgroundTasks,
+        call_id: Annotated[str, Form(min_length=1, max_length=120)],
+        started_at: Annotated[str, Form(max_length=40)],
+        duration_seconds: Annotated[int, Form(ge=0, le=6 * 3600)],
+        audio: Annotated[UploadFile, File()],
+        caller: Annotated[str, Form(max_length=40)] = "",
+        called: Annotated[str, Form(max_length=40)] = "",
+        dual_channel: Annotated[bool, Form()] = False,
+        x_ringbook_timestamp: Annotated[str, Header()] = "",
+        x_ringbook_signature: Annotated[str, Header()] = "",
+    ):
+        data = audio.file.read()
+        message = upload_message(call_id, caller, called, started_at, duration_seconds, data)
+        problem = verify(settings.upload_secret, x_ringbook_timestamp, message, x_ringbook_signature)
+        if problem:
+            raise HTTPException(401, f"Upload refused: {problem}.")
+        if not data:
+            raise HTTPException(422, "The audio file is empty.")
+        try:
+            started = parse_start(started_at)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        # A signed request is accepted once. Within the time window a repeat gets the first answer.
+        signature = x_ringbook_signature.removeprefix("v1=")
+        with connect(settings.db_path, write=True) as conn:
+            seen = conn.execute("INSERT OR IGNORE INTO upload_signatures (signature, seen_at) VALUES (?, ?)",
+                                (signature, time.time())).rowcount == 0
+        if seen:
+            with connect(settings.db_path) as conn:
+                row = conn.execute("SELECT id FROM calls WHERE source='upload' AND external_id=?",
+                                   (call_id,)).fetchone()
+            return {"call_id": row["id"] if row else None, "duplicate": True}
+        services = workspace.active
+        new_id, new = ingest(services, source="upload", external_id=call_id, caller=caller, called=called,
+                             started_at=started, duration=duration_seconds, audio=data,
+                             meta={"dual_channel": dual_channel})
+        if new:
+            run_in_background(tasks, services.profile.id, new_id)
+        return {"call_id": new_id, "duplicate": not new}
+
+    return app
+
+
+def app_from_env():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    return create_app()

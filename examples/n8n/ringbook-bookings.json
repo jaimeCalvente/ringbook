@@ -1,0 +1,97 @@
+{
+  "name": "Ringbook bookings (example)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Ringbook webhook destination\nRingbook posts signed JSON here for each step of a booking. The Code node checks the signature, answers repeats of an Idempotency-Key with the first answer, and keeps data in static data so the example works without other systems. Activate the workflow: static data is only saved in production runs.",
+        "height": 260,
+        "width": 420
+      },
+      "id": "6c1f6a3e-2a55-4b0e-9a57-0d6f2f9c1a01",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ringbook",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "1b0f2f0e-5d5e-4b4a-8d0c-3f6a9d1e2b02",
+      "name": "Ringbook webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ],
+      "webhookId": "0f6f2c1e-4b9a-4d4e-9c3a-7e2d1a5b8c03"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verifies Ringbook's signature and answers its six actions. Customers and bookings are kept\n// in the workflow's static data so the example runs on its own; in a real workflow, replace the\n// marked parts with nodes for the business system (search contact, create job, add note).\n// Needs NODE_FUNCTION_ALLOW_BUILTIN=crypto and N8N_BLOCK_ENV_ACCESS_IN_NODE=false, and the\n// secret in the RINGBOOK_WEBHOOK_SECRET environment variable of n8n.\nconst crypto = require('crypto');\nconst secret = $env.RINGBOOK_WEBHOOK_SECRET || '';\nconst headers = $input.first().json.headers || {};\nconst raw = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8');\nconst timestamp = headers['x-ringbook-timestamp'] || '';\nconst supplied = (headers['x-ringbook-signature'] || '').replace(/^v1=/, '');\nconst expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${raw}`).digest('hex');\nconst fresh = /^\\d+$/.test(timestamp) && Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300;\nif (!secret || !fresh || supplied.length !== expected.length\n    || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) {\n  return [{ json: { status: 401, body: { detail: 'bad signature' } } }];\n}\n\nconst request = JSON.parse(raw);\nconst store = $getWorkflowStaticData('global');\nstore.customers = store.customers || {};\nstore.bookings = store.bookings || {};\nstore.notes = store.notes || [];\nstore.answers = store.answers || {};\nconst key = headers['idempotency-key'];\nif (key && store.answers[key]) {\n  return [{ json: store.answers[key] }];\n}\n\nlet status = 200;\nlet body;\nconst customers = Object.values(store.customers);\nswitch (request.action) {\n  case 'customer.find': {\n    const byPhone = customers.find((c) => request.phone && c.phone === request.phone);\n    const name = (request.name || '').trim().toLowerCase();\n    const byName = customers.find((c) => name && c.name.trim().toLowerCase() === name);\n    if (byPhone) body = { customer: byPhone };\n    else if (byName && request.phone) [status, body] = [409, { detail: 'same name, different phone number' }];\n    else body = { customer: byName || null };\n    break;\n  }\n  case 'customer.create': {\n    const customer = { id: `c${customers.length + 1}`, ...request.customer, marker: request.marker };\n    store.customers[customer.id] = customer;\n    body = { customer };\n    break;\n  }\n  case 'booking.find':\n    body = { booking: Object.values(store.bookings).find((b) => b.marker === request.marker) || null };\n    break;\n  case 'booking.create': {\n    const booking = { id: `b${Object.keys(store.bookings).length + 1}`, customer_id: request.customer_id,\n                      ...request.booking };\n    store.bookings[booking.id] = booking;\n    body = { booking };\n    break;\n  }\n  case 'booking.note':\n    store.notes.push({ booking_id: request.booking_id, body: request.body });\n    body = { ok: true };\n    break;\n  case 'booking.get':\n    body = { booking: store.bookings[request.booking_id] || null };\n    break;\n  default:\n    [status, body] = [400, { detail: `unknown action ${request.action}` }];\n}\nconst answer = { status, body };\nif (key && status === 200) store.answers[key] = answer;\nreturn [{ json: answer }];\n"
+      },
+      "id": "8e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c04",
+      "name": "Check signature and answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c05",
+      "name": "Reply to Ringbook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Ringbook webhook": {
+      "main": [
+        [
+          {
+            "node": "Check signature and answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature and answer": {
+      "main": [
+        [
+          {
+            "node": "Reply to Ringbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
