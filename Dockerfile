@@ -1,4 +1,4 @@
-FROM python:3.14.6-slim
+FROM python:3.14.9-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /bin/uv
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 RINGBOOK_DATA_DIR=/data \
     UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0 PATH="/app/.venv/bin:$PATH"
