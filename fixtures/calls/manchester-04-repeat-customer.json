@@ -1,0 +1,116 @@
+{
+  "id": "manchester-04-repeat-customer",
+  "profile": "hair-salon-manchester",
+  "title": "Regular client books a blow-dry for tomorrow",
+  "call": {
+    "caller": "+44 161 496 0733",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-27T09:45:00+00:00",
+    "duration_seconds": 49
+  },
+  "setup": {
+    "customers": [
+      {
+        "name": "Margaret O'Brien",
+        "phone": "+441614960733",
+        "address": null
+      }
+    ]
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.1,
+        "speaker": "staff",
+        "text": "Whitlock Hair, Sarah speaking."
+      },
+      {
+        "start": 2.7,
+        "end": 10.4,
+        "speaker": "caller",
+        "text": "Morning Sarah, it's Margaret O'Brien. Could I come in for a blow dry tomorrow? I've got a wedding on Sunday."
+      },
+      {
+        "start": 11.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Ooh, lovely. Tomorrow at ten with Jess?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.8,
+        "speaker": "caller",
+        "text": "Ten o'clock tomorrow, yes please."
+      },
+      {
+        "start": 17.4,
+        "end": 24.0,
+        "speaker": "staff",
+        "text": "That's booked, Margaret, ten o'clock tomorrow with Jess. We've still got your number on file."
+      },
+      {
+        "start": 24.6,
+        "end": 26.2,
+        "speaker": "caller",
+        "text": "Smashing, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Margaret O'Brien booked a blow-dry with Jess tomorrow at 10:00 before a wedding.",
+        "confirmation": {
+          "caller_quote": "Ten o'clock tomorrow, yes please.",
+          "staff_quote": "That's booked, Margaret, ten o'clock tomorrow with Jess."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Margaret O'Brien",
+          "quote": "it's Margaret O'Brien"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "blow_dry",
+          "quote": "Could I come in for a blow dry tomorrow?"
+        },
+        "stylist": {
+          "value": "Jess",
+          "quote": "Tomorrow at ten with Jess?"
+        },
+        "appointment": {
+          "value": "2026-11-28 10:00",
+          "quote": "Ten o'clock tomorrow, yes please."
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "existing_customer": true,
+    "fields": {
+      "name": "Margaret O'Brien",
+      "phone": "+441614960733",
+      "service": "blow_dry",
+      "appointment": {
+        "date": "2026-11-28",
+        "start": "10:00",
+        "end": null
+      }
+    }
+  }
+}

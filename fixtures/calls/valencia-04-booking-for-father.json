@@ -1,0 +1,111 @@
+{
+  "id": "valencia-04-booking-for-father",
+  "profile": "dental-clinic-valencia",
+  "title": "Daughter books a check-up for her father tomorrow",
+  "call": {
+    "caller": "+34 600 000 519",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-24T16:20:00+01:00",
+    "duration_seconds": 58
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.4,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, le atiende Lucía."
+      },
+      {
+        "start": 4.0,
+        "end": 10.4,
+        "speaker": "caller",
+        "text": "Hola, llamo para pedir una revisión para mi padre, Vicente Llopis. Ya es paciente vuestro."
+      },
+      {
+        "start": 11.0,
+        "end": 16.7,
+        "speaker": "staff",
+        "text": "Claro. ¿Le va bien mañana a las diez de la mañana? Se ha quedado un hueco libre."
+      },
+      {
+        "start": 17.3,
+        "end": 20.6,
+        "speaker": "caller",
+        "text": "Mañana a las diez, sí, perfecto, yo le traigo."
+      },
+      {
+        "start": 21.2,
+        "end": 25.4,
+        "speaker": "staff",
+        "text": "Pues queda reservado mañana a las diez para Vicente Llopis."
+      },
+      {
+        "start": 26.0,
+        "end": 29.9,
+        "speaker": "caller",
+        "text": "Muchas gracias. El teléfono de contacto es este mismo."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "booking",
+        "summary": "Revisión para Vicente Llopis mañana a las 10:00.",
+        "confirmation": null
+      },
+      {
+        "call_type": "new_appointment",
+        "summary": "Su hija pide una revisión para Vicente Llopis, ya paciente. Cita mañana a las 10:00.",
+        "confirmation": {
+          "caller_quote": "Mañana a las diez, sí, perfecto, yo le traigo.",
+          "staff_quote": "Pues queda reservado mañana a las diez para Vicente Llopis."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Vicente Llopis",
+          "quote": "llamo para pedir una revisión para mi padre, Vicente Llopis"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "checkup",
+          "quote": "llamo para pedir una revisión para mi padre"
+        },
+        "appointment": {
+          "value": "2026-11-25 10:00",
+          "quote": "Mañana a las diez, sí, perfecto, yo le traigo."
+        },
+        "notes": {
+          "value": "Viene acompañado por su hija, tiene la tensión alta",
+          "quote": "yo le traigo"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "name": "Vicente Llopis",
+      "phone": "+34600000519",
+      "reason": "checkup",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "10:00",
+        "end": null
+      }
+    }
+  },
+  "notes": "The first recorded classification uses a call type that does not exist; the retry fixes it. The recorded extraction adds a note about blood pressure that nobody mentioned; it is left blank and the booking goes ahead with a note for staff."
+}

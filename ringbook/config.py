@@ -1,0 +1,136 @@
+"""Settings read from the environment. Every variable is listed in .env.example."""
+from __future__ import annotations
+
+import hashlib
+import os
+import secrets
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .crypto import keys_from_env
+from .profiles import ROOT
+
+
+def env(name, default=""):
+    return os.getenv(f"RINGBOOK_{name}", default).strip()
+
+
+def env_list(name, default=""):
+    return [item.strip() for item in env(name, default).split(",") if item.strip()]
+
+
+def env_flag(name, default="0"):
+    return env(name, default).lower() in {"1", "true", "yes"}
+
+
+def local_secret(data_dir: Path, name):
+    """A random value kept next to the data, for demo runs where no secret is configured."""
+    path = data_dir / name
+    if not path.exists():
+        data_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(secrets.token_hex(32) + "\n", encoding="utf-8")
+    return path.read_text(encoding="utf-8").strip()
+
+
+@dataclass
+class ModelEndpoint:
+    provider: str
+    base_url: str = ""
+    model: str = ""
+    api_key: str = ""
+    reasoning_effort: str = ""
+
+
+@dataclass
+class Settings:
+    data_dir: Path
+    profile: str
+    encryption_keys: list[str]
+    secret_key: bytes
+    hash_key: bytes
+    public_url: str = "http://127.0.0.1:8160"
+    allowed_hosts: list[str] = field(default_factory=lambda: ["127.0.0.1", "localhost"])
+    llm: ModelEndpoint = field(default_factory=lambda: ModelEndpoint("fake"))
+    stt: ModelEndpoint = field(default_factory=lambda: ModelEndpoint("fake"))
+    privacy_mode: str = ""
+    allowed_model_hosts: list[str] = field(default_factory=list)
+    upload_secret: str = ""
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_api_base: str = "https://api.twilio.com"
+    twilio_delete_recordings: bool = True
+    webhook_secret: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 25
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "ringbook@localhost"
+    smtp_starttls: bool = False
+    chat_webhook_url: str = ""
+    watch_dir: Path | None = None
+    seed: bool = False
+    demo: bool = False
+    background: bool = True
+    key_file: Path | None = None
+
+    @property
+    def db_path(self):
+        return self.data_dir / "ringbook.db"
+
+    @property
+    def audio_dir(self):
+        return self.data_dir / "audio"
+
+    @property
+    def secure_cookies(self):
+        return self.public_url.startswith("https://")
+
+    @classmethod
+    def from_env(cls, **overrides):
+        data_dir = Path(overrides.pop("data_dir", None) or env("DATA_DIR") or ROOT / "data")
+        keys, key_file = keys_from_env(data_dir)
+        secret = env("SECRET")
+        hash_secret = env("HASH_KEY")
+        values = {
+            "data_dir": data_dir,
+            "profile": env("PROFILE", "appliance-repair-berlin"),
+            "encryption_keys": keys,
+            "key_file": key_file,
+            "secret_key": hashlib.sha256(secret.encode()).digest() if len(secret) >= 32 else secrets.token_bytes(32),
+            "hash_key": hashlib.sha256((hash_secret or local_secret(data_dir, "hash.key")).encode()).digest(),
+            "public_url": env("PUBLIC_URL", "http://127.0.0.1:8160").rstrip("/"),
+            "allowed_hosts": env_list("ALLOWED_HOSTS", "127.0.0.1,localhost"),
+            "llm": ModelEndpoint(
+                provider=env("LLM_PROVIDER", "fake"),
+                base_url=env("LLM_BASE_URL", "http://localhost:11434/v1"),
+                model=env("LLM_MODEL", "qwen3.5:4b"),
+                api_key=env("LLM_API_KEY"),
+                reasoning_effort=env("LLM_REASONING_EFFORT"),
+            ),
+            "stt": ModelEndpoint(
+                provider=env("STT_PROVIDER", "fake"),
+                base_url=env("STT_BASE_URL"),
+                model=env("STT_MODEL", "small"),
+                api_key=env("STT_API_KEY"),
+            ),
+            "privacy_mode": env("PRIVACY_MODE"),
+            "allowed_model_hosts": env_list("ALLOWED_MODEL_HOSTS"),
+            "upload_secret": env("UPLOAD_SECRET"),
+            "twilio_account_sid": env("TWILIO_ACCOUNT_SID"),
+            "twilio_auth_token": env("TWILIO_AUTH_TOKEN"),
+            "twilio_api_base": env("TWILIO_API_BASE", "https://api.twilio.com").rstrip("/"),
+            "twilio_delete_recordings": env_flag("TWILIO_DELETE_RECORDINGS", "1"),
+            "webhook_secret": env("WEBHOOK_SECRET"),
+            "smtp_host": env("SMTP_HOST"),
+            "smtp_port": int(env("SMTP_PORT", "25")),
+            "smtp_user": env("SMTP_USER"),
+            "smtp_password": env("SMTP_PASSWORD"),
+            "smtp_from": env("SMTP_FROM", "ringbook@localhost"),
+            "smtp_starttls": env_flag("SMTP_STARTTLS"),
+            "chat_webhook_url": env("CHAT_WEBHOOK_URL"),
+            "watch_dir": Path(env("WATCH_DIR")) if env("WATCH_DIR") else None,
+            "seed": env_flag("SEED"),
+            "demo": env_flag("DEMO"),
+        }
+        values.update(overrides)
+        return cls(**values)

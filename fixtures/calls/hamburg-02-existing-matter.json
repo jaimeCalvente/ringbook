@@ -1,0 +1,58 @@
+{
+  "id": "hamburg-02-existing-matter",
+  "profile": "law-firm-hamburg",
+  "title": "Client asks about her tenancy case",
+  "call": {
+    "caller": "+49 40 99990617",
+    "called": "+49 40 9999 0200",
+    "started_at": "2026-11-24T11:00:00+01:00",
+    "duration_seconds": 44
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.9,
+        "speaker": "staff",
+        "text": "Kanzlei Albers Voss, Petersen am Apparat."
+      },
+      {
+        "start": 3.5,
+        "end": 14.1,
+        "speaker": "caller",
+        "text": "Paulsen, guten Tag. Ich wollte fragen, ob sich mein Vermieter inzwischen auf das Schreiben von Herrn Voss gemeldet hat. Es geht um die Mieterhöhung."
+      },
+      {
+        "start": 14.7,
+        "end": 21.7,
+        "speaker": "staff",
+        "text": "Ich sehe in Ihrer Akte noch keine Antwort. Ich sage Herrn Voss Bescheid, dass Sie angerufen haben."
+      },
+      {
+        "start": 22.3,
+        "end": 24.1,
+        "speaker": "caller",
+        "text": "Danke, dann warte ich ab."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "existing_matter",
+        "summary": "Frau Paulsen fragt, ob der Vermieter auf das Schreiben zur Mieterhöhung geantwortet hat. Noch keine Antwort, Herr Voss wird informiert.",
+        "confirmation": null
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "existing_matter",
+    "outcome": "needs_staff",
+    "fields": {}
+  }
+}

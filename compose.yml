@@ -1,0 +1,46 @@
+# Local demo: Ringbook on http://127.0.0.1:8160 and the Mailpit test inbox for staff alerts on
+# http://127.0.0.1:8161. Run: docker compose up --build
+# The demo uses the fake model providers and lets an admin switch between the four example businesses.
+# To use a local Ollama instead, set RINGBOOK_LLM_PROVIDER=ollama.
+name: ringbook
+services:
+  ringbook:
+    build: .
+    environment:
+      RINGBOOK_DATA_DIR: /data
+      RINGBOOK_PROFILE: "${RINGBOOK_PROFILE:-appliance-repair-berlin}"
+      RINGBOOK_PUBLIC_URL: "http://127.0.0.1:${RINGBOOK_PORT:-8160}"
+      RINGBOOK_SEED: "1"
+      RINGBOOK_DEMO: "1"
+      RINGBOOK_ENCRYPTION_KEYS: "${RINGBOOK_ENCRYPTION_KEYS:-}"
+      RINGBOOK_SECRET: "${RINGBOOK_SECRET:-}"
+      RINGBOOK_LLM_PROVIDER: "${RINGBOOK_LLM_PROVIDER:-fake}"
+      RINGBOOK_LLM_BASE_URL: "${RINGBOOK_LLM_BASE_URL:-http://host.docker.internal:11434/v1}"
+      RINGBOOK_LLM_MODEL: "${RINGBOOK_LLM_MODEL:-qwen3.5:4b}"
+      RINGBOOK_LLM_REASONING_EFFORT: "${RINGBOOK_LLM_REASONING_EFFORT:-none}"
+      RINGBOOK_STT_PROVIDER: fake
+      RINGBOOK_UPLOAD_SECRET: "${RINGBOOK_UPLOAD_SECRET:-}"
+      RINGBOOK_SMTP_HOST: mail
+      RINGBOOK_SMTP_PORT: "1025"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${RINGBOOK_PORT:-8160}:8160"
+    volumes:
+      - ringbook-data:/data
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - mail
+  mail:
+    image: axllent/mailpit:v1.27.11
+    environment:
+      MP_MAX_MESSAGES: 250
+      MP_DATABASE: /mail/mailpit.db
+    ports:
+      - "127.0.0.1:${RINGBOOK_MAIL_UI_PORT:-8161}:8025"
+    volumes:
+      - mail-data:/mail
+volumes:
+  ringbook-data:
+  mail-data:

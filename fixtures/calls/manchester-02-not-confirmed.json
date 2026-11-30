@@ -1,0 +1,119 @@
+{
+  "id": "manchester-02-not-confirmed",
+  "profile": "hair-salon-manchester",
+  "title": "Caller wants to check with his wife first",
+  "call": {
+    "caller": "+44 7700 900582",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-25T14:05:00+00:00",
+    "duration_seconds": 55
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.1,
+        "speaker": "staff",
+        "text": "Whitlock Hair, Sarah speaking."
+      },
+      {
+        "start": 2.7,
+        "end": 7.6,
+        "speaker": "caller",
+        "text": "Hiya, I'm after a haircut on Saturday morning if you've got anything."
+      },
+      {
+        "start": 8.2,
+        "end": 11.7,
+        "speaker": "staff",
+        "text": "I can do Saturday at quarter past nine with Jess."
+      },
+      {
+        "start": 12.3,
+        "end": 18.9,
+        "speaker": "caller",
+        "text": "Quarter past nine. Let me check with my wife first, we might be away, and I'll call you back."
+      },
+      {
+        "start": 19.5,
+        "end": 22.1,
+        "speaker": "staff",
+        "text": "No problem at all. Can I take a name?"
+      },
+      {
+        "start": 22.7,
+        "end": 24.2,
+        "speaker": "caller",
+        "text": "Ryan, Ryan Patel."
+      },
+      {
+        "start": 24.8,
+        "end": 26.5,
+        "speaker": "staff",
+        "text": "Thanks Ryan, speak soon."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Ryan Patel booked a haircut with Jess on Saturday at 9:15.",
+        "confirmation": {
+          "caller_quote": "Yes, Saturday at quarter past nine works for me.",
+          "staff_quote": "I can do Saturday at quarter past nine with Jess."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Ryan Patel",
+          "quote": "Ryan, Ryan Patel."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "cut",
+          "quote": "I'm after a haircut on Saturday morning"
+        },
+        "stylist": {
+          "value": "Jess",
+          "quote": "I can do Saturday at quarter past nine with Jess."
+        },
+        "appointment": {
+          "value": "2026-11-28 09:15",
+          "quote": "I can do Saturday at quarter past nine with Jess."
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "reasons_include": [
+      "not explicitly confirmed"
+    ],
+    "fields": {
+      "name": "Ryan Patel",
+      "phone": "+447700900582",
+      "service": "cut",
+      "appointment": {
+        "date": "2026-11-28",
+        "start": "09:15",
+        "end": null
+      }
+    }
+  },
+  "notes": "The recorded classification claims a confirmation the caller never gave."
+}

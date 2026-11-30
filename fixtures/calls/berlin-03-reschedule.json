@@ -1,0 +1,70 @@
+{
+  "id": "berlin-03-reschedule",
+  "profile": "appliance-repair-berlin",
+  "title": "Customer wants to move an existing appointment",
+  "call": {
+    "caller": "+49 30 99990244",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-24T08:31:00+01:00",
+    "duration_seconds": 64
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.6,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Morgen."
+      },
+      {
+        "start": 3.2,
+        "end": 12.6,
+        "speaker": "caller",
+        "text": "Morgen, Wagner hier. Ich habe für Donnerstag einen Termin wegen meines Trockners, aber ich muss leider kurzfristig auf Dienstreise."
+      },
+      {
+        "start": 13.2,
+        "end": 16.3,
+        "speaker": "staff",
+        "text": "Verstehe. Wollen Sie den Termin verschieben?"
+      },
+      {
+        "start": 16.9,
+        "end": 21.5,
+        "speaker": "caller",
+        "text": "Ja, gern in die nächste Woche, am liebsten Montag oder Dienstag."
+      },
+      {
+        "start": 22.1,
+        "end": 29.2,
+        "speaker": "staff",
+        "text": "Ich gebe das an die Disposition weiter, die meldet sich heute noch mit einem neuen Termin bei Ihnen."
+      },
+      {
+        "start": 29.8,
+        "end": 31.3,
+        "speaker": "caller",
+        "text": "Prima, danke."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "reschedule",
+        "summary": "Herr Wagner möchte seinen Trockner-Termin am Donnerstag auf Montag oder Dienstag nächste Woche verschieben. Rückruf der Disposition zugesagt.",
+        "confirmation": null
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "reschedule",
+    "outcome": "needs_staff",
+    "fields": {}
+  }
+}

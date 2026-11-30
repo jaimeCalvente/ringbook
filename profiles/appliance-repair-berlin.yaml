@@ -1,0 +1,114 @@
+# A two-van appliance repair business in Berlin. Calls are answered in German.
+# Call type descriptions are read by the classifier; they can be written in any language.
+id: appliance-repair-berlin
+business_name: Kühn Hausgeräteservice
+business_kind: appliance repair
+languages: [de]
+timezone: Europe/Berlin
+phone_region: DE
+opening_hours:
+  mon: ["08:00-18:00"]
+  tue: ["08:00-18:00"]
+  wed: ["08:00-18:00"]
+  thu: ["08:00-18:00"]
+  fri: ["08:00-16:00"]
+  sat: ["09:00-13:00"]
+
+recording:
+  mode: announce
+  announcement:
+    de: >-
+      Willkommen bei Kühn Hausgeräteservice. Damit wir Ihren Auftrag richtig erfassen,
+      wird dieses Gespräch aufgezeichnet. Wenn Sie das nicht möchten, sagen Sie es bitte
+      gleich zu Beginn, dann beenden wir die Aufzeichnung.
+
+call_types:
+  new_booking:
+    description: >-
+      The caller wants a technician to visit for a repair or installation that is not yet booked,
+      and a visit date is discussed.
+    extract: true
+  reschedule:
+    description: The caller wants to move an appointment that already exists to another date or time.
+  cancellation:
+    description: The caller wants to cancel an appointment that already exists.
+  existing_job:
+    description: >-
+      The caller asks about a repair that is already booked or under way, for example when the
+      technician will arrive, whether a spare part has come in, or about an invoice.
+  enquiry:
+    description: >-
+      A general question (prices, which brands are repaired, opening hours) without asking
+      for a visit.
+  spam:
+    description: Sales calls, recorded advertising, wrong numbers and silent calls.
+    ignore: true
+book_on: [new_booking]
+
+fields:
+  - name: name
+    type: text
+    description: The customer's full name, or at least the surname.
+    required: true
+  - name: phone
+    type: phone
+    description: A phone number the customer wants to be reached on.
+    required: true
+    caller_id_fallback: true
+  - name: address
+    type: address
+    description: Street, house number and postcode or district where the appliance is.
+    required: true
+  - name: appliance
+    type: choice
+    description: The kind of appliance that needs work.
+    required: true
+    options:
+      - value: washing_machine
+        label: Waschmaschine
+        keywords: [waschmaschine, waschvollautomat]
+      - value: dishwasher
+        label: Geschirrspüler
+        keywords: [geschirrspüler, spülmaschine, geschirrspülmaschine]
+      - value: fridge
+        label: Kühlschrank
+        keywords: [kühlschrank, kühl gefrier kombination, gefrierschrank]
+      - value: oven
+        label: Backofen oder Herd
+        keywords: [backofen, herd, ofen, kochfeld]
+      - value: dryer
+        label: Trockner
+        keywords: [trockner, wäschetrockner]
+  - name: fault
+    type: text
+    description: What is wrong with the appliance, in the caller's words.
+  - name: appointment
+    type: date_window
+    description: The agreed visit date and, if given, the time or time window.
+    required: true
+  - name: callout_fee
+    type: money
+    description: The call-out charge quoted on the phone, if one was mentioned.
+
+destination:
+  type: builtin
+  default_duration_minutes: 120
+
+notifications:
+  email_to: [disposition@kuehn-hausgeraete.test]
+  chat_webhook: false
+
+retention:
+  audio_hours: 72
+  transcript_days: 30
+  record_days: 180
+
+spam:
+  min_duration_seconds: 8
+  blocked_numbers: ["+49 30 9999 0999"]
+
+telephony:
+  staff_numbers: ["+49 30 9999 0101", "+49 151 9999 0102"]
+
+model_privacy:
+  mode: local_only

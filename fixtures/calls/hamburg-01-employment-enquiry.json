@@ -1,0 +1,113 @@
+{
+  "id": "hamburg-01-employment-enquiry",
+  "profile": "law-firm-hamburg",
+  "title": "New client after a dismissal (intake only)",
+  "call": {
+    "caller": "+49 176 99990528",
+    "called": "+49 40 9999 0200",
+    "started_at": "2026-11-23T14:10:00+01:00",
+    "duration_seconds": 126
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "unknown",
+        "text": "Kanzlei Albers Voss, guten Tag, Sie sprechen mit Frau Petersen."
+      },
+      {
+        "start": 5.1,
+        "end": 16.7,
+        "speaker": "unknown",
+        "text": "Guten Tag, mein Name ist Dennis Hartmann. Ich habe am Freitag die Kündigung von meinem Arbeitgeber bekommen und würde gern wissen, ob ich mich dagegen wehren kann."
+      },
+      {
+        "start": 17.3,
+        "end": 21.8,
+        "speaker": "unknown",
+        "text": "Das tut mir leid. Wie lange sind Sie denn schon in dem Betrieb?"
+      },
+      {
+        "start": 22.4,
+        "end": 26.4,
+        "speaker": "unknown",
+        "text": "Seit sechs Jahren, Lagerlogistik, etwa vierzig Kollegen."
+      },
+      {
+        "start": 27.0,
+        "end": 40.7,
+        "speaker": "unknown",
+        "text": "Bei einer Kündigung haben Sie nur drei Wochen Zeit für eine Klage. Ich gebe das sofort an Frau Dr. Albers weiter, sie ruft Sie heute oder morgen zurück. Unter welcher Nummer erreichen wir Sie?"
+      },
+      {
+        "start": 41.3,
+        "end": 43.9,
+        "speaker": "unknown",
+        "text": "Am besten mobil unter 0176 9999 0528."
+      },
+      {
+        "start": 44.5,
+        "end": 48.2,
+        "speaker": "unknown",
+        "text": "Notiert. Termine vergeben wir erst nach dem Rückruf."
+      },
+      {
+        "start": 48.8,
+        "end": 50.5,
+        "speaker": "unknown",
+        "text": "Alles klar, danke schön."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_enquiry",
+        "summary": "Herr Hartmann hat am Freitag eine Kündigung erhalten (sechs Jahre im Betrieb) und möchte sich wehren. Rückruf durch Frau Dr. Albers zugesagt.",
+        "confirmation": null
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Dennis Hartmann",
+          "quote": "mein Name ist Dennis Hartmann"
+        },
+        "phone": {
+          "value": "0176 9999 0528",
+          "quote": "Am besten mobil unter 0176 9999 0528."
+        },
+        "area_of_law": {
+          "value": "employment",
+          "quote": "Ich habe am Freitag die Kündigung von meinem Arbeitgeber bekommen"
+        },
+        "deadline": {
+          "value": "am Freitag die Kündigung bekommen",
+          "quote": "Ich habe am Freitag die Kündigung von meinem Arbeitgeber bekommen"
+        },
+        "matter": {
+          "value": "Kündigung von meinem Arbeitgeber",
+          "quote": "Ich habe am Freitag die Kündigung von meinem Arbeitgeber bekommen"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_enquiry",
+    "outcome": "needs_staff",
+    "reasons_include": [
+      "does not book from calls"
+    ],
+    "fields": {
+      "name": "Dennis Hartmann",
+      "phone": "+4917699990528",
+      "area_of_law": "employment"
+    }
+  },
+  "notes": "Recorded on site on one channel. The firm never books from calls."
+}

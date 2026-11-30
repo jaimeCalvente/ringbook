@@ -1,0 +1,58 @@
+{
+  "id": "berlin-04-existing-job",
+  "profile": "appliance-repair-berlin",
+  "title": "Question about a repair already under way",
+  "call": {
+    "caller": "+49 160 99990356",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-24T10:12:00+01:00",
+    "duration_seconds": 52
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, Sie sprechen mit Anke Kühn."
+      },
+      {
+        "start": 4.2,
+        "end": 14.6,
+        "speaker": "caller",
+        "text": "Schröder, guten Tag. Ihr Techniker war letzte Woche wegen meines Backofens da und wollte einen neuen Heizstab bestellen. Ist der schon angekommen?"
+      },
+      {
+        "start": 15.2,
+        "end": 22.7,
+        "speaker": "staff",
+        "text": "Moment, ich schaue nach. Der ist bestellt, aber noch nicht geliefert. Wir rufen Sie an, sobald er da ist."
+      },
+      {
+        "start": 23.3,
+        "end": 25.9,
+        "speaker": "caller",
+        "text": "Gut, dann warte ich auf Ihren Anruf."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "existing_job",
+        "summary": "Frau Schröder fragt nach dem bestellten Heizstab für ihren Backofen. Noch nicht geliefert, Rückruf zugesagt.",
+        "confirmation": null
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "existing_job",
+    "outcome": "needs_staff",
+    "fields": {}
+  }
+}
