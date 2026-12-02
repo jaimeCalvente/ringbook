@@ -62,3 +62,7 @@ if [ "$RESTORED" != "$EXPECTED" ]; then
   exit 1
 fi
 echo "restore: matches the manifest. Data folder: $TARGET/data"
+# A restore that matched its manifest counts as a drill; the app's health report shows how long ago it was.
+if [ -n "${RINGBOOK_DATA_DIR:-}" ] && [ -d "$RINGBOOK_DATA_DIR" ]; then
+  "$PY" "$HERE/dbtool.py" status "$RINGBOOK_DATA_DIR" drill || echo "restore: could not record the drill" >&2
+fi

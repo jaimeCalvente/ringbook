@@ -89,6 +89,14 @@ class FasterWhisperSpeech(ChannelSpeech):
             model = WhisperModel(model_size, device=device, compute_type="int8")
         self.model = model
 
+    def warm_up(self):
+        """Transcribe a second of silence so the first real call does not pay for loading the model's kernels."""
+        from array import array
+
+        from .audio import mono
+
+        self.transcribe_mono(mono(array("h", [0] * 16000), 2, 16000), ["en"], "unknown")
+
     def transcribe_mono(self, audio, languages, speaker):
         language = languages[0] if len(languages) == 1 else None
         with tempfile.TemporaryDirectory() as folder:

@@ -1,0 +1,18 @@
+[Unit]
+Description=Ringbook (app and Caddy) with Docker Compose
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Install: git clone the repository to /opt/ringbook, put the settings in /etc/ringbook/ringbook.env (mode 600,
+# see deploy/env.example), then: systemctl enable --now ringbook.service  (docs/operations.md).
+WorkingDirectory=/opt/ringbook
+ExecStart=/usr/bin/docker compose --env-file /etc/ringbook/ringbook.env up -d --build ringbook caddy
+ExecStop=/usr/bin/docker compose --env-file /etc/ringbook/ringbook.env stop ringbook caddy
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

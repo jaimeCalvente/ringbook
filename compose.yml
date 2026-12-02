@@ -9,12 +9,18 @@
 #   RINGBOOK_DEMO=0  RINGBOOK_SEED=0  RINGBOOK_ENCRYPTION_KEYS=...  RINGBOOK_HASH_KEY=...  RINGBOOK_SECRET=...
 #   RINGBOOK_DOMAIN=calls.example.com  RINGBOOK_PUBLIC_URL=https://calls.example.com
 #   RINGBOOK_ALLOWED_HOSTS=calls.example.com
-# and start with: docker compose --profile proxy up -d --build
-# See docs/operations.md.
+# and start with: docker compose up -d --build ringbook caddy   (the Mailpit demo inbox is not started)
+# Local transcription: RINGBOOK_UV_EXTRAS="--extra local-speech" RINGBOOK_STT_PROVIDER=faster_whisper (models are kept
+# in the data volume under /data/models and loaded at start). See docs/operations.md and deploy/env.example.
 name: ringbook
 services:
   ringbook:
-    build: .
+    build:
+      context: .
+      args:
+        # "--extra local-speech" adds faster-whisper for RINGBOOK_STT_PROVIDER=faster_whisper (local_only routing).
+        UV_EXTRAS: "${RINGBOOK_UV_EXTRAS:-}"
+    restart: unless-stopped
     environment:
       RINGBOOK_DATA_DIR: /data
       RINGBOOK_PROFILE: "${RINGBOOK_PROFILE:-appliance-repair-berlin}"
@@ -30,6 +36,14 @@ services:
       RINGBOOK_LLM_MODEL: "${RINGBOOK_LLM_MODEL:-qwen3.5:4b}"
       RINGBOOK_LLM_REASONING_EFFORT: "${RINGBOOK_LLM_REASONING_EFFORT:-none}"
       RINGBOOK_STT_PROVIDER: "${RINGBOOK_STT_PROVIDER:-fake}"
+      RINGBOOK_STT_MODEL: "${RINGBOOK_STT_MODEL:-small}"
+      RINGBOOK_STUCK_HOURS: "${RINGBOOK_STUCK_HOURS:-2}"
+      RINGBOOK_SMTP_USER: "${RINGBOOK_SMTP_USER:-}"
+      RINGBOOK_SMTP_PASSWORD: "${RINGBOOK_SMTP_PASSWORD:-}"
+      RINGBOOK_SMTP_STARTTLS: "${RINGBOOK_SMTP_STARTTLS:-0}"
+      RINGBOOK_TWILIO_SMS_FROM: "${RINGBOOK_TWILIO_SMS_FROM:-}"
+      RINGBOOK_TWILIO_API_BASE: "${RINGBOOK_TWILIO_API_BASE:-https://api.twilio.com}"
+      RINGBOOK_PRIVACY_MODE: "${RINGBOOK_PRIVACY_MODE:-}"
       RINGBOOK_UPLOAD_SECRET: "${RINGBOOK_UPLOAD_SECRET:-}"
       RINGBOOK_TWILIO_ACCOUNT_SID: "${RINGBOOK_TWILIO_ACCOUNT_SID:-}"
       RINGBOOK_TWILIO_AUTH_TOKEN: "${RINGBOOK_TWILIO_AUTH_TOKEN:-}"
@@ -48,8 +62,6 @@ services:
       - internal
     security_opt:
       - no-new-privileges:true
-    depends_on:
-      - mail
   caddy:
     image: caddy:2.10.2-alpine
     profiles: ["proxy"]
@@ -70,6 +82,7 @@ services:
     depends_on:
       - ringbook
   mail:
+    # The demo's test inbox for staff alerts. A real server sets RINGBOOK_SMTP_HOST and does not start it.
     image: axllent/mailpit:v1.27.11
     environment:
       MP_MAX_MESSAGES: 250

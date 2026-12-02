@@ -32,7 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import i18n, staff as staff_actions, subjects
+from . import health as health_report, i18n, staff as staff_actions, subjects
 from .audit import audit, entries
 from .destinations.builtin import reveal_details, reveal_note
 from .evidence import Transcript
@@ -121,6 +121,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
     buckets: dict[tuple[str, str], deque] = {}
     rate_lock = Lock()
     stop = threading.Event()
+    runtime = {"worker": start_worker, "beat": None, "warm": "not needed"}
 
     if settings.seed:
         languages = DEMO_USERS if settings.demo else [workspace.active.profile.language]
@@ -129,9 +130,23 @@ def create_app(settings=None, *, services=None, start_worker=True):
         log.warning("Demo mode without RINGBOOK_ENCRYPTION_KEYS or RINGBOOK_HASH_KEY: using the published demo keys. "
                     "Never put real data in this instance.")
 
+    def warm_up():
+        """Load the speech model's kernels before the first real call (only providers that need it)."""
+        speech = workspace.active.stt
+        if not hasattr(speech, "warm_up"):
+            return
+        runtime["warm"] = "loading"
+        try:
+            speech.warm_up()
+            runtime["warm"] = "ready"
+        except Exception:
+            log.exception("The speech model could not be warmed up")
+            runtime["warm"] = "failed"
+
     def worker():
         last_retention = 0.0
         while not stop.wait(WORK_INTERVAL if last_retention else 1):
+            runtime["beat"] = time.time()
             try:
                 if settings.watch_dir and settings.watch_dir.exists():
                     ingest_folder(workspace.active, settings.watch_dir)
@@ -150,6 +165,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
     @asynccontextmanager
     async def lifespan(_app):
         thread = None
+        threading.Thread(target=warm_up, name="ringbook-warm-up", daemon=True).start()
         if start_worker:
             thread = threading.Thread(target=worker, name="ringbook-worker", daemon=True)
             thread.start()
@@ -292,6 +308,18 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path) as conn:
             conn.execute("SELECT 1")
         return {"status": "ok"}
+
+    @app.get("/api/health")
+    def detailed_health(request: Request):
+        """For monitoring: signed-in admins, or this machine itself (not through the proxy)."""
+        user = read_session(request.cookies.get(COOKIE, ""))
+        host = request.client.host if request.client else None
+        if not ((user and user["role"] == "admin")
+                or health_report.is_local(host, request.headers.get("x-forwarded-for"))):
+            raise HTTPException(403, "Only an admin can do this.")
+        result = health_report.report(settings, runtime)
+        return JSONResponse(result, status_code=503 if result["status"] == "fail" else 200,
+                            headers={"Cache-Control": "no-store"})
 
     def page():
         return FileResponse(STATIC / "index.html")

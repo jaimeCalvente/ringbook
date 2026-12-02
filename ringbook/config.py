@@ -107,6 +107,7 @@ class Settings:
     demo: bool = False
     background: bool = True
     demo_keys: bool = False
+    stuck_hours: int = 2
 
     @property
     def db_path(self):
@@ -179,6 +180,7 @@ class Settings:
             "watch_dir": Path(env("WATCH_DIR")) if env("WATCH_DIR") else None,
             "seed": env_flag("SEED"),
             "demo": demo,
+            "stuck_hours": int(env("STUCK_HOURS", "2")),
         }
         values.update(overrides)
         return cls(**values)

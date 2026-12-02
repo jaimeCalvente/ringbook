@@ -71,4 +71,5 @@ echo "backup: removing snapshots older than ${KEEP_DAYS} days"
 if [ -n "${BACKUP_HEALTHCHECK_URL:-}" ]; then
   curl -fsS -m 10 --retry 2 -o /dev/null "$BACKUP_HEALTHCHECK_URL" || echo "backup: health check ping failed" >&2
 fi
+"$PY" "$HERE/dbtool.py" status "$RINGBOOK_DATA_DIR" backup  # the app's health report shows how old this is
 echo "backup: done"
