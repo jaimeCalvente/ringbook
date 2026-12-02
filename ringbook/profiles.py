@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from datetime import time
+from datetime import date as Date, time
 from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -121,6 +121,27 @@ class Retention(Strict):
         return self
 
 
+class Closure(Strict):
+    """A day, or a run of days, on which the business is closed: public holidays, company holidays, a day off.
+    Give either `date`, or `start` and `end` (both included). Bookings on these days go to staff."""
+
+    date: Date | None = None
+    start: Date | None = None
+    end: Date | None = None
+    reason: str = Field(default="", max_length=80)
+
+    @model_validator(mode="after")
+    def check_form(self):
+        if (self.date is None) == (self.start is None and self.end is None):
+            raise ValueError("a closure needs either date, or start and end")
+        if self.date is None and (self.start is None or self.end is None or self.end < self.start):
+            raise ValueError("a closure needs start and end, with end on or after start")
+        return self
+
+    def covers(self, day):
+        return day == self.date if self.date else self.start <= day <= self.end
+
+
 class Spam(Strict):
     min_duration_seconds: int = Field(default=5, ge=0, le=120)
     blocked_numbers: list[str] = []
@@ -155,6 +176,7 @@ class Profile(Strict):
     notifications: Notifications = Notifications()
     voicemail: Voicemail = Voicemail()
     missed_call: MissedCall = MissedCall()
+    closures: list[Closure] = []
     retention: Retention
     spam: Spam = Spam()
     telephony: Telephony = Telephony()
@@ -252,6 +274,10 @@ class Profile(Strict):
 
     def field(self, name):
         return next((f for f in self.fields if f.name == name), None)
+
+    def closed_on(self, day):
+        """The reason a date is a closure date (an empty string if none was given), or None when it is not."""
+        return next((c.reason for c in self.closures if c.covers(day)), None)
 
     def hours_on(self, weekday):
         """Opening hours as (start, end) pairs for a Python weekday number (Monday is 0)."""

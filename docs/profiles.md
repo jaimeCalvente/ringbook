@@ -18,6 +18,16 @@ opening_hours:
 
 Opening hours take one or more ranges per day (`["09:30-14:00", "16:00-20:00"]` for a clinic with a lunch break). The date check refuses appointments on closed days and outside these hours, so keep them accurate.
 
+Public holidays and other closed days go in `closures`, either a single `date` or a `start` and `end` (both included), with an optional `reason` shown to staff. A booking on one of these dates is not made; it goes to the inbox with the reason. Ringbook does not know holidays by itself, so check and extend the list every year.
+
+```yaml
+closures:
+  - {date: 2026-12-25, reason: 1. Weihnachtstag}
+  - {start: 2027-03-18, end: 2027-03-19, reason: Fallas}
+```
+
+The check reads times to the minute in German, English and Spanish ("halb zehn", "quarter past ten", "a las diez y media" are 9:30, 10:15 and 10:30; "viertel zehn" is ambiguous and goes to staff). A part of the day on its own ("morgens", "in the morning", "por la mañana") never becomes an exact time: it can back a booking window of at least two hours inside that part of the day, or just the date, otherwise the call goes to staff.
+
 ### Recording
 
 ```yaml
