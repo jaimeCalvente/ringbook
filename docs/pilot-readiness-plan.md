@@ -33,6 +33,8 @@ These run in parallel with development. Nothing here is done by the developer.
 
 ## Phase 1: secure by default
 
+Status: implemented on this branch (M4, M5, M6, M11, M7); see [operations.md](operations.md). The restore drill ran in tests against a restic stand-in; the drill with real restic on the production server is still open.
+
 | # | Work | Files | Acceptance |
 |---|---|---|---|
 | M4 | Refuse to start outside demo mode unless `ENCRYPTION_KEYS`, `HASH_KEY` and a `SECRET` of ≥ 32 chars are set from the environment. Stop writing a key file inside the data directory. Add a `ringbook keys generate` command that prints new keys once. | `ringbook/crypto.py:49-58`, `ringbook/config.py` | Test: production config with a missing or short key exits with a clear error; demo mode still works with generated keys; no key file is created under `data/`. |

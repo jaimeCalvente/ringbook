@@ -33,6 +33,8 @@ This page is not legal advice. The templates at the end are starting points to g
 
 Outside demo mode Ringbook refuses to start unless `RINGBOOK_ENCRYPTION_KEYS`, `RINGBOOK_HASH_KEY` and a `RINGBOOK_SECRET` of at least 32 characters come from the environment, and it never writes a key into the data folder. `uv run python -m ringbook.crypto generate-keys` prints a fresh set once. Demo mode without keys uses published demo keys, which is fine for fictional data only. `RINGBOOK_HASH_KEY` keys the hashes used to find a number's records and in audit entries; set it once and never change it, or old records can no longer be found by number.
 
+Backups (see [operations.md](operations.md)) are encrypted and kept 30 days, so deleted recordings and transcripts can survive in them for that long; repeat erasure requests after a restore.
+
 ## Where call data goes
 
 | Component | Sees | Notes |
