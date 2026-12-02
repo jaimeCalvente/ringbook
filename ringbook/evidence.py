@@ -228,7 +228,8 @@ def keyword_in(keyword, quote_tokens, quote_text):
 
 def check_choice(value, quote, spec):
     wanted = normalise(str(value))
-    option = next((o for o in spec.options if wanted in {normalise(o.value), normalise(o.label)}), None)
+    option = next((o for o in spec.options
+                   if wanted in {normalise(o.value), normalise(o.label), *map(normalise, o.labels.values())}), None)
     if option is None:
         raise Rejected("not one of the allowed options")
     quote_text = normalise(quote)

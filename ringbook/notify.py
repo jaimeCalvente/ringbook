@@ -29,11 +29,11 @@ class Notifier:
 
     def channels(self):
         channels = ["inbox"]
-        if self.profile.notifications.email_to and self.settings.smtp_host:
+        if self.profile.recipients("email") and self.settings.smtp_host:
             channels.append("email")
         if self.profile.notifications.chat_webhook and self.settings.chat_webhook_url:
             channels.append("chat")
-        if self.profile.notifications.sms_to and self.sms_ready():
+        if self.profile.recipients("sms") and self.sms_ready():
             channels.append("sms")
         return channels
 
@@ -59,7 +59,7 @@ class Notifier:
                 if channel == "email":
                     self._email(text)
                 elif channel == "sms":
-                    for number in self.profile.notifications.sms_to:
+                    for number, _ in self.profile.recipients("sms"):
                         self._sms(number, text)
                 else:
                     self._chat(text, link)
@@ -109,7 +109,7 @@ class Notifier:
     def _email(self, text):
         message = EmailMessage()
         message["From"] = self.settings.smtp_from
-        message["To"] = ", ".join(self.profile.notifications.email_to)
+        message["To"] = ", ".join(address for address, _ in self.profile.recipients("email"))
         message["Subject"] = f"Ringbook: a call needs attention ({self.profile.business_name})"
         message.set_content(text)
         with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=10) as smtp:

@@ -50,6 +50,16 @@ voicemail:                         # played when nobody answers; the message is 
 
 `consent_first` needs a `consent_prompt` and a `declined_notice` in every language of the profile; `announce` needs an `announcement`; `voicemail.prompt` is needed in every language unless `voicemail.enabled` is false. Write each text in German, English and Spanish: they are played with `<Say language="...">` for the call's language, and the wording is for a lawyer to settle, which is why it lives here and not in code. `notifications.sms_to` (staff mobile numbers) adds SMS alerts, and `missed_call` configures the optional booking-link SMS to a caller nobody answered (off by default). See [telephony.md](telephony.md) for what each mode does and [gdpr.md](gdpr.md) for which to choose.
 
+### Languages
+
+Staff and callers use German, English and Spanish, so a profile is trilingual:
+
+- `languages` lists what the business hears on the phone, first the main one (`[de, en, es]`). With more than one language the speech model detects each call's language.
+- Every call type, field and choice option has `labels: {de: ..., en: ..., es: ...}`: the name staff see in their own language. A missing language fails at start-up.
+- Every caller-facing text an enabled feature uses (`recording.consent_prompt`, `declined_notice` or `announcement`, `voicemail.prompt`, `missed_call.sms_text` and `voicemail_ack_text`) is required in de, en and es.
+- A choice option's `keywords` hold the synonyms in all languages, so "Haarschnitt", "haircut" and "corte de pelo" all mean the same service. The option's `value` is language-independent and is what the booking stores.
+- Alert recipients: `notifications.email_to` and `sms_to` take an address or number (alerts in the profile's first language) or `{address: ..., language: de|en|es}`. `notifications.booking_alerts: true` also tells them about every booking made on its own.
+
 ### Call types and booking
 
 ```yaml

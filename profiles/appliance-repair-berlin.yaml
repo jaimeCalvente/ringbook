@@ -3,7 +3,7 @@
 id: appliance-repair-berlin
 business_name: Kühn Hausgeräteservice
 business_kind: appliance repair
-languages: [de]
+languages: [de, en, es]
 timezone: Europe/Berlin
 phone_region: DE
 opening_hours:
@@ -56,69 +56,87 @@ voicemail:
 
 call_types:
   new_booking:
+    labels: {de: Neuer Auftrag, en: New booking, es: Nueva reserva}
     description: >-
       The caller wants a technician to visit for a repair or installation that is not yet booked,
       and a visit date is discussed.
     extract: true
   reschedule:
+    labels: {de: Terminverschiebung, en: Reschedule, es: Cambio de cita}
     description: The caller wants to move an appointment that already exists to another date or time.
   cancellation:
+    labels: {de: Stornierung, en: Cancellation, es: Cancelación}
     description: The caller wants to cancel an appointment that already exists.
   existing_job:
+    labels: {de: Laufender Auftrag, en: Existing job, es: Trabajo en curso}
     description: >-
       The caller asks about a repair that is already booked or under way, for example when the
       technician will arrive, whether a spare part has come in, or about an invoice.
   enquiry:
+    labels: {de: Anfrage, en: Enquiry, es: Consulta}
     description: >-
       A general question (prices, which brands are repaired, opening hours) without asking
       for a visit.
   spam:
+    labels: {de: Spam, en: Spam, es: Publicidad o spam}
     description: Sales calls, recorded advertising, wrong numbers and silent calls.
     ignore: true
 book_on: [new_booking]
 
 fields:
   - name: name
+    labels: {de: Name, en: Name, es: Nombre}
     type: text
     description: The customer's full name, or at least the surname.
     required: true
   - name: phone
+    labels: {de: Telefon, en: Phone, es: Teléfono}
     type: phone
     description: A phone number the customer wants to be reached on.
     required: true
     caller_id_fallback: true
   - name: address
+    labels: {de: Adresse, en: Address, es: Dirección}
     type: address
     description: Street, house number and postcode or district where the appliance is.
     required: true
   - name: appliance
+    labels: {de: Gerät, en: Appliance, es: Aparato}
     type: choice
     description: The kind of appliance that needs work.
     required: true
     options:
       - value: washing_machine
         label: Waschmaschine
-        keywords: [waschmaschine, waschvollautomat]
+        labels: {de: Waschmaschine, en: Washing machine, es: Lavadora}
+        keywords: [waschmaschine, waschvollautomat, washing machine, washer, lavadora, lavarropas]
       - value: dishwasher
         label: Geschirrspüler
-        keywords: [geschirrspüler, spülmaschine, geschirrspülmaschine]
+        labels: {de: Geschirrspüler, en: Dishwasher, es: Lavavajillas}
+        keywords: [geschirrspüler, spülmaschine, geschirrspülmaschine, dishwasher, lavavajillas, lavaplatos]
       - value: fridge
         label: Kühlschrank
-        keywords: [kühlschrank, kühl gefrier kombination, gefrierschrank]
+        labels: {de: Kühlschrank, en: Fridge, es: Frigorífico}
+        keywords: [kühlschrank, kühl gefrier kombination, gefrierschrank, fridge, refrigerator, freezer, frigorífico, frigorifico, nevera, congelador]
       - value: oven
         label: Backofen oder Herd
-        keywords: [backofen, herd, ofen, kochfeld]
+        labels: {de: Backofen oder Herd, en: Oven or cooker, es: Horno o cocina}
+        keywords: [backofen, herd, ofen, kochfeld, oven, cooker, hob, stove, horno, cocina, vitrocerámica, vitroceramica]
       - value: dryer
         label: Trockner
-        keywords: [trockner, wäschetrockner]
+        labels: {de: Trockner, en: Tumble dryer, es: Secadora}
+        keywords: [trockner, wäschetrockner, tumble dryer, dryer, secadora]
   - name: fault
+    labels: {de: Fehler, en: Fault, es: Avería}
     type: text
     description: What is wrong with the appliance, in the caller's words.
   - name: appointment
+    labels: {de: Termin, en: Appointment, es: Cita}
     type: date_window
     description: The agreed visit date and, if given, the time or time window.
     required: true
   - name: callout_fee
+    labels: {de: Anfahrtskosten, en: Call-out fee, es: Coste del desplazamiento}
     type: money
     description: The call-out charge quoted on the phone, if one was mentioned.
 

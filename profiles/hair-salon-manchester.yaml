@@ -2,7 +2,7 @@
 id: hair-salon-manchester
 business_name: Whitlock Hair
 business_kind: hair salon
-languages: [en]
+languages: [en, de, es]
 timezone: Europe/London
 phone_region: GB
 opening_hours:
@@ -54,51 +54,65 @@ voicemail:
 
 call_types:
   new_booking:
+    labels: {de: Neuer Auftrag, en: New booking, es: Nueva reserva}
     description: The caller wants a new appointment for a cut, colour or other service, and a time is discussed.
     extract: true
   reschedule:
+    labels: {de: Terminverschiebung, en: Reschedule, es: Cambio de cita}
     description: The caller wants to move an appointment they already have.
   cancellation:
+    labels: {de: Stornierung, en: Cancellation, es: Cancelación}
     description: The caller wants to cancel an appointment they already have.
   enquiry:
+    labels: {de: Anfrage, en: Enquiry, es: Consulta}
     description: Questions about prices, products, gift vouchers or availability without booking.
   spam:
+    labels: {de: Spam, en: Spam, es: Publicidad o spam}
     description: Sales calls, recorded messages, wrong numbers and silent calls.
     ignore: true
 book_on: [new_booking]
 
 fields:
   - name: name
+    labels: {de: Name, en: Name, es: Nombre}
     type: text
     description: The client's name.
     required: true
   - name: phone
+    labels: {de: Telefon, en: Phone, es: Teléfono}
     type: phone
     description: The client's mobile number.
     required: true
     caller_id_fallback: true
   - name: service
+    labels: {de: Leistung, en: Service, es: Servicio}
     type: choice
     description: The service booked.
     required: true
     options:
       - value: cut
         label: Cut and finish
-        keywords: [cut, trim, haircut]
+        labels: {de: Haarschnitt, en: Cut and finish, es: Corte de pelo}
+        keywords: [cut, trim, haircut, haarschnitt, haare schneiden, schneiden, spitzen, corte de pelo, corte, cortar el pelo, cortarme el pelo]
       - value: colour
         label: Colour
-        keywords: [colour, color, highlights, balayage, roots]
+        labels: {de: Farbe, en: Colour, es: Color}
+        keywords: [colour, color, highlights, balayage, roots, färben, farbe, strähnen, tönung, coloración, coloracion, tinte, mechas]
       - value: blow_dry
         label: Blow-dry
-        keywords: [blow dry, blowdry, blow out]
+        labels: {de: Föhnen, en: Blow-dry, es: Secado con brushing}
+        keywords: [blow dry, blowdry, blow out, föhnen, fönen, föhn, brushing, secado, peinado]
   - name: stylist
+    labels: {de: Stylist, en: Stylist, es: Estilista}
     type: text
     description: The stylist the client asked for, if any.
   - name: appointment
+    labels: {de: Termin, en: Appointment, es: Cita}
     type: date_window
     description: The appointment date and start time that was agreed.
     required: true
   - name: price
+    labels: {de: Preis, en: Price, es: Precio}
     type: money
     description: The price quoted on the phone, if any.
 

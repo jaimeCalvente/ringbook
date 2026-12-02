@@ -3,7 +3,7 @@
 id: dental-clinic-valencia
 business_name: Clínica Dental Marqués Soler
 business_kind: dental clinic
-languages: [es]
+languages: [es, en, de]
 timezone: Europe/Madrid
 phone_region: ES
 opening_hours:
@@ -55,57 +55,72 @@ voicemail:
 
 call_types:
   new_appointment:
+    labels: {de: Neuer Termin, en: New appointment, es: Nueva cita}
     description: >-
       The caller (or a relative) asks for a new appointment for a check-up, cleaning, pain,
       orthodontics or any other treatment, and a date is discussed.
     extract: true
   reschedule:
+    labels: {de: Terminverschiebung, en: Reschedule, es: Cambio de cita}
     description: The caller wants to move an appointment they already have.
   cancellation:
+    labels: {de: Stornierung, en: Cancellation, es: Cancelación}
     description: The caller wants to cancel an appointment they already have.
   treatment_question:
+    labels: {de: Frage zur Behandlung, en: Treatment question, es: Pregunta sobre el tratamiento}
     description: >-
       The caller is a current patient asking about their treatment, a quote, a prescription
       or how they feel after a visit.
   enquiry:
+    labels: {de: Anfrage, en: Enquiry, es: Consulta}
     description: General questions about prices, insurance companies accepted, location or opening hours.
   spam:
+    labels: {de: Spam, en: Spam, es: Publicidad o spam}
     description: Sales calls, surveys, recorded messages, wrong numbers and silent calls.
     ignore: true
 book_on: [new_appointment]
 
 fields:
   - name: name
+    labels: {de: Name, en: Name, es: Nombre}
     type: text
     description: Full name of the patient (not of the person calling, if different).
     required: true
   - name: phone
+    labels: {de: Telefon, en: Phone, es: Teléfono}
     type: phone
     description: Contact phone number for the patient.
     required: true
     caller_id_fallback: true
   - name: reason
+    labels: {de: Anlass, en: Reason, es: Motivo}
     type: choice
     description: The reason for the visit.
     required: true
     options:
       - value: checkup
         label: Revisión
-        keywords: [revisión, revision, chequeo]
+        labels: {de: Kontrolluntersuchung, en: Check-up, es: Revisión}
+        keywords: [revisión, revision, chequeo, check up, checkup, kontrolle, untersuchung, kontrolluntersuchung]
       - value: cleaning
         label: Limpieza
-        keywords: [limpieza]
+        labels: {de: Zahnreinigung, en: Cleaning, es: Limpieza}
+        keywords: [limpieza, cleaning, hygiene, zahnreinigung, prophylaxe, higiene dental]
       - value: pain
         label: Dolor o urgencia
-        keywords: [dolor, duele, urgencia, flemón, muela rota]
+        labels: {de: Schmerzen oder Notfall, en: Pain or emergency, es: Dolor o urgencia}
+        keywords: [dolor, duele, urgencia, flemón, muela rota, pain, toothache, emergency, schmerzen, zahnschmerzen, notfall]
       - value: orthodontics
         label: Ortodoncia
-        keywords: [ortodoncia, brackets, invisalign]
+        labels: {de: Kieferorthopädie, en: Orthodontics, es: Ortodoncia}
+        keywords: [ortodoncia, brackets, invisalign, braces, zahnspange, kieferorthopädie, spange]
   - name: appointment
+    labels: {de: Termin, en: Appointment, es: Cita}
     type: date_window
     description: The appointment date and time that was agreed.
     required: true
   - name: notes
+    labels: {de: Hinweise, en: Notes, es: Notas}
     type: text
     description: Anything the dentist should know before the visit, in the caller's words.
 

@@ -47,5 +47,6 @@ def test_invalid_profiles_are_refused_with_a_clear_message(change, message):
 def test_a_profile_without_bookings_needs_no_booking_fields():
     data = base()
     data["book_on"] = []
-    data["fields"] = [{"name": "matter", "type": "text", "description": "What the call is about."}]
+    data["fields"] = [{"name": "matter", "type": "text", "description": "What the call is about.",
+                       "labels": {"de": "Anliegen", "en": "Matter", "es": "Asunto"}}]
     assert Profile.model_validate(data).book_on == []

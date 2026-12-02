@@ -58,9 +58,13 @@ class MissedCall(Strict):
     sms_booking_link: bool = False
     booking_url: str = ""
     sms_text: dict[str, str] = {}
+    # A short thank-you text after the caller left a voicemail, in the language the voicemail was spoken in.
+    sms_voicemail_ack: bool = False
+    voicemail_ack_text: dict[str, str] = {}
 
 
 class CallType(Strict):
+    labels: dict[str, str] = {}  # the name as staff see it, in de, en and es
     description: str = Field(min_length=10, max_length=600)
     extract: bool = False
     ignore: bool = False
@@ -69,11 +73,15 @@ class CallType(Strict):
 class Choice(Strict):
     value: str = Field(pattern=NAME)
     label: str
+    labels: dict[str, str] = {}  # the name as staff see it, in de, en and es
+    # Words a caller may use for this option, in every language the business hears. A keyword must appear in
+    # the quote for the option to be accepted.
     keywords: list[str] = Field(min_length=1)
 
 
 class FieldSpec(Strict):
     name: str = Field(pattern=NAME)
+    labels: dict[str, str] = {}  # the name as staff see it, in de, en and es
     type: Literal["text", "phone", "address", "date_window", "money", "choice"]
     description: str = Field(min_length=3, max_length=300)
     required: bool = False
@@ -103,10 +111,19 @@ class Destination(Strict):
         return self
 
 
+class Recipient(Strict):
+    """A staff member who gets alerts, and the language they get them in."""
+
+    address: str
+    language: Literal["de", "en", "es"]
+
+
 class Notifications(Strict):
-    email_to: list[str] = []
+    # An address (or number) alone gets alerts in the profile's first language; {address, language} picks one.
+    email_to: list[str | Recipient] = []
     chat_webhook: bool = False
-    sms_to: list[str] = []  # staff mobile numbers; needs Twilio credentials and RINGBOOK_TWILIO_SMS_FROM
+    sms_to: list[str | Recipient] = []  # staff mobiles; needs Twilio credentials and RINGBOOK_TWILIO_SMS_FROM
+    booking_alerts: bool = False  # also tell staff about every booking made on its own (off: only calls needing staff)
 
 
 class Retention(Strict):
@@ -259,27 +276,39 @@ class Profile(Strict):
                 spec = by_name.get(name)
                 if not spec or spec.type != kind or not spec.required:
                     raise ValueError(f"bookable profiles need a required {kind} field called '{name}'")
+        for kind, labelled in [("call type", types), ("field", {f.name: f for f in self.fields}),
+                               *[(f"option of {f.name}", {o.value: o for o in f.options}) for f in self.fields]]:
+            for name, item in labelled.items():
+                missing = [lang for lang in sorted(LANGUAGES) if not item.labels.get(lang, "").strip()]
+                if missing:
+                    raise ValueError(f"{kind} '{name}' needs labels in: {', '.join(missing)}")
         if self.recording.mode != "off":
             texts = self.recording.announcement if self.recording.mode == "announce" else self.recording.consent_prompt
-            missing = [lang for lang in self.languages if not texts.get(lang, "").strip()]
+            missing = [lang for lang in sorted(LANGUAGES) if not texts.get(lang, "").strip()]
             if missing:
                 key = "announcement" if self.recording.mode == "announce" else "consent_prompt"
                 raise ValueError(f"recording.{key} needs text for: {', '.join(missing)}")
         if self.recording.mode == "consent_first":
-            missing = [lang for lang in self.languages if not self.recording.declined_notice.get(lang, "").strip()]
+            missing = [lang for lang in sorted(LANGUAGES) if not self.recording.declined_notice.get(lang, "").strip()]
             if missing:
                 raise ValueError(f"recording.declined_notice needs text for: {', '.join(missing)}")
         if self.voicemail.enabled:
-            missing = [lang for lang in self.languages if not self.voicemail.prompt.get(lang, "").strip()]
+            missing = [lang for lang in sorted(LANGUAGES) if not self.voicemail.prompt.get(lang, "").strip()]
             if missing:
                 raise ValueError(f"voicemail.prompt needs text for: {', '.join(missing)} (or set enabled: false)")
         if self.missed_call.sms_booking_link:
             if not self.missed_call.booking_url.startswith("https://"):
                 raise ValueError("missed_call.booking_url must be an https:// address")
-            missing = [lang for lang in self.languages if not self.missed_call.sms_text.get(lang, "").strip()]
+            missing = [lang for lang in sorted(LANGUAGES) if not self.missed_call.sms_text.get(lang, "").strip()]
             if missing:
                 raise ValueError(f"missed_call.sms_text needs text for: {', '.join(missing)}")
-        for number in self.spam.blocked_numbers + self.telephony.staff_numbers + self.notifications.sms_to:
+        if self.missed_call.sms_voicemail_ack:
+            texts = self.missed_call.voicemail_ack_text
+            missing = [lang for lang in sorted(LANGUAGES) if not texts.get(lang, "").strip()]
+            if missing:
+                raise ValueError(f"missed_call.voicemail_ack_text needs text for: {', '.join(missing)}")
+        sms_numbers = [r if isinstance(r, str) else r.address for r in self.notifications.sms_to]
+        for number in self.spam.blocked_numbers + self.telephony.staff_numbers + sms_numbers:
             try:
                 parsed = phonenumbers.parse(number, self.phone_region)
             except phonenumbers.NumberParseException:
@@ -298,6 +327,19 @@ class Profile(Strict):
 
     def field(self, name):
         return next((f for f in self.fields if f.name == name), None)
+
+    def call_type_label(self, name, lang):
+        spec = self.call_types.get(name)
+        return spec.labels.get(lang) if spec else None
+
+    def field_label_in(self, name, lang):
+        spec = self.field(name)
+        return spec.labels.get(lang) if spec else None
+
+    def recipients(self, kind):
+        """(address, language) for each staff member who gets email or SMS alerts."""
+        entries = self.notifications.email_to if kind == "email" else self.notifications.sms_to
+        return [(r, self.language) if isinstance(r, str) else (r.address, r.language) for r in entries]
 
     def closed_on(self, day):
         """Why the business is closed on a date: a closure's reason (an empty string if none was given) or the

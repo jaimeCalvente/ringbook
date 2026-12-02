@@ -3,7 +3,7 @@
 id: law-firm-hamburg
 business_name: Kanzlei Albers Voss
 business_kind: law firm intake
-languages: [de]
+languages: [de, en, es]
 timezone: Europe/Berlin
 phone_region: DE
 opening_hours:
@@ -55,47 +55,59 @@ voicemail:
 
 call_types:
   new_enquiry:
+    labels: {de: Neue Anfrage, en: New enquiry, es: Nueva consulta}
     description: >-
       Someone who is not yet a client describes a legal problem and wants advice or
       representation, for example after a dismissal or a dispute with a landlord.
     extract: true
   existing_matter:
+    labels: {de: Laufendes Mandat, en: Existing matter, es: Asunto en curso}
     description: A current client calls about their case, a document or a deadline.
   professional:
+    labels: {de: Behörde oder Kanzlei, en: Court or firm, es: Juzgado o despacho}
     description: A court, another law firm, an insurer or an authority calls about a case.
   spam:
+    labels: {de: Spam, en: Spam, es: Publicidad o spam}
     description: Sales calls, recorded messages, wrong numbers and silent calls.
     ignore: true
 book_on: []
 
 fields:
   - name: name
+    labels: {de: Name, en: Name, es: Nombre}
     type: text
     description: The caller's full name.
     required: true
   - name: phone
+    labels: {de: Telefon, en: Phone, es: Teléfono}
     type: phone
     description: A callback number.
     required: true
     caller_id_fallback: true
   - name: area_of_law
+    labels: {de: Rechtsgebiet, en: Area of law, es: Área jurídica}
     type: choice
     description: The area of law the problem belongs to.
     required: true
     options:
       - value: employment
         label: Arbeitsrecht
-        keywords: [kündigung, gekündigt, arbeitgeber, arbeitsvertrag, abmahnung, arbeitsrecht]
+        labels: {de: Arbeitsrecht, en: Employment law, es: Derecho laboral}
+        keywords: [kündigung, gekündigt, arbeitgeber, arbeitsvertrag, abmahnung, arbeitsrecht, dismissal, dismissed, fired, employer, employment, despido, despedido, empleador]
       - value: tenancy
         label: Mietrecht
-        keywords: [vermieter, mieterhöhung, mietvertrag, nebenkosten, eigenbedarf, mietrecht]
+        labels: {de: Mietrecht, en: Tenancy law, es: Derecho de arrendamientos}
+        keywords: [vermieter, mieterhöhung, mietvertrag, nebenkosten, eigenbedarf, mietrecht, landlord, tenant, rent increase, eviction, casero, arrendador, alquiler, desahucio]
       - value: other
         label: Sonstiges
-        keywords: [sonstiges, anderes thema]
+        labels: {de: Sonstiges, en: Other, es: Otros}
+        keywords: [sonstiges, anderes thema, other, otro tema, otros]
   - name: deadline
+    labels: {de: Frist, en: Deadline, es: Plazo}
     type: text
     description: Any deadline the caller mentions, such as the date a dismissal letter arrived, in their words.
   - name: matter
+    labels: {de: Anliegen, en: Matter, es: Asunto}
     type: text
     description: A short description of the problem in the caller's words.
 
