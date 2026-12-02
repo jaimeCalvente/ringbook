@@ -56,6 +56,8 @@ Status: implemented on this branch (M1, M2, M8, M9). Still to confirm with real 
 
 ## Phase 3: trilingual (DE / EN / ES)
 
+Status: implemented on this branch. Open: the texts in `locales/` and in the profiles are drafts (German and Spanish were written without a native review), per-language accuracy with a real model and real audio is for the M10 run, and the language detector is a word-list heuristic tuned on the synthetic sets.
+
 | Work | Detail | Acceptance |
 |---|---|---|
 | M3 Staff desk i18n | Extract every string in `ringbook/static` and server-rendered messages into `locales/{de,en,es}.json`; per-user language setting with a switch in the header; dates, times and phone numbers formatted per locale. | No hard-coded English left (lint check that fails on untranslated keys); screenshots in all three languages. |
