@@ -75,7 +75,7 @@ export async function renderSettings(content) {
             models.privacy.mode === "allowlist" ? ["Allowed hosts", models.privacy.allowed_hosts.join(", ") || "None"] : null,
             ["Hosts receiving call data", models.hosts_in_use.length
               ? models.hosts_in_use.map((host) => h("span", { class: "code" }, host)) : "None, everything runs in this process"],
-            ["Encryption at rest", `${settings.encryption.keys} ${settings.encryption.keys === 1 ? "key" : "keys"}${settings.encryption.key_from_file ? ", generated into the data folder (demo only)" : ""}`],
+            ["Encryption at rest", `${settings.encryption.keys} ${settings.encryption.keys === 1 ? "key" : "keys"}${settings.encryption.demo_keys ? ", published demo key (demo only)" : ""}`],
           ])),
         h("div", { class: "card" }, h("div", { class: "card-head" }, "Retention", run),
           facts([

@@ -193,7 +193,7 @@ def test_demo_mode_switches_profile_and_keeps_each_businesses_calls_apart(client
 
 
 def test_demo_endpoints_are_off_outside_demo_mode(client_for):
-    client = client_for(settings={})
+    client = client_for(settings={"public_url": "https://127.0.0.1"})  # outside demo mode cookies are Secure
     login(client)
     assert client.post("/api/demo/sample-calls").status_code == 404
     assert client.post("/api/demo/profile", json={"profile": "law-firm-hamburg"}).status_code == 404

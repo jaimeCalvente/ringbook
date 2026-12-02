@@ -6,9 +6,24 @@ import os
 import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from .crypto import keys_from_env
+from cryptography.fernet import Fernet
+
+from .crypto import DEMO_ENCRYPTION_KEY, keys_from_env
 from .profiles import ROOT
+
+MIN_SECRET_LENGTH = 32
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+class ConfigError(SystemExit):
+    """The environment is not safe or complete enough to start. Exits with the message, no traceback."""
+
+    def __init__(self, problems):
+        self.problems = list(problems)
+        super().__init__("Ringbook cannot start:\n  - " + "\n  - ".join(self.problems)
+                         + "\nCreate keys with: python -m ringbook.crypto generate-keys")
 
 
 def env(name, default=""):
@@ -23,13 +38,32 @@ def env_flag(name, default="0"):
     return env(name, default).lower() in {"1", "true", "yes"}
 
 
-def local_secret(data_dir: Path, name):
-    """A random value kept next to the data, for demo runs where no secret is configured."""
-    path = data_dir / name
-    if not path.exists():
-        data_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(secrets.token_hex(32) + "\n", encoding="utf-8")
-    return path.read_text(encoding="utf-8").strip()
+def data_dir_from_env():
+    return Path(env("DATA_DIR") or ROOT / "data")
+
+
+def check_production(keys, secret, hash_secret, public_url, seed):
+    """Everything real data needs, from the environment. Returns a list of problems."""
+    problems = []
+    if not keys:
+        problems.append("RINGBOOK_ENCRYPTION_KEYS is not set")
+    else:
+        for key in keys:
+            try:
+                Fernet(key)
+            except (ValueError, TypeError):
+                problems.append("RINGBOOK_ENCRYPTION_KEYS holds a value that is not a Fernet key")
+                break
+    if len(secret) < MIN_SECRET_LENGTH:
+        problems.append(f"RINGBOOK_SECRET must be set to at least {MIN_SECRET_LENGTH} characters")
+    if len(hash_secret) < MIN_SECRET_LENGTH:
+        problems.append(f"RINGBOOK_HASH_KEY must be set to at least {MIN_SECRET_LENGTH} characters")
+    parts = urlsplit(public_url)
+    if parts.scheme != "https" and (parts.hostname or "") not in LOOPBACK_HOSTS:
+        problems.append("RINGBOOK_PUBLIC_URL must be an https:// address (TLS is terminated by the reverse proxy)")
+    if seed:
+        problems.append("RINGBOOK_SEED creates accounts with a published password and needs RINGBOOK_DEMO=1")
+    return problems
 
 
 @dataclass
@@ -71,7 +105,8 @@ class Settings:
     seed: bool = False
     demo: bool = False
     background: bool = True
-    key_file: Path | None = None
+    demo_keys: bool = False
+    forwarded_allow_ips: str = "127.0.0.1"
 
     @property
     def db_path(self):
@@ -83,22 +118,35 @@ class Settings:
 
     @property
     def secure_cookies(self):
-        return self.public_url.startswith("https://")
+        return self.public_url.startswith("https://") or not self.demo
 
     @classmethod
     def from_env(cls, **overrides):
-        data_dir = Path(overrides.pop("data_dir", None) or env("DATA_DIR") or ROOT / "data")
-        keys, key_file = keys_from_env(data_dir)
+        data_dir = Path(overrides.pop("data_dir", None) or data_dir_from_env())
+        keys = keys_from_env()
         secret = env("SECRET")
         hash_secret = env("HASH_KEY")
+        public_url = env("PUBLIC_URL", "http://127.0.0.1:8160").rstrip("/")
+        demo = overrides.get("demo", env_flag("DEMO"))
+        demo_keys = False
+        if not demo:
+            problems = check_production(keys, secret, hash_secret, public_url, env_flag("SEED"))
+            if problems:
+                raise ConfigError(problems)
+        elif not keys or not hash_secret:
+            # Fictional data only: fixed keys keep a demo database readable after a restart, and no key file is written.
+            demo_keys = True
+            keys = keys or [DEMO_ENCRYPTION_KEY]
+            hash_secret = hash_secret or "ringbook-demo-hash-key"
         values = {
             "data_dir": data_dir,
             "profile": env("PROFILE", "appliance-repair-berlin"),
             "encryption_keys": keys,
-            "key_file": key_file,
+            "demo_keys": demo_keys,
             "secret_key": hashlib.sha256(secret.encode()).digest() if len(secret) >= 32 else secrets.token_bytes(32),
-            "hash_key": hashlib.sha256((hash_secret or local_secret(data_dir, "hash.key")).encode()).digest(),
-            "public_url": env("PUBLIC_URL", "http://127.0.0.1:8160").rstrip("/"),
+            "hash_key": hashlib.sha256(hash_secret.encode()).digest(),
+            "public_url": public_url,
+            "forwarded_allow_ips": env("FORWARDED_ALLOW_IPS", "127.0.0.1"),
             "allowed_hosts": env_list("ALLOWED_HOSTS", "127.0.0.1,localhost"),
             "llm": ModelEndpoint(
                 provider=env("LLM_PROVIDER", "fake"),
@@ -130,7 +178,7 @@ class Settings:
             "chat_webhook_url": env("CHAT_WEBHOOK_URL"),
             "watch_dir": Path(env("WATCH_DIR")) if env("WATCH_DIR") else None,
             "seed": env_flag("SEED"),
-            "demo": env_flag("DEMO"),
+            "demo": demo,
         }
         values.update(overrides)
         return cls(**values)

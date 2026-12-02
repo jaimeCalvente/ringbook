@@ -110,9 +110,9 @@ def create_app(settings=None, *, services=None, start_worker=True):
     if settings.seed:
         languages = DEMO_USERS if settings.demo else [workspace.active.profile.language]
         seed_demo_users(settings.db_path, languages, DEMO_PASSWORD)
-    if settings.key_file:
-        log.warning("No RINGBOOK_ENCRYPTION_KEYS set: using the key in %s. Keep it out of backups of the "
-                    "data folder, or set the variable.", settings.key_file)
+    if settings.demo_keys:
+        log.warning("Demo mode without RINGBOOK_ENCRYPTION_KEYS or RINGBOOK_HASH_KEY: using the published demo keys. "
+                    "Never put real data in this instance.")
 
     def worker():
         last_retention = 0.0
@@ -578,7 +578,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 "watched_folder": bool(settings.watch_dir),
                 "delete_twilio_recordings": settings.twilio_delete_recordings,
             },
-            "encryption": {"keys": len(settings.encryption_keys), "key_from_file": bool(settings.key_file)},
+            "encryption": {"keys": len(settings.encryption_keys), "demo_keys": settings.demo_keys},
         }
 
     @app.get("/api/audit")

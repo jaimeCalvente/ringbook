@@ -7,8 +7,11 @@ the old key.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -46,16 +49,20 @@ class Vault:
         return self.fernet.rotate(token)
 
 
-def keys_from_env(data_dir: Path):
-    """Read keys from the environment, or create a local key file for a first demo run."""
-    configured = [k.strip() for k in os.getenv("RINGBOOK_ENCRYPTION_KEYS", "").split(",") if k.strip()]
-    if configured:
-        return configured, None
-    path = data_dir / "encryption.key"
-    if not path.exists():
-        data_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(Fernet.generate_key().decode() + "\n", encoding="utf-8")
-    return [path.read_text(encoding="utf-8").strip()], path
+# Demo mode with no keys configured uses this published key. It protects nothing: the demo holds fictional data only.
+DEMO_ENCRYPTION_KEY = base64.urlsafe_b64encode(hashlib.sha256(b"ringbook-demo-encryption-key").digest()).decode()
+
+
+def keys_from_env():
+    """The configured keys, the first used for new data. Never writes a key file."""
+    return [k.strip() for k in os.getenv("RINGBOOK_ENCRYPTION_KEYS", "").split(",") if k.strip()]
+
+
+def generate_keys():
+    """Fresh values for the three required settings. The command line prints them once and stores nothing."""
+    return {"RINGBOOK_ENCRYPTION_KEYS": Fernet.generate_key().decode(),
+            "RINGBOOK_HASH_KEY": secrets.token_hex(32),
+            "RINGBOOK_SECRET": secrets.token_hex(32)}
 
 
 ENCRYPTED_COLUMNS = {
@@ -88,8 +95,14 @@ def main(argv=None):
     if argv[:1] == ["new-key"]:
         print(Fernet.generate_key().decode())
         return 0
+    if argv[:1] == ["generate-keys"]:
+        print("# Shown once and stored nowhere. Put them in the server's environment and in a password manager.")
+        print("# Losing RINGBOOK_ENCRYPTION_KEYS makes every recording, transcript and backup unreadable.")
+        for name, value in generate_keys().items():
+            print(f"{name}={value}")
+        return 0
     if argv[:1] != ["rotate"]:
-        print("usage: python -m ringbook.crypto new-key | rotate", file=sys.stderr)
+        print("usage: python -m ringbook.crypto generate-keys | new-key | rotate", file=sys.stderr)
         return 2
     settings = Settings.from_env()
     vault = Vault(settings.encryption_keys)

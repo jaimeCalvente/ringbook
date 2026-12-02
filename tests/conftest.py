@@ -84,7 +84,7 @@ def client_for(services_for):
         add_user(services.db, "anke", "Anke Kühn", "admin", PASSWORD)
         add_user(services.db, "jonas", "Jonas Brandt", "staff", PASSWORD)
         app = create_app(services=services, start_worker=False)
-        return TestClient(app, base_url="http://127.0.0.1")
+        return TestClient(app, base_url=services.settings.public_url)
 
     return build
 
