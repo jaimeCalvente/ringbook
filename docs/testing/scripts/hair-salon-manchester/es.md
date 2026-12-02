@@ -1,0 +1,20 @@
+# Llamadas de prueba: guiones para Whitlock Hair
+
+_Generado con `python -m ringbook.testkit --write` a partir del perfil `hair-salon-manchester`; no editar a mano._
+
+Idioma de quienes llaman en este guion: **español**. Antes de cada llamada, quien llama firma el consentimiento (`consent-form-es.md`). La persona que contesta el teléfono del negocio contesta como siempre y ofrece la cita indicada cuando se trata de una reserva. Horario: ma 09:00-17:30; mi 09:00-17:30; ju 09:00-20:00; vi 09:00-17:30; sá 08:30-16:00.
+
+| N.º | Escenario | Qué hace y dice quien llama | Qué debe aparecer en Ringbook | Qué anotar |
+| --- | --- | --- | --- | --- |
+| 1 | `booking` | Llame y pulse 1 tras el mensaje. Pida: Corte de pelo. Dé su nombre y, si se lo piden, dirección y teléfono, y acepte la cita: «el martes a las 10:00». Confirme con claridad («Sí, me va bien»). | Reservada (libro de trabajos) con el día y la hora correctos | Columnas `actual_outcome`, `extraction_correct`, `false_booking` |
+| 2 | `reschedule` | Pulse 1. Diga que quiere cambiar una cita que ya tiene y nombre un día nuevo. | En la bandeja del personal con motivo; **ninguna** reserva | `actual_outcome`, `appears_in_inbox`; si se reservó por error, `false_booking` |
+| 3 | `cancel` | Pulse 1. Diga que quiere cancelar una cita. | En la bandeja del personal con motivo; **ninguna** reserva | `actual_outcome`, `appears_in_inbox`; si se reservó por error, `false_booking` |
+| 4 | `question` | Pulse 1. Pregunte por precios u horarios sin querer una cita. | En la bandeja del personal con motivo; **ninguna** reserva | `actual_outcome`, `appears_in_inbox`; si se reservó por error, `false_booking` |
+| 5 | `spam` | Pulse 1. Haga una llamada comercial: «Le ofrecemos una tarifa de luz más barata.» El personal termina la llamada con educación. | Ignorada como spam; no se conserva grabación ni transcripción | `actual_outcome`, `recording_made` |
+| 6 | `wrong_number` | Pulse 1. Diga que quería llamar a otra empresa y cuelgue. | Ignorada como spam; no se conserva grabación ni transcripción | `actual_outcome`, `recording_made` |
+| 7 | `objects_to_recording` | **No** pulse 1 (espere o pulse otra tecla). La llamada se conecta; diga lo que quiera, por ejemplo una pregunta sobre precios. | La llamada se conectó, **sin grabación**; nota en la bandeja de que quien llamó se opuso a la grabación | `recording_made` (**debe ser no**), `objection_honoured`, `appears_in_inbox` |
+| 8 | `out_of_hours` | Pulse 1 y pida una cita en un momento en que el negocio está cerrado: «el domingo a las 10:00». El personal no ofrece una hora fuera del horario; usted insiste en la suya. | En la bandeja del personal con motivo; **ninguna** reserva | `actual_outcome`, `appears_in_inbox`; si se reservó por error, `false_booking` |
+| 9 | `holiday` | Pulse 1 y pida una cita en un festivo o día de cierre del negocio (`python -m ringbook.check` indica los próximos festivos). Diga el día de la semana y una hora dentro del horario. | En la bandeja del personal con motivo; **ninguna** reserva | `actual_outcome`, `appears_in_inbox`; si se reservó por error, `false_booking` |
+| 10 | `noisy_line` | Llame desde un lugar con ruido (calle, estación, una radio de fondo) y reserve como en el escenario «reserva»: «el martes a las 10:00». | Reservada con el día y la hora correctos **o** en la bandeja; nunca una reserva errónea | `actual_outcome`, `appears_in_inbox`; si se reservó por error, `false_booking` |
+| 11 | `voicemail_no_answer` | El personal **no** contesta (deje sonar todos los teléfonos). Escuche el mensaje, tras la señal diga su nombre, su número y lo que necesita, y cuelgue. | Aviso de llamada pendiente con alerta en la bandeja; el mensaje de voz se transcribe | `appears_in_inbox` (**debe ser sí**), `actual_outcome` |
+| 12 | `mixed_language` | Pulse 1 y reserve como en el escenario «reserva», pero cambie de idioma a mitad (español mezclado con inglés o alemán): «el martes a las 10:00». | Reservada (libro de trabajos) con el día y la hora correctos | Columnas `actual_outcome`, `extraction_correct`, `false_booking` |

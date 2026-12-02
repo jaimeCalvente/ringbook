@@ -1,7 +1,7 @@
-# Operations: keys, TLS, users, backups, restore, key rotation
+# Operations: setup, keys, TLS, users, backups, restore, monitoring, onboarding, deploy
 
-For a server that takes real calls. The demo (`docker compose up`) needs none of this. Phase 5 of the
-[pilot-readiness plan](pilot-readiness-plan.md) extends this page with the onboarding runbook.
+For a server that takes real calls. The demo (`docker compose up`) needs none of this. The legal pack is in
+[`docs/legal/`](legal/README.md) and the test kit for the pilot gate in [`docs/testing/`](testing/README.md).
 
 ## Settings that are required outside demo mode
 
@@ -36,7 +36,7 @@ RINGBOOK_DEMO=0  RINGBOOK_SEED=0
 RINGBOOK_DOMAIN=calls.example.com
 RINGBOOK_PUBLIC_URL=https://calls.example.com
 RINGBOOK_ALLOWED_HOSTS=calls.example.com
-docker compose --profile proxy up -d --build
+docker compose up -d --build ringbook caddy
 ```
 
 - The app container runs `uvicorn --proxy-headers` and trusts `X-Forwarded-For` and `X-Forwarded-Proto` only from
@@ -156,6 +156,79 @@ When: a key may have leaked, or a person who knew it leaves. Routine rotation on
 Other secrets: `RINGBOOK_SECRET` can be changed at any time (everyone signs in again). `RINGBOOK_HASH_KEY` cannot be changed
 without recomputing every stored hash, so treat it like the encryption keys. The restic repository password can be changed with
 `restic key passwd`; update the password file and the password manager.
+
+## Setting up a server
+
+One small EU server (a CPU VPS is enough for `local_only` transcription with a small model; a GPU box later), Docker with the Compose plugin, a DNS name pointing at it, and an EU Storage Box for backups.
+
+1. `git clone` the repository to `/opt/ringbook`.
+2. Copy [`deploy/env.example`](../deploy/env.example) to `/etc/ringbook/ringbook.env` (mode 600) and fill it in: keys from `generate-keys` (shown once, copy them into a password manager as well), domain and public URL, Twilio, SMTP, models. Nothing secret goes into the repository.
+3. `cp deploy/ringbook.service /etc/systemd/system/` (and `ringbook-backup.*`, `ringbook-health.*`), then `systemctl daemon-reload && systemctl enable --now ringbook.service ringbook-backup.timer ringbook-health.timer`. The service runs `docker compose up -d --build ringbook caddy` (the demo's Mailpit inbox is not started) and restarts the containers after a reboot. Without systemd: run that command by hand.
+4. Set up the backup ([Backups](#backups)) and do a restore drill before the first real call.
+5. Add the staff accounts and run the profile check (below).
+
+### Optional: transcription on the server (`local_only`)
+
+```
+RINGBOOK_UV_EXTRAS="--extra local-speech"   # build argument: adds faster-whisper to the image
+RINGBOOK_STT_PROVIDER=faster_whisper
+RINGBOOK_STT_MODEL=small                    # tiny, base, small, medium, large-v3
+RINGBOOK_PRIVACY_MODE=local_only
+docker compose build ringbook && docker compose up -d ringbook caddy
+```
+
+The model is downloaded once into the data volume (`/data/models`, so it survives rebuilds), loaded when the service starts and warmed up with a second of silence, so the first call does not wait. The health report shows `speech_model: loading` until it is ready. Allow time on a small server: the container's health check has a two-minute start period. Call audio never leaves the server in this mode; only the model files come from the internet, once.
+
+## Monitoring
+
+- **Uptime monitor (outside):** `GET https://<domain>/health` answers `{"status": "ok"}` when the database answers, and nothing else.
+- **Detailed report (inside):** `GET /api/health` is for signed-in admins, and for requests from the server itself or its private network that did not pass the proxy, so `curl http://127.0.0.1:8160/api/health` on the server works and the public internet gets 403. It reports the database, free disk space, the background worker, the speech model, calls being processed and **stuck** longer than `RINGBOOK_STUCK_HOURS` (default 2), failed calls waiting for staff, and the age of the **last backup** (warn after 26 h) and the **last restore drill** (warn after 100 days). The status is `ok`, `warn` (look at it today) or `fail` (HTTP 503: the service is not working).
+- [`deploy/healthcheck.sh`](../deploy/healthcheck.sh) prints that report and exits non-zero unless everything is ok (`HEALTH_ALLOW_WARN=1` tolerates warnings). `ringbook-health.timer` runs it every five minutes, so a failing check shows in `systemctl --failed`; point your monitoring at that, or run the script from cron with `MAILTO`.
+- `backup.sh` and `restore.sh` write their times to `backup-status.json` in the data folder; that is where the report reads them.
+
+## Onboarding a business
+
+For each new business (one profile per business; the shipped profiles are examples):
+
+1. **Profile.** Copy the closest file in `profiles/`, set `id`, `business_name`, `business_kind` and its labels, `languages` (`[main, ...]`), `timezone`, `phone_region`, `opening_hours`, the call types and fields (with `labels` and `keywords` in all three languages), `book_on`, `destination`, retention, `telephony.staff_numbers`, `telephony.dial_timeout_seconds`, `notifications` and the texts callers hear (consent prompt, declined notice, voicemail; all three languages, saying they are automated). Point `RINGBOOK_PROFILE` at it (a path works too). See [profiles.md](profiles.md).
+2. **Holidays and closures.** Set `public_holidays: {country, subdiv}`; put the business's own days off in `closures` (fixed dates, check them every year). Run the profile check and compare the printed holidays with the real calendar.
+3. **Twilio number.** Buy a number in the country (German local number for Germany, Spanish for Valencia; regulatory bundles can take days), in an account in the Ireland region (`RINGBOOK_TWILIO_API_BASE`). Set the number's voice webhook to `POST https://<domain>/telephony/twilio/voice`. Set `RINGBOOK_TWILIO_ACCOUNT_SID`, `RINGBOOK_TWILIO_AUTH_TOKEN`, `RINGBOOK_PUBLIC_URL` and the domain in `RINGBOOK_ALLOWED_HOSTS`; the signature check uses the public URL, so it must be exactly the address Twilio calls.
+4. **Forwarding.** On the business's own line, forward calls to the Twilio number (unconditional, or on busy and no answer). Ringbook rings the staff numbers from the profile, so the forwarded call should not ring the same phone twice. Make a call and check that the staff phone rings.
+5. **Staff users with a language.** `docker compose exec ringbook python -m ringbook.users add NAME "Full name" --role admin --language de` for at least one admin, then the others (`--language de|en|es`). Staff can switch language in the desk.
+6. **Alert recipients.** `notifications.email_to` (and `sms_to` with `RINGBOOK_TWILIO_SMS_FROM`): an address alone gets alerts in the profile's first language, `{address, language}` picks one. Set `RINGBOOK_SMTP_*`. Test: make a missed call and see the email.
+7. **Profile check** (below) with no FAIL. 8. **Backup, restore drill, health report** ok. 9. **Legal pack** reviewed and signed off (`docs/legal/`), staff informed (`06-staff-information.md`), consent forms ready (`docs/testing/`). 10. Test calls (`docs/testing/README.md`) and the gate.
+
+## The profile check
+
+Before (re)starting after any change to a profile or the environment, with the environment the service gets:
+
+```
+docker compose run --rm --no-deps ringbook python -m ringbook.check            # RINGBOOK_PROFILE, or name a file
+docker compose run --rm --no-deps ringbook python -m ringbook.check --strict   # warnings fail too
+```
+
+It prints OK, INFO, WARN or FAIL per check (settings and keys, profile validity, staff numbers, voicemail, public holidays with the next dates, closures still to come, Twilio, alert recipients against the mail and SMS settings, the model hosts against the privacy mode, admin users, last backup and drill) and the URL to enter in Twilio. It makes no network call and writes nothing; exit code 1 when anything FAILs.
+
+## Deploy and roll back
+
+```
+cd /opt/ringbook
+git fetch && git log --oneline HEAD..origin/main                       # what is coming
+deploy/backup.sh                                                      # (with BACKUP_ENV_FILE) a backup right before
+git pull --ff-only && docker compose build ringbook
+docker compose run --rm --no-deps ringbook python -m ringbook.check
+docker compose up -d ringbook caddy
+deploy/healthcheck.sh && curl -fsS https://<domain>/health
+```
+
+The database migrates itself on start (new columns are added, never dropped), so **rolling back code does not undo a migration**: older code ignores the new columns. To roll back: `git checkout <previous tag or commit>`, `docker compose build ringbook`, `docker compose up -d ringbook caddy`, then the health check. If the data itself is damaged (not just the code), stop the app and restore from the backup (**Real recovery** above) and repeat the erasure requests received since. Keep the previous image tag until the new version has run a day: `docker image ls`, `docker tag`.
+
+## Pilot gate: what must be true before the first real customer call
+
+- `python -m ringbook.check --strict` has no FAIL and the warnings are understood.
+- A backup ran last night, and a **restore drill passed on the production server** (the health report shows both).
+- The legal pack is signed off and the consent forms, staff information and the works agreement are in place (`docs/legal/`).
+- The test run is done and `python -m ringbook.testkit check docs/testing/results-sheet.csv --data-dir <data folder>` prints `GATE: PASS` for every language (`docs/testing/README.md`).
 
 ## Upgrading an existing install
 

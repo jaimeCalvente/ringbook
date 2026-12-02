@@ -1,0 +1,1 @@
+call_id,date,business,caller_language,scenario,consent_form,expected_outcome,actual_outcome,recording_made,appears_in_inbox,objection_honoured,extraction_correct,false_booking,notes

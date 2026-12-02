@@ -269,3 +269,14 @@ def test_the_health_check_script_reads_the_report_and_sets_its_exit_code(tmp_pat
                                  env={**os.environ, "RINGBOOK_HEALTH_URL": "http://127.0.0.1:9/api/health"},
                                  capture_output=True, text=True, check=False, timeout=30)
     assert unreachable.returncode == 2
+
+
+def test_the_documents_name_only_files_and_commands_that_exist():
+    import importlib
+
+    text = " ".join((ROOT / name).read_text(encoding="utf-8")
+                    for name in ("docs/operations.md", "docs/testing/README.md", "docs/legal/README.md"))
+    for path in set(re.findall(r"`(deploy/[A-Za-z0-9._-]+)`", text)) | set(re.findall(r"\]\(\.\./(deploy/[A-Za-z0-9._-]+)\)", text)):
+        assert (ROOT / path).exists(), path
+    for module in set(re.findall(r"python -m (ringbook\.[a-z_]+)", text)):
+        assert importlib.import_module(module), module

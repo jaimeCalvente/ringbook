@@ -69,6 +69,8 @@ Status: implemented on this branch. Open: the texts in `locales/` and in the pro
 
 ## Phase 4: legal pack (M12), DE and ES
 
+Status: drafts written in `docs/legal/{de,en,es}/` (see its README); the technical measures and the quoted texts are generated and tested. Nothing in them has been reviewed by a lawyer; every `[OPEN]` is for the lawyer or the business.
+
 Drafts in `docs/legal/` for the lawyer, each in German, Spanish and English:
 
 - AVV / DPA (Art. 28 GDPR) template and sub-processor list (Twilio, hosting, backup store, optional speech provider).
@@ -81,6 +83,8 @@ Drafts in `docs/legal/` for the lawyer, each in German, Spanish and English:
 Acceptance: pack complete and sent to the lawyer; nothing goes live with a pilot before the lawyer's sign-off.
 
 ## Phase 5: deployment and test kit
+
+Status: done as `deploy/`, `docs/operations.md`, `python -m ringbook.check` and `docs/testing/` with `python -m ringbook.testkit`. The restore drill, the first real transcription and the test run itself still have to happen on real infrastructure.
 
 - `deploy/`: compose file with Caddy, app, backup job; systemd alternative; health endpoint checked by an uptime monitor (S4 minimal).
 - Pilot runbook in `docs/operations.md`: onboarding a business (profile, number, forwarding, staff users), rollback, key rotation, restore.
