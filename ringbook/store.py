@@ -103,7 +103,9 @@ CREATE TABLE IF NOT EXISTS users (
     display_name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('staff', 'admin')),
     password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    session_version INTEGER NOT NULL DEFAULT 1,
+    disabled INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS login_failures (
@@ -162,6 +164,8 @@ ADDED_COLUMNS = [
     ("jb_customers", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
     ("jb_bookings", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
     ("jb_notes", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "session_version", "INTEGER NOT NULL DEFAULT 1"),
+    ("users", "disabled", "INTEGER NOT NULL DEFAULT 0"),
 ]
 
 

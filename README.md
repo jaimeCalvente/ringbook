@@ -57,7 +57,7 @@ On Windows PowerShell, set the variables first, for example `$env:RINGBOOK_DEMO 
 
 To use a local model instead of the recorded answers, start [Ollama](https://ollama.com/), pull `qwen3.5:4b` and set `RINGBOOK_LLM_PROVIDER=ollama` and `RINGBOOK_LLM_REASONING_EFFORT=none`. Local transcription needs the optional extra: `uv sync --extra local-speech`, then `RINGBOOK_STT_PROVIDER=faster_whisper`. Real calls then come in through Twilio or the upload endpoint; see [docs/telephony.md](docs/telephony.md).
 
-Outside demo mode there are no demo accounts. Create real ones with `uv run python -m ringbook.users add <username> "<Full name>" --role admin`.
+Outside demo mode there are no demo accounts. Create real ones with `uv run python -m ringbook.users add <username> "<Full name>" --role admin`; `list`, `set-password`, `disable`, `enable` and `delete` manage them afterwards. A password change or disable signs that user out everywhere. Outside demo mode Ringbook needs keys from the environment (`uv run python -m ringbook.crypto generate-keys` prints a set), see [docs/operations.md](docs/operations.md).
 
 ## How it works
 

@@ -153,18 +153,23 @@ def create_app(settings=None, *, services=None, start_worker=True):
         return hmac.new(secret, message.encode(), hashlib.sha256).hexdigest()
 
     def read_session(token):
-        parts = token.split(".")
+        # username.version.expiry.nonce.signature; usernames may contain dots, so split from the right.
+        message, _, signature = token.rpartition(".")
+        parts = message.rsplit(".", 3)
         if len(parts) != 4:
             return None
-        username, expiry, nonce, signature = parts
-        message = f"{username}.{expiry}.{nonce}"
-        if not (expiry.isdigit() and int(expiry) >= time.time() and nonce not in revoked
+        username, version, expiry, nonce = parts
+        if not (version.isdigit() and expiry.isdigit() and int(expiry) >= time.time() and nonce not in revoked
                 and hmac.compare_digest(signature, sign(message))):
             return None
         with connect(settings.db_path) as conn:
-            row = conn.execute("SELECT username, display_name, role FROM users WHERE username=?",
-                               (username,)).fetchone()
-        return {**dict(row), "nonce": nonce, "expiry": int(expiry)} if row else None
+            row = conn.execute("SELECT username, display_name, role, session_version, disabled FROM users"
+                               " WHERE username=?", (username,)).fetchone()
+        # A password change, disable or delete bumps session_version (or removes the row) and ends every session.
+        if not row or row["disabled"] or row["session_version"] != int(version):
+            return None
+        return {"username": row["username"], "display_name": row["display_name"], "role": row["role"],
+                "nonce": nonce, "expiry": int(expiry)}
 
     def csrf_token(nonce):
         return sign(f"csrf.{nonce}")
@@ -294,7 +299,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             raise HTTPException(401, "Wrong username or password.")
         clear_failures(settings.db_path, username)
         nonce = secrets.token_hex(12)
-        message = f"{user['username']}.{int(time.time()) + SESSION_SECONDS}.{nonce}"
+        message = f"{user['username']}.{user['session_version']}.{int(time.time()) + SESSION_SECONDS}.{nonce}"
         response.set_cookie(COOKIE, f"{message}.{sign(message)}", httponly=True, samesite="strict",
                             secure=settings.secure_cookies, max_age=SESSION_SECONDS, path="/")
         with connect(settings.db_path, write=True) as conn:

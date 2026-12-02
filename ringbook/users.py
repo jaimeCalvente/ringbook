@@ -1,7 +1,16 @@
 """Staff accounts. Roles: staff (inbox, calls, bookings) and admin (also settings and privacy actions).
 
-Add an account from the command line; the password is asked for and never echoed:
+Manage accounts from the command line. Passwords are asked for and never echoed (or read from
+RINGBOOK_NEW_PASSWORD for scripts):
     uv run python -m ringbook.users add anke "Anke Kühn" --role admin
+    uv run python -m ringbook.users list
+    uv run python -m ringbook.users set-password anke
+    uv run python -m ringbook.users disable jonas
+    uv run python -m ringbook.users enable jonas
+    uv run python -m ringbook.users delete jonas --yes
+
+Every account has a session_version. Changing the password, disabling or changing the role of an account
+raises it, and deleting removes the row, so the account's existing sessions stop working on the next request.
 """
 from __future__ import annotations
 
@@ -16,6 +25,7 @@ import secrets
 import sys
 import time
 
+from .audit import audit
 from .store import connect, migrate, now_iso
 
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
@@ -26,6 +36,10 @@ DEMO_USERS = {
     "es": [("lucia", "Lucía Ferrer", "admin"), ("pablo", "Pablo Navarro", "staff")],
     "en": [("sarah", "Sarah Whitlock", "admin"), ("daniel", "Daniel Okafor", "staff")],
 }
+
+
+class UserError(ValueError):
+    pass
 
 
 def hash_password(password):
@@ -43,18 +57,23 @@ def verify_password(stored, password):
     return hmac.compare_digest(candidate, base64.b64decode(digest))
 
 
-def add_user(db, username, display_name, role, password):
-    if not re.fullmatch(r"[a-z][a-z0-9._-]{1,31}", username):
-        raise ValueError("usernames are 2-32 lower-case letters, digits, dots, dashes or underscores")
-    if role not in {"staff", "admin"}:
-        raise ValueError("role must be staff or admin")
+def check_password(password):
     if len(password) < 10:
-        raise ValueError("passwords need at least 10 characters")
+        raise UserError("passwords need at least 10 characters")
+
+
+def add_user(db, username, display_name, role, password):
+    """Create an account, or replace an existing one's name, role and password (ending its sessions)."""
+    if not re.fullmatch(r"[a-z][a-z0-9._-]{1,31}", username):
+        raise UserError("usernames are 2-32 lower-case letters, digits, dots, dashes or underscores")
+    if role not in {"staff", "admin"}:
+        raise UserError("role must be staff or admin")
+    check_password(password)
     with connect(db, write=True) as conn:
         conn.execute(
             "INSERT INTO users (username, display_name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)"
             " ON CONFLICT(username) DO UPDATE SET display_name=excluded.display_name, role=excluded.role,"
-            " password_hash=excluded.password_hash",
+            " password_hash=excluded.password_hash, session_version=session_version + 1",
             (username, display_name, role, hash_password(password), now_iso()),
         )
 
@@ -75,7 +94,71 @@ def authenticate(db, username, password):
         # Spend the same time as a real check so unknown names are not easier to spot.
         verify_password(hash_password("not-a-real-password"), password)
         return None
-    return dict(row) if verify_password(row["password_hash"], password) else None
+    if not verify_password(row["password_hash"], password) or row["disabled"]:
+        return None
+    return dict(row)
+
+
+# Account management ---------------------------------------------------------------
+
+
+def list_users(db):
+    with connect(db) as conn:
+        return [dict(row) for row in conn.execute(
+            "SELECT username, display_name, role, disabled, created_at FROM users ORDER BY username")]
+
+
+def existing(conn, username):
+    row = conn.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
+    if row is None:
+        raise UserError(f"no account called {username}")
+    return row
+
+
+def last_active_admin(conn, row):
+    """True when this account is the only enabled admin, so removing it would lock everyone out of settings."""
+    if row["role"] != "admin" or row["disabled"]:
+        return False
+    return conn.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND disabled=0").fetchone()[0] == 1
+
+
+def set_password(db, username, password, actor="cli"):
+    check_password(password)
+    with connect(db, write=True) as conn:
+        existing(conn, username)
+        conn.execute("UPDATE users SET password_hash=?, session_version=session_version + 1 WHERE username=?",
+                     (hash_password(password), username))
+        conn.execute("DELETE FROM login_failures WHERE username=?", (username,))
+        audit(conn, actor, "user.password_changed", target=username)
+
+
+def set_disabled(db, username, disabled, actor="cli"):
+    with connect(db, write=True) as conn:
+        row = existing(conn, username)
+        if disabled and last_active_admin(conn, row):
+            raise UserError("that is the only active admin; add or enable another admin first")
+        conn.execute("UPDATE users SET disabled=?, session_version=session_version + 1 WHERE username=?",
+                     (int(disabled), username))
+        audit(conn, actor, "user.disabled" if disabled else "user.enabled", target=username)
+
+
+def delete_user(db, username, actor="cli"):
+    with connect(db, write=True) as conn:
+        row = existing(conn, username)
+        if last_active_admin(conn, row):
+            raise UserError("that is the only active admin; add or enable another admin first")
+        conn.execute("DELETE FROM users WHERE username=?", (username,))
+        audit(conn, actor, "user.deleted", target=username)
+
+
+def read_password(confirm=True):
+    password = os.getenv("RINGBOOK_NEW_PASSWORD")
+    if password:
+        return password
+    password = getpass.getpass("Password: ")
+    if confirm and getpass.getpass("Again: ") != password:
+        raise UserError("the two passwords differ")
+    return password
 
 
 def lockout_remaining(db, username, now=None):
@@ -106,25 +189,60 @@ def clear_failures(db, username):
         conn.execute("DELETE FROM login_failures WHERE username=?", (username,))
 
 
-def main(argv=None):
-    from .config import Settings
-
-    parser = argparse.ArgumentParser(prog="python -m ringbook.users")
-    commands = parser.add_subparsers(dest="command", required=True)
-    add = commands.add_parser("add", help="add or update a staff account")
+def parser():
+    top = argparse.ArgumentParser(prog="python -m ringbook.users")
+    commands = top.add_subparsers(dest="command", required=True)
+    add = commands.add_parser("add", help="create an account (use set-password to change an existing one)")
     add.add_argument("username")
     add.add_argument("display_name")
     add.add_argument("--role", choices=["staff", "admin"], default="staff")
-    args = parser.parse_args(argv)
-    settings = Settings.from_env()
-    migrate(settings.db_path)
-    password = os.getenv("RINGBOOK_NEW_PASSWORD") or getpass.getpass("Password: ")
+    commands.add_parser("list", help="show all accounts")
+    for name, text in (("disable", "block sign-in and end the account's sessions"),
+                       ("enable", "allow sign-in again (old sessions stay ended)"),
+                       ("set-password", "set a new password and end the account's sessions"),
+                       ("delete", "remove the account")):
+        sub = commands.add_parser(name, help=text)
+        sub.add_argument("username")
+        if name == "delete":
+            sub.add_argument("--yes", action="store_true", help="confirm the deletion")
+    return top
+
+
+def main(argv=None):
+    from .config import data_dir_from_env
+
+    args = parser().parse_args(argv)
+    db = data_dir_from_env() / "ringbook.db"
+    migrate(db)
     try:
-        add_user(settings.db_path, args.username, args.display_name, args.role, password)
-    except ValueError as error:
+        match args.command:
+            case "add":
+                with connect(db) as conn:
+                    if conn.execute("SELECT 1 FROM users WHERE username=?", (args.username,)).fetchone():
+                        raise UserError(f"{args.username} already exists; use set-password to change the password")
+                add_user(db, args.username, args.display_name, args.role, read_password())
+                print(f"Added {args.username} ({args.role}).")
+            case "list":
+                for user in list_users(db):
+                    state = "disabled" if user["disabled"] else "active"
+                    print(f"{user['username']:<20} {user['role']:<6} {state:<9} {user['display_name']}")
+            case "set-password":
+                set_password(db, args.username, read_password())
+                print(f"Password changed for {args.username}; their sessions have ended.")
+            case "disable":
+                set_disabled(db, args.username, True)
+                print(f"Disabled {args.username}; their sessions have ended.")
+            case "enable":
+                set_disabled(db, args.username, False)
+                print(f"Enabled {args.username}.")
+            case "delete":
+                if not args.yes:
+                    raise UserError("deleting cannot be undone; repeat the command with --yes")
+                delete_user(db, args.username)
+                print(f"Deleted {args.username}.")
+    except UserError as error:
         print(error, file=sys.stderr)
         return 1
-    print(f"Saved {args.username} ({args.role}).")
     return 0
 
 
