@@ -356,9 +356,11 @@ def create_app(settings=None, *, services=None, start_worker=True):
     def session(request: Request):
         user = read_session(request.cookies.get(COOKIE, ""))
         profile = workspace.active.profile
-        base = {"business_name": profile.business_name, "business_kind": profile.business_kind,
+        browser = i18n.best_language(request.headers.get("accept-language"), profile.language)
+        base = {"business_name": profile.business_name,
+                "business_kind": profile.kind_label(user["language"] if user else browser),
                 "demo": settings.demo, "languages": list(i18n.LANGS), "default_language": profile.language,
-                "browser_language": i18n.best_language(request.headers.get("accept-language"), profile.language)}
+                "browser_language": browser}
         if not user:
             demo_users = None
             if settings.seed:
@@ -456,7 +458,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         now = datetime.now(UTC).astimezone(profile.zone)
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         windows = {"today": midnight, "last_7_days": midnight - timedelta(days=6)}
-        result = {"business_name": profile.business_name, "business_kind": profile.business_kind}
+        result = {"business_name": profile.business_name, "business_kind": profile.kind_label(user["language"])}
         with connect(settings.db_path) as conn:
             for name, since in windows.items():
                 rows = conn.execute("SELECT state, COUNT(*) n FROM calls WHERE profile_id=? AND started_at >= ?"
@@ -724,7 +726,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         demo_only()
         return {
             "active": workspace.active_id,
-            "profiles": [{"id": p.id, "business_name": p.business_name, "business_kind": p.business_kind,
+            "profiles": [{"id": p.id, "business_name": p.business_name, "business_kind": p.kind_label(user["language"]),
                           "language": p.language} for p in all_profiles().values()],
         }
 

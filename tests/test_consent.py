@@ -59,7 +59,7 @@ def test_a_caller_who_does_not_agree_is_connected_without_recording_and_staff_ar
     client, services, api, _ = twilio_app(tmp_path, fixtures)
     post_twilio(client, "/telephony/twilio/voice", VOICE)
     declined = post_twilio(client, CONSENT, {**VOICE, "Digits": digits} if digits else VOICE).text
-    assert '<Say language="de-DE">In Ordnung, dieses Gespräch wird nicht aufgezeichnet' in declined
+    assert '<Say language="de-DE">Automatische Ansage: Dieses Gespräch wird nicht aufgezeichnet' in declined
     assert "<Dial" in declined and "<Number>+49 30 9999 0101</Number>" in declined  # the call still connects
     assert "record=" not in declined and "recordingStatusCallback" not in declined
 
@@ -124,7 +124,7 @@ def test_consent_decision_follows_the_style():
 def test_texts_are_played_in_the_requested_language_with_a_fallback():
     profile = load_profile("appliance-repair-berlin")
     prompt = profile.recording.consent_prompt
-    assert twilio.say(profile, prompt, "es").startswith('<Say language="es-ES">Bienvenido')
+    assert twilio.say(profile, prompt, "es").startswith('<Say language="es-ES">Le damos la bienvenida')
     assert twilio.say(profile, prompt, "en").startswith('<Say language="en-GB">Welcome')
     assert twilio.say(profile, prompt, "fr").startswith('<Say language="de-DE">Willkommen')
     assert twilio.say(profile, {}, "de") == ""
@@ -165,7 +165,7 @@ def test_the_country_language_is_only_used_if_the_profile_offers_it():
 
 
 @pytest.mark.parametrize(("number", "say"), [
-    ("+4915199990311", 'language="de-DE">Willkommen'), ("+34600000214", 'language="es-ES">Bienvenido'),
+    ("+4915199990311", 'language="de-DE">Willkommen'), ("+34600000214", 'language="es-ES">Le damos la bienvenida'),
     ("+447700900999", 'language="en-GB">Welcome')])
 def test_the_prompts_on_a_call_follow_the_callers_country(tmp_path, fixtures, number, say):
     client, services, _, _ = twilio_app(tmp_path, fixtures)

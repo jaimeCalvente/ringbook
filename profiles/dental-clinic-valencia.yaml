@@ -3,6 +3,7 @@
 id: dental-clinic-valencia
 business_name: Clínica Dental Marqués Soler
 business_kind: dental clinic
+business_kind_labels: {de: Zahnarztpraxis, en: dental clinic, es: clínica dental}
 languages: [es, en, de]
 timezone: Europe/Madrid
 phone_region: ES
@@ -16,25 +17,28 @@ opening_hours:
 recording:
   # consent_first: the caller hears the prompt and presses 1 to be recorded. Anyone else is connected without
   # recording and staff find a note in the inbox. Texts are drafts: the wording is fixed with a lawyer and lives here.
+  # Every text a caller hears says that it is an automated message.
   mode: consent_first
   consent_style: press_to_record
   consent_prompt:
     de: >-
-      Willkommen bei Clínica Dental Marqués Soler. Wir möchten dieses Gespräch aufzeichnen, damit wir Ihr Anliegen richtig erfassen.
-      Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. Wenn Sie nicht aufgezeichnet werden möchten,
-      bleiben Sie einfach dran, wir verbinden Sie dann ohne Aufzeichnung.
+      Willkommen bei Clínica Dental Marqués Soler. Dies ist eine automatische Ansage. Wir möchten dieses Gespräch aufzeichnen, damit wir
+      Ihr Anliegen richtig erfassen. Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. Wenn Sie nicht
+      aufgezeichnet werden möchten, bleiben Sie einfach dran, wir verbinden Sie dann ohne Aufzeichnung.
     en: >-
-      Welcome to Clínica Dental Marqués Soler. We would like to record this call so that we note your request correctly.
-      If you agree, please press 1 now. If you do not want to be recorded, stay on the line
+      Welcome to Clínica Dental Marqués Soler. This is an automated message. We would like to record this call so that we note your
+      request correctly. If you agree, please press 1 now. If you do not want to be recorded, stay on the line
       and we will connect you without recording.
     es: >-
-      Bienvenido a Clínica Dental Marqués Soler. Nos gustaría grabar esta llamada para registrar correctamente su solicitud.
-      Si está de acuerdo, pulse 1 ahora. Si no desea que se grabe, permanezca en la línea
-      y le pondremos en contacto sin grabar.
+      Le damos la bienvenida a Clínica Dental Marqués Soler. Este es un mensaje automático. Nos gustaría grabar esta llamada para anotar
+      correctamente su solicitud. Si está de acuerdo, pulse 1 ahora. Si no desea que se grabe, no pulse nada y le
+      atenderemos sin grabar la llamada.
   declined_notice:
-    de: In Ordnung, dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt.
-    en: That is fine, this call will not be recorded. We are connecting you now.
-    es: De acuerdo, esta llamada no se grabará. Le ponemos en contacto ahora.
+    de: "Automatische Ansage: Dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt."
+    en: >-
+      Automated message: this call will not be recorded. We are connecting you now.
+    es: >-
+      Mensaje automático: esta llamada no se grabará. Le pasamos ahora con Clínica Dental Marqués Soler.
 
 voicemail:
   # Played when nobody answers (no answer, busy or failed). The message is recorded, transcribed and checked
@@ -43,15 +47,32 @@ voicemail:
   max_seconds: 120
   prompt:
     de: >-
-      Leider ist gerade niemand erreichbar. Bitte sprechen Sie nach dem Signalton Ihren Namen, Ihre Telefonnummer
-      und Ihr Anliegen auf. Die Nachricht wird gespeichert und an Clínica Dental Marqués Soler weitergeleitet, wir rufen Sie zurück.
+      Dies ist eine automatische Ansage. Leider ist gerade niemand erreichbar. Bitte sprechen Sie nach dem
+      Signalton Ihren Namen, Ihre Telefonnummer und Ihr Anliegen auf. Ihre Nachricht wird gespeichert und an Clínica Dental Marqués Soler
+      weitergegeben, wir rufen Sie zurück.
     en: >-
-      Sorry, nobody is available right now. After the tone, please say your name, your phone number and what you need.
-      Your message will be saved and passed to Clínica Dental Marqués Soler, and we will call you back.
+      This is an automated message. Sorry, nobody is available right now. After the tone, please say your name,
+      your phone number and what you need. Your message will be saved and passed on to Clínica Dental Marqués Soler, and we will call
+      you back.
     es: >-
-      Lo sentimos, en este momento no hay nadie disponible. Después de la señal, diga su nombre, su número de teléfono
-      y el motivo de su llamada. El mensaje se guardará y se trasladará a Clínica Dental Marqués Soler; le devolveremos la llamada.
+      Este es un mensaje automático. Lo sentimos, ahora mismo no hay nadie disponible. Después de la señal, diga
+      su nombre, su teléfono y el motivo de su llamada. Su mensaje se guardará y se lo haremos llegar a Clínica Dental Marqués Soler, que
+      le devolverá la llamada.
 
+missed_call:
+  # Off by default. Texts a caller nobody answered (sms_booking_link) or who left a voicemail (sms_voicemail_ack).
+  # Needs a Twilio sender (RINGBOOK_TWILIO_SMS_FROM) and wording a lawyer has approved. Both identify themselves as automated.
+  sms_booking_link: false
+  booking_url: https://book.example.test/valencia
+  sms_text:
+    de: "Automatische Nachricht von Clínica Dental Marqués Soler: Wir haben Ihren Anruf verpasst. Hier können Sie online einen Termin buchen:"
+    en: "Automated message from Clínica Dental Marqués Soler: we missed your call. You can book an appointment online here:"
+    es: "Mensaje automático de Clínica Dental Marqués Soler: hemos perdido su llamada. Puede reservar una cita en línea aquí:"
+  sms_voicemail_ack: false
+  voicemail_ack_text:
+    de: "Automatische Nachricht von Clínica Dental Marqués Soler: Danke für Ihre Nachricht, wir rufen Sie zurück."
+    en: "Automated message from Clínica Dental Marqués Soler: thank you for your message, we will call you back."
+    es: "Mensaje automático de Clínica Dental Marqués Soler: gracias por su mensaje, le devolveremos la llamada."
 
 call_types:
   new_appointment:

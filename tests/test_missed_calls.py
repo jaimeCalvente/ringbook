@@ -52,7 +52,7 @@ def test_an_unanswered_call_gets_the_voicemail_prompt_and_a_callback_item(tmp_pa
     assert post_twilio(client, "/telephony/twilio/voice", VOICE).status_code == 200
     answer = dial_status(client, status)
     assert answer.status_code == 200
-    assert '<Say language="de-DE">Leider ist gerade niemand erreichbar' in answer.text
+    assert '<Say language="de-DE">Dies ist eine automatische Ansage. Leider ist gerade niemand erreichbar' in answer.text
     assert 'recordingStatusCallback="http://127.0.0.1/telephony/twilio/voicemail"' in answer.text
     assert "<Record " in answer.text and 'maxLength="120"' in answer.text
 

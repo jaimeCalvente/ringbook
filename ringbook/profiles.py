@@ -204,6 +204,7 @@ class Profile(Strict):
     id: str = Field(pattern=r"[a-z0-9][a-z0-9-]{1,60}")
     business_name: str = Field(min_length=2, max_length=120)
     business_kind: str = Field(min_length=2, max_length=120)
+    business_kind_labels: dict[str, str] = {}  # the kind of business as staff see it, in de, en and es
     languages: list[str] = Field(min_length=1)
     timezone: str
     phone_region: str = Field(pattern=r"[A-Z]{2}")
@@ -276,6 +277,9 @@ class Profile(Strict):
                 spec = by_name.get(name)
                 if not spec or spec.type != kind or not spec.required:
                     raise ValueError(f"bookable profiles need a required {kind} field called '{name}'")
+        missing = [lang for lang in sorted(LANGUAGES) if not self.business_kind_labels.get(lang, "").strip()]
+        if missing:
+            raise ValueError(f"business_kind_labels needs text for: {', '.join(missing)}")
         for kind, labelled in [("call type", types), ("field", {f.name: f for f in self.fields}),
                                *[(f"option of {f.name}", {o.value: o for o in f.options}) for f in self.fields]]:
             for name, item in labelled.items():
@@ -327,6 +331,9 @@ class Profile(Strict):
 
     def field(self, name):
         return next((f for f in self.fields if f.name == name), None)
+
+    def kind_label(self, lang):
+        return self.business_kind_labels.get(lang) or self.business_kind
 
     def call_type_label(self, name, lang):
         spec = self.call_types.get(name)

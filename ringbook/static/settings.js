@@ -58,7 +58,7 @@ export async function renderSettings(content) {
         h("span", { class: "aside" }, h("span", { class: "code" }, profile.id))),
       facts([
         [t("ui.settings.name"), profile.business_name],
-        [t("ui.settings.kind"), profile.business_kind],
+        [t("ui.settings.kind"), named(profile.business_kind_labels, profile.business_kind)],
         [t("ui.settings.languages"), profile.languages.map(languageName).join(", ")],
         [t("ui.settings.time_zone"), profile.timezone],
         [t("ui.settings.opening_hours"), Object.entries(profile.opening_hours).map(([d, r]) => h("div", {}, `${weekdayName(d)} ${r.join(", ")}`))],

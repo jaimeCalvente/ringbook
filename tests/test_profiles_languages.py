@@ -144,3 +144,38 @@ def test_alert_recipients_can_have_their_own_language():
     d["notifications"]["email_to"] = [{"address": "c@x.test", "language": "fr"}]
     with pytest.raises(ValidationError):
         Profile.model_validate(d)
+
+
+AUTOMATED = {"de": r"automatisch", "en": r"automated", "es": r"autom[aá]tic"}
+
+
+@pytest.mark.parametrize("profile", all_profiles().values(), ids=lambda p: p.id)
+def test_every_text_a_caller_hears_or_gets_says_that_it_is_automated(profile):
+    """EU AI Act Art. 50 note: Ringbook does not talk to callers as an AI, but its prompts and texts are automated
+    and say so, in each language."""
+    import re
+
+    texts = {"consent prompt": profile.recording.consent_prompt, "declined notice": profile.recording.declined_notice,
+             "voicemail prompt": profile.voicemail.prompt, "booking link text": profile.missed_call.sms_text,
+             "voicemail thank-you": profile.missed_call.voicemail_ack_text}
+    for name, by_language in texts.items():
+        for lang in LANGS:
+            assert re.search(AUTOMATED[lang], by_language[lang], re.IGNORECASE), (profile.id, name, lang)
+
+
+def test_the_spanish_and_german_prompts_read_naturally():
+    for profile in all_profiles().values():
+        es = " ".join([*profile.recording.declined_notice.values(), profile.recording.consent_prompt["es"],
+                       profile.voicemail.prompt["es"]])
+        assert "ponemos en contacto" not in es and "Bienvenido a" not in es
+        assert f"Le pasamos ahora con {profile.business_name}" in profile.recording.declined_notice["es"]
+
+
+def test_the_kind_of_business_is_named_in_every_language():
+    berlin = load_profile("appliance-repair-berlin")
+    assert (berlin.kind_label("de"), berlin.kind_label("en"), berlin.kind_label("es")) == (
+        "Hausgeräte-Reparaturservice", "appliance repair", "reparación de electrodomésticos")
+    data = berlin.model_dump(mode="json")
+    del data["business_kind_labels"]["es"]
+    with pytest.raises(ValidationError, match="business_kind_labels needs text for: es"):
+        Profile.model_validate(data)
