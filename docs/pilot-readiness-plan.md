@@ -45,6 +45,8 @@ Status: implemented on this branch (M4, M5, M6, M11, M7); see [operations.md](op
 
 ## Phase 2: call-flow correctness
 
+Status: implemented on this branch (M1, M2, M8, M9). Still to confirm with real calls: which channel of Twilio's dual-channel recording holds the caller (`telephony.caller_channel`), and the wording of every caller-facing text (drafts in the profiles, for the lawyer).
+
 | # | Work | Files | Acceptance |
 |---|---|---|---|
 | M1 | Missed calls must never be lost. Add an `action` URL to `<Dial>`; when the business does not answer, play the voicemail prompt and `<Record>`; create a `callback` call type that lands in the staff inbox with an alert (email and optional SMS to staff). Optional SMS booking link to the caller (off by default, needs consent wording). | `ringbook/telephony/twilio.py:39-64`, `ringbook/pipeline.py`, `ringbook/notify.py` | Tests with Twilio webhook fixtures for `no-answer`, `busy`, `failed`, `completed`: every non-answered call produces an inbox item; voicemail recordings go through the same pipeline. |
