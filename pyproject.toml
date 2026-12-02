@@ -13,6 +13,7 @@ dependencies = [
     "cryptography==50.0.2",
     "python-multipart==0.0.34",
     "tzdata==2026.6",
+    "holidays==0.110",
 ]
 
 [project.optional-dependencies]

@@ -130,16 +130,17 @@ notifications:
   email_to: [disposition@kuehn-hausgeraete.test]
   chat_webhook: false
 
+public_holidays:
+  # Public holidays are computed for any year from this (the `holidays` package): country, and the state or region.
+  country: DE
+  subdiv: BE
+
 closures:
-  # Public holidays in Berlin and the company holidays. Check and extend this list every year.
+  # Only what the package does not know: the business's own closed days. Check and extend this every year.
   - {date: 2026-12-24, reason: Heiligabend}
-  - {date: 2026-12-25, reason: 1. Weihnachtstag}
-  - {date: 2026-12-26, reason: 2. Weihnachtstag}
   - {date: 2026-12-31, reason: Silvester}
-  - {date: 2027-01-01, reason: Neujahr}
-  - {date: 2027-03-08, reason: Internationaler Frauentag}
-  - {date: 2027-03-26, reason: Karfreitag}
-  - {date: 2027-03-29, reason: Ostermontag}
+  - {date: 2027-12-24, reason: Heiligabend}
+  - {date: 2027-12-31, reason: Silvester}
 
 retention:
   audio_hours: 72

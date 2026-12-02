@@ -105,15 +105,16 @@ destination:
 notifications:
   email_to: [sekretariat@kanzlei-albers-voss.test]
 
+public_holidays:
+  country: DE
+  subdiv: HH
+
 closures:
-  # Public holidays in Hamburg. Check and extend this list every year.
+  # The firm's own closed days. Check and extend this every year.
   - {date: 2026-12-24, reason: Heiligabend}
-  - {date: 2026-12-25, reason: 1. Weihnachtstag}
-  - {date: 2026-12-26, reason: 2. Weihnachtstag}
   - {date: 2026-12-31, reason: Silvester}
-  - {date: 2027-01-01, reason: Neujahr}
-  - {date: 2027-03-26, reason: Karfreitag}
-  - {date: 2027-03-29, reason: Ostermontag}
+  - {date: 2027-12-24, reason: Heiligabend}
+  - {date: 2027-12-31, reason: Silvester}
 
 retention:
   audio_hours: 24

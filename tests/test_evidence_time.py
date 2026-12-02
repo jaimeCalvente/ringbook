@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from ringbook.clock import times_said
 from ringbook.evidence import Transcript, check_field, check_fields
-from ringbook.profiles import Closure, Profile, load_profile
+from ringbook.profiles import Closure, Profile, PublicHolidays, load_profile
 
 BERLIN = load_profile("appliance-repair-berlin")
 SALON = load_profile("hair-salon-manchester")
@@ -183,7 +183,7 @@ def test_a_booking_on_a_public_holiday_is_rejected_with_the_reason():
     rejected(BERLIN, "2026-12-24 10:00", "Donnerstag um zehn.", "closed on that date (Heiligabend)", when)
     accepted(BERLIN, "2026-12-17 10:00", "Donnerstag um zehn.", datetime.fromisoformat("2026-12-14T09:00:00+01:00"))
     rejected(SALON, "2026-12-25 10:00", "Friday at ten.", "closed on that date (Christmas Day)", when)
-    rejected(CLINIC, "2026-12-08 10:00", "El martes a las diez.", "La Inmaculada",
+    rejected(CLINIC, "2026-12-08 10:00", "El martes a las diez.", "Inmaculada",
              datetime.fromisoformat("2026-12-03T09:00:00+01:00"))
 
 
@@ -215,5 +215,56 @@ def test_closures_are_validated():
     data["closures"] = [{"date": "tomorrow"}]
     with pytest.raises(ValidationError):
         Profile.model_validate(data)
-    assert BERLIN.closed_on(datetime(2026, 12, 25).date()) == "1. Weihnachtstag"
+    assert BERLIN.closed_on(datetime(2026, 12, 25).date()) == "Erster Weihnachtstag"
     assert BERLIN.closed_on(datetime(2026, 12, 23).date()) is None
+
+
+# Public holidays are computed ------------------------------------------------------------------------
+
+GOOD_FRIDAY = datetime(2027, 3, 26).date()
+
+
+@pytest.mark.parametrize(("profile", "quote", "when", "name"), [
+    (CLINIC, "El viernes a las diez.", "2027-03-22T09:00:00+01:00", "Viernes Santo"),
+    (BERLIN, "Freitag um zehn.", "2027-03-22T09:00:00+01:00", "Karfreitag"),
+    (SALON, "Friday at ten.", "2027-03-22T09:00:00+00:00", "Good Friday"),
+])
+def test_good_friday_2027_is_closed_in_spain_valencia_germany_berlin_and_england(profile, quote, when, name):
+    assert profile.closed_on(GOOD_FRIDAY) == name
+    rejected(profile, "2027-03-26 10:00", quote, f"closed on that date ({name})", datetime.fromisoformat(when))
+
+
+def test_the_valencia_calendar_has_the_holidays_that_were_once_missing():
+    easter_monday, san_vicente = datetime(2027, 3, 29).date(), datetime(2027, 1, 22).date()
+    assert CLINIC.closed_on(easter_monday) == "Lunes de Pascua"
+    # A Valencia city holiday the package lacks: it is a closure in the profile, not a public holiday.
+    assert CLINIC.public_holidays.country == "ES" and CLINIC.public_holidays.subdiv == "VC"
+    assert CLINIC.closed_on(san_vicente) == "San Vicente Mártir (Valencia city)"
+    rejected(CLINIC, "2027-01-22 10:00", "El viernes a las diez.", "San Vicente",
+             datetime.fromisoformat("2027-01-18T09:00:00+01:00"))
+
+
+def test_the_berlin_only_holiday_is_closed_in_berlin_and_open_in_hamburg():
+    womens_day = datetime(2027, 3, 8).date()  # Frauentag: a public holiday in Berlin only
+    when = datetime.fromisoformat("2027-03-03T09:00:00+01:00")
+    hamburg = BERLIN.model_copy(update={"public_holidays": PublicHolidays(country="DE", subdiv="HH")})
+    assert BERLIN.closed_on(womens_day) == "Frauentag"
+    assert hamburg.closed_on(womens_day) is None
+    rejected(BERLIN, "2027-03-08 10:00", "Montag um zehn.", "closed on that date (Frauentag)", when)
+    accepted(hamburg, "2027-03-08 10:00", "Montag um zehn.", when)
+    assert load_profile("law-firm-hamburg").closed_on(womens_day) is None
+
+
+def test_holidays_are_computed_for_any_year_not_listed_by_hand():
+    assert BERLIN.closed_on(datetime(2031, 10, 3).date()) == "Tag der Deutschen Einheit"
+    assert CLINIC.closed_on(datetime(2030, 4, 19).date()) == "Viernes Santo"  # Easter moves every year
+    assert SALON.closed_on(datetime(2026, 12, 28).date()) == "Boxing Day (observed)"
+
+
+def test_a_closure_overrides_the_package_name_and_unknown_calendars_are_refused():
+    custom = BERLIN.model_copy(update={"closures": [Closure(date="2027-03-08", reason="Betriebsausflug")]})
+    assert custom.closed_on(datetime(2027, 3, 8).date()) == "Betriebsausflug"
+    with pytest.raises(ValidationError, match="no calendar"):
+        PublicHolidays(country="DE", subdiv="XX")
+    with pytest.raises(ValidationError, match="no calendar"):
+        PublicHolidays(country="ZZ")

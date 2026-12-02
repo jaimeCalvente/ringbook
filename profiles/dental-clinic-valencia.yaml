@@ -116,12 +116,14 @@ destination:
 notifications:
   email_to: [recepcion@clinicamarquessoler.test]
 
+public_holidays:
+  country: ES
+  subdiv: VC
+
 closures:
-  # Public holidays in Valencia and the clinic's own closures. Check and extend this list every year.
-  - {date: 2026-12-08, reason: La Inmaculada}
-  - {date: 2026-12-25, reason: Navidad}
-  - {date: 2027-01-01, reason: Año Nuevo}
-  - {date: 2027-01-06, reason: Reyes}
+  # What the package does not know: city-local holidays and the clinic's own closures. Check every year.
+  - {date: 2027-01-22, reason: San Vicente Mártir (Valencia city)}
+  - {date: 2028-01-22, reason: San Vicente Mártir (Valencia city)}
   - {start: 2027-03-18, end: 2027-03-19, reason: Fallas}
 
 retention:

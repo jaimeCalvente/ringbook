@@ -18,11 +18,12 @@ opening_hours:
 
 Opening hours take one or more ranges per day (`["09:30-14:00", "16:00-20:00"]` for a clinic with a lunch break). The date check refuses appointments on closed days and outside these hours, so keep them accurate.
 
-Public holidays and other closed days go in `closures`, either a single `date` or a `start` and `end` (both included), with an optional `reason` shown to staff. A booking on one of these dates is not made; it goes to the inbox with the reason. Ringbook does not know holidays by itself, so check and extend the list every year.
+Public holidays are computed for any year by the [`holidays`](https://pypi.org/project/holidays/) package from `public_holidays` (country and state or region: `DE/BE`, `DE/HH`, `ES/VC`, `GB/ENG`). `closures` is only for what the package does not know: the business's own closed days and city-local holidays (for example San Vicente Mártir in Valencia, 22 January). A closure is either a single `date` or a `start` and `end` (both included), with an optional `reason` shown to staff, and it wins over the package's name. A booking on a closed date is not made; it goes to the inbox with the reason. Closures are fixed dates, so check and extend them every year.
 
 ```yaml
+public_holidays: {country: DE, subdiv: BE}
 closures:
-  - {date: 2026-12-25, reason: 1. Weihnachtstag}
+  - {date: 2026-12-24, reason: Heiligabend}
   - {start: 2027-03-18, end: 2027-03-19, reason: Fallas}
 ```
 

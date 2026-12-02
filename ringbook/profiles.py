@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import re
 from datetime import date as Date, time
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import holidays
 import phonenumbers
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -121,6 +123,27 @@ class Retention(Strict):
         return self
 
 
+class PublicHolidays(Strict):
+    """Public holidays, computed for any year by the `holidays` package from the country and the state or region
+    (DE/BE, DE/HH, ES/VC, GB/ENG). Bookings on these days go to staff."""
+
+    country: str = Field(pattern=r"[A-Z]{2}")
+    subdiv: str | None = None
+
+    @model_validator(mode="after")
+    def check_known(self):
+        try:
+            calendar(self.country, self.subdiv)
+        except (NotImplementedError, KeyError, ValueError, AttributeError):
+            raise ValueError(f"the holidays package has no calendar for {self.country}/{self.subdiv}") from None
+        return self
+
+
+@lru_cache(maxsize=16)
+def calendar(country, subdiv):
+    return holidays.country_holidays(country, subdiv=subdiv)
+
+
 class Closure(Strict):
     """A day, or a run of days, on which the business is closed: public holidays, company holidays, a day off.
     Give either `date`, or `start` and `end` (both included). Bookings on these days go to staff."""
@@ -176,7 +199,8 @@ class Profile(Strict):
     notifications: Notifications = Notifications()
     voicemail: Voicemail = Voicemail()
     missed_call: MissedCall = MissedCall()
-    closures: list[Closure] = []
+    public_holidays: PublicHolidays | None = None
+    closures: list[Closure] = []  # the business's own closed days, and local holidays the package lacks
     retention: Retention
     spam: Spam = Spam()
     telephony: Telephony = Telephony()
@@ -276,8 +300,12 @@ class Profile(Strict):
         return next((f for f in self.fields if f.name == name), None)
 
     def closed_on(self, day):
-        """The reason a date is a closure date (an empty string if none was given), or None when it is not."""
-        return next((c.reason for c in self.closures if c.covers(day)), None)
+        """Why the business is closed on a date: a closure's reason (an empty string if none was given) or the
+        public holiday's name; None when it is not a closed date."""
+        own = next((c.reason for c in self.closures if c.covers(day)), None)
+        if own is not None or not self.public_holidays:
+            return own
+        return calendar(self.public_holidays.country, self.public_holidays.subdiv).get(day)
 
     def hours_on(self, weekday):
         """Opening hours as (start, end) pairs for a Python weekday number (Monday is 0)."""
