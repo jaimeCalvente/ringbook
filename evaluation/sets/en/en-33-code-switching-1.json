@@ -1,0 +1,134 @@
+{
+  "id": "en-33-code-switching-1",
+  "profile": "hair-salon-manchester",
+  "title": "code switching 1",
+  "call": {
+    "caller": "+44 7700 900033",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-12-15T09:43:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 13.2,
+        "speaker": "caller",
+        "text": "Hallo, it's Sophie Marsh. Ich hätte gern a blow dry, bitte, und könnte ich diese Woche noch kommen? Danke schön."
+      },
+      {
+        "start": 13.8,
+        "end": 16.5,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 17.1,
+        "end": 20.2,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 20.9,
+        "end": 24.5,
+        "speaker": "staff",
+        "text": "I could do Thursday at quarter to eleven."
+      },
+      {
+        "start": 25.1,
+        "end": 29.1,
+        "speaker": "caller",
+        "text": "Thursday at quarter to eleven, that works for me."
+      },
+      {
+        "start": 29.7,
+        "end": 34.6,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Thursday at quarter to eleven."
+      },
+      {
+        "start": 35.2,
+        "end": 37.0,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 37.6,
+        "end": 39.4,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Sophie Marsh: Thursday at quarter to eleven.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Thursday at quarter to eleven."
+        },
+        "summaries": {
+          "de": "Sophie Marsh: Föhnen gebucht, Thursday at quarter to eleven.",
+          "en": "Sophie Marsh books blow dry: Thursday at quarter to eleven.",
+          "es": "Sophie Marsh reserva secado: Thursday at quarter to eleven."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Sophie Marsh",
+          "quote": "Sophie Marsh"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "blow_dry",
+          "quote": "Hallo, it's Sophie Marsh. Ich hätte gern a blow dry, bitte, und könnte ich diese Woche noch kommen? Danke schön."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-17 10:45",
+          "quote": "Thursday at quarter to eleven"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "service": "blow_dry",
+      "name": "Sophie Marsh",
+      "phone": "+447700900033",
+      "appointment": {
+        "date": "2026-12-17",
+        "start": "10:45",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": true
+  }
+}

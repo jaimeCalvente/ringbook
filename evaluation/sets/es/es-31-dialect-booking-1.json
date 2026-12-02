@@ -1,0 +1,130 @@
+{
+  "id": "es-31-dialect-booking-1",
+  "profile": "dental-clinic-valencia",
+  "title": "dialect booking 1",
+  "call": {
+    "caller": "+34 600 000 031",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-30T09:41:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 9.6,
+        "speaker": "caller",
+        "text": "Buenas, soy Marta Serrano. Quería una citilla pa la revisión, ¿vale?"
+      },
+      {
+        "start": 10.2,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 13.5,
+        "end": 15.8,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 16.4,
+        "end": 20.0,
+        "speaker": "staff",
+        "text": "Tengo el martes a las diez y media."
+      },
+      {
+        "start": 20.6,
+        "end": 24.2,
+        "speaker": "caller",
+        "text": "El martes a las diez y media, perfecto."
+      },
+      {
+        "start": 24.8,
+        "end": 29.7,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes a las diez y media."
+      },
+      {
+        "start": 30.3,
+        "end": 32.1,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 32.7,
+        "end": 34.5,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Marta Serrano: el martes a las diez y media.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el martes a las diez y media."
+        },
+        "summaries": {
+          "de": "Marta Serrano: Kontrolle gebucht, el martes a las diez y media.",
+          "en": "Marta Serrano books check-up: el martes a las diez y media.",
+          "es": "Marta Serrano reserva revisión: el martes a las diez y media."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Marta Serrano",
+          "quote": "Marta Serrano"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "checkup",
+          "quote": "Buenas, soy Marta Serrano. Quería una citilla pa la revisión, ¿vale?"
+        },
+        "appointment": {
+          "value": "2026-12-01 10:30",
+          "quote": "el martes a las diez y media"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "reason": "checkup",
+      "name": "Marta Serrano",
+      "phone": "+34600000031",
+      "appointment": {
+        "date": "2026-12-01",
+        "start": "10:30",
+        "end": null
+      }
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

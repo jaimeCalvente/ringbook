@@ -25,6 +25,8 @@ Rules:
   something first or will call back, set "confirmation" to null.
 - For every other type, set "confirmation" to null.
 - "summary" is one or two neutral sentences for the staff, in the language of the call.
+- "summaries" is the same summary written once in each staff language, with the keys "de", "en" and "es".
+  Translate the meaning; keep names, addresses and numbers as they were said.
 Answer with JSON only."""
 
 EXTRACT_SYSTEM = """You copy booking details out of phone call transcripts.
@@ -51,6 +53,7 @@ class Classification(BaseModel):
     model_config = ConfigDict(extra="forbid")
     call_type: str
     summary: str = Field(max_length=600)
+    summaries: dict[str, str] | None = None
     confirmation: Confirmation | None
 
 
@@ -71,6 +74,13 @@ def classification_schema(profile):
         "properties": {
             "call_type": {"type": "string", "enum": call_types(profile)},
             "summary": {"type": "string"},
+            "summaries": {
+                "anyOf": [
+                    {"type": "object", "properties": {lang: {"type": "string"} for lang in ("de", "en", "es")},
+                     "required": ["de", "en", "es"], "additionalProperties": False},
+                    {"type": "null"},
+                ]
+            },
             "confirmation": {
                 "anyOf": [
                     {"type": "object", "properties": {"caller_quote": quote, "staff_quote": quote},
@@ -79,7 +89,7 @@ def classification_schema(profile):
                 ]
             },
         },
-        "required": ["call_type", "summary", "confirmation"],
+        "required": ["call_type", "summary", "summaries", "confirmation"],
         "additionalProperties": False,
     }
 

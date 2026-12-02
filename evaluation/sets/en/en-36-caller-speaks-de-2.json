@@ -1,0 +1,128 @@
+{
+  "id": "en-36-caller-speaks-de-2",
+  "profile": "hair-salon-manchester",
+  "title": "caller speaks de 2",
+  "call": {
+    "caller": "+44 7700 900036",
+    "called": "+44 161 496 0100",
+    "started_at": "2027-01-12T09:46:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 10.5,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Callum Reid. Ich hätte gern einen Termin für Färben, bitte."
+      },
+      {
+        "start": 11.1,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Sure. Which day would you like?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.6,
+        "speaker": "caller",
+        "text": "Möglichst bald, wenn das geht."
+      },
+      {
+        "start": 17.2,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "Ich kann Freitag um zwölf Uhr anbieten."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "Freitag um zwölf Uhr, das passt mir gut."
+      },
+      {
+        "start": 25.2,
+        "end": 29.7,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Freitag um zwölf Uhr ein."
+      },
+      {
+        "start": 30.3,
+        "end": 32.1,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Callum Reid: Freitag um zwölf Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Freitag um zwölf Uhr ein."
+        },
+        "summaries": {
+          "de": "Callum Reid: Färben gebucht, Freitag um zwölf Uhr.",
+          "en": "Callum Reid books colour: Freitag um zwölf Uhr.",
+          "es": "Callum Reid reserva color: Freitag um zwölf Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Callum Reid",
+          "quote": "Callum Reid"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "colour",
+          "quote": "Guten Tag, hier ist Callum Reid. Ich hätte gern einen Termin für Färben, bitte."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2027-01-15 12:00",
+          "quote": "Freitag um zwölf Uhr"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "name": "Callum Reid",
+      "phone": "+447700900036",
+      "service": "colour",
+      "appointment": {
+        "date": "2027-01-15",
+        "start": "12:00",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

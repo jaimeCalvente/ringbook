@@ -1,0 +1,140 @@
+{
+  "id": "de-04-complete-booking-4",
+  "profile": "appliance-repair-berlin",
+  "title": "complete booking 4",
+  "call": {
+    "caller": "+49 151 9999 0004",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-26T09:14:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Emre Kaya. Meine Backofen wird nicht mehr heiß."
+      },
+      {
+        "start": 10.6,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.6,
+        "speaker": "caller",
+        "text": "Boxhagener Straße 9, 10245 Berlin."
+      },
+      {
+        "start": 17.2,
+        "end": 21.3,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag um zehn nach neun frei."
+      },
+      {
+        "start": 21.9,
+        "end": 25.9,
+        "speaker": "caller",
+        "text": "Dienstag um zehn nach neun, das passt mir gut."
+      },
+      {
+        "start": 26.5,
+        "end": 31.5,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag um zehn nach neun ein."
+      },
+      {
+        "start": 32.1,
+        "end": 33.9,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 34.5,
+        "end": 36.3,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Emre Kaya: Dienstag um zehn nach neun.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Dienstag um zehn nach neun ein."
+        },
+        "summaries": {
+          "de": "Emre Kaya: Backofen gebucht, Dienstag um zehn nach neun.",
+          "en": "Emre Kaya books oven: Dienstag um zehn nach neun.",
+          "es": "Emre Kaya reserva horno: Dienstag um zehn nach neun."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Emre Kaya",
+          "quote": "Emre Kaya"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Boxhagener Straße 9, 10245 Berlin",
+          "quote": "Boxhagener Straße 9, 10245 Berlin"
+        },
+        "appliance": {
+          "value": "oven",
+          "quote": "Guten Tag, hier ist Emre Kaya. Meine Backofen wird nicht mehr heiß."
+        },
+        "fault": {
+          "value": "wird nicht mehr heiß",
+          "quote": "Guten Tag, hier ist Emre Kaya. Meine Backofen wird nicht mehr heiß."
+        },
+        "appointment": {
+          "value": "2026-12-01 09:10",
+          "quote": "Dienstag um zehn nach neun"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Boxhagener Straße 9, 10245 Berlin",
+      "appliance": "oven",
+      "fault": "wird nicht mehr heiß",
+      "name": "Emre Kaya",
+      "phone": "+4915199990004",
+      "appointment": {
+        "date": "2026-12-01",
+        "start": "09:10",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

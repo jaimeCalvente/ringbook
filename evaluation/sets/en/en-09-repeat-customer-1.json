@@ -1,0 +1,141 @@
+{
+  "id": "en-09-repeat-customer-1",
+  "profile": "hair-salon-manchester",
+  "title": "repeat customer 1",
+  "call": {
+    "caller": "+44 7700 900009",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-23T09:19:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": [
+      {
+        "name": "Hannah Frost",
+        "phone": "+447700900009",
+        "address": "Alter Weg 1"
+      }
+    ]
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 9.6,
+        "speaker": "caller",
+        "text": "Hi, it's Hannah Frost. I'd like to book a blow dry, please."
+      },
+      {
+        "start": 10.2,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 13.5,
+        "end": 16.6,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 17.2,
+        "end": 20.9,
+        "speaker": "staff",
+        "text": "I could do Thursday at ten past three."
+      },
+      {
+        "start": 21.4,
+        "end": 25.5,
+        "speaker": "caller",
+        "text": "Thursday at ten past three, that works for me."
+      },
+      {
+        "start": 26.1,
+        "end": 31.0,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Thursday at ten past three."
+      },
+      {
+        "start": 31.6,
+        "end": 33.4,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 34.0,
+        "end": 35.8,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Hannah Frost: Thursday at ten past three.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Thursday at ten past three."
+        },
+        "summaries": {
+          "de": "Hannah Frost: Föhnen gebucht, Thursday at ten past three.",
+          "en": "Hannah Frost books blow dry: Thursday at ten past three.",
+          "es": "Hannah Frost reserva secado: Thursday at ten past three."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Hannah Frost",
+          "quote": "Hannah Frost"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "blow_dry",
+          "quote": "Hi, it's Hannah Frost. I'd like to book a blow dry, please."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-11-26 15:10",
+          "quote": "Thursday at ten past three"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "service": "blow_dry",
+      "name": "Hannah Frost",
+      "phone": "+447700900009",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "15:10",
+        "end": null
+      }
+    },
+    "existing_customer": true,
+    "language": "en",
+    "mixed": false
+  }
+}

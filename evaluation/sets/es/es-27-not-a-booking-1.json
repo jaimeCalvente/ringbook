@@ -1,0 +1,65 @@
+{
+  "id": "es-27-not-a-booking-1",
+  "profile": "dental-clinic-valencia",
+  "title": "not a booking 1",
+  "call": {
+    "caller": "+34 600 000 027",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-23T09:37:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 7.3,
+        "speaker": "caller",
+        "text": "Quiero cambiar mi cita del viernes."
+      },
+      {
+        "start": 7.9,
+        "end": 9.8,
+        "speaker": "staff",
+        "text": "Sin problema, lo anoto."
+      },
+      {
+        "start": 10.3,
+        "end": 12.2,
+        "speaker": "caller",
+        "text": "Gracias, eso era todo."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "reschedule",
+        "summary": "Carmen Ortiz: reschedule.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Carmen Ortiz möchte einen Termin verschieben.",
+          "en": "Carmen Ortiz wants to move an appointment.",
+          "es": "Carmen Ortiz quiere cambiar una cita."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "reschedule",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

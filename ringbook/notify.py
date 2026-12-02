@@ -60,13 +60,16 @@ class Notifier:
 
     # Texts -----------------------------------------------------------------------------------------------------
 
-    def text(self, kind, call_id, reason, lang):
-        """The alert in one language: (subject, body, link). The reason is a server message and is translated."""
+    def text(self, kind, call_id, reason, lang, spoken=None):
+        """The alert in one language: (subject, body, link). The reason is a server message and is translated.
+        spoken is the language the caller used, when known; a voicemail alert says which one to call back in."""
         link = f"{self.settings.public_url}/calls/{call_id}"
         headline = i18n.t(f"mail.headline.{kind}", lang)
         reason = i18n.localize(reason, lang, i18n.terms_for(self.profile, lang))
         name = self.profile.business_name
         body = i18n.t("mail.body", lang, business=name, headline=headline, reason=reason, link=link)
+        if kind == "voicemail" and spoken:
+            body += "\n" + i18n.t("mail.language_line", lang, language=i18n.t(f"lang.name.{spoken}", lang))
         return i18n.t("mail.subject", lang, headline=headline, business=name), body, link
 
     # Sending ---------------------------------------------------------------------------------------------------
@@ -79,10 +82,14 @@ class Notifier:
                 " ON CONFLICT(call_id) DO UPDATE SET reason=excluded.reason, resolved_at=NULL",
                 (call_id, reason, now_iso()),
             )
-            sent = {row["channel"] for row in conn.execute(
-                "SELECT channel FROM deliveries WHERE call_id=? AND status='sent'", (call_id,))}
-            row = conn.execute("SELECT state, call_type, meta FROM calls WHERE id=?", (call_id,)).fetchone()
-        self.deliver(call_id, reason, kind or (alert_kind(row) if row else "attention"), sent)
+            row = conn.execute("SELECT state, call_type, meta, language FROM calls WHERE id=?", (call_id,)).fetchone()
+            kind = kind or (alert_kind(row) if row else "attention")
+            # A voicemail is a second alert for a call that already alerted "callback needed": it goes out again.
+            prefix = "voicemail:" if kind == "voicemail" else ""
+            sent = {r["channel"].removeprefix(prefix) for r in conn.execute(
+                "SELECT channel FROM deliveries WHERE call_id=? AND status='sent'", (call_id,))
+                if (r["channel"].startswith(prefix) if prefix else ":" not in r["channel"])}
+        self.deliver(call_id, reason, kind, sent, prefix=prefix, spoken=row["language"] if row else None)
 
     def booking(self, call_id, starts_at):
         """Tell staff about a booking made on its own (only when the profile has booking_alerts on)."""
@@ -101,20 +108,20 @@ class Notifier:
             return i18n.t("mail.booking_reason", lang, when=i18n.short_date(when.date(), lang, time))
         return reason
 
-    def deliver(self, call_id, reason, kind, sent, prefix=""):
+    def deliver(self, call_id, reason, kind, sent, prefix="", spoken=None):
         for channel in self.channels():
             if channel == "inbox" or channel in sent:
                 continue
             try:
                 if channel == "email":
                     for address, lang in self.profile.recipients("email"):
-                        self._email(address, *self.text(kind, call_id, self.reason_for(reason, lang), lang)[:2])
+                        self._email(address, *self.text(kind, call_id, self.reason_for(reason, lang), lang, spoken)[:2])
                 elif channel == "sms":
                     for number, lang in self.profile.recipients("sms"):
-                        self._sms(number, self.text(kind, call_id, self.reason_for(reason, lang), lang)[1])
+                        self._sms(number, self.text(kind, call_id, self.reason_for(reason, lang), lang, spoken)[1])
                 else:
                     lang = self.profile.language
-                    _, body, link = self.text(kind, call_id, self.reason_for(reason, lang), lang)
+                    _, body, link = self.text(kind, call_id, self.reason_for(reason, lang), lang, spoken)
                     self._chat(body, link)
                 status, detail = "sent", ""
             except (OSError, smtplib.SMTPException, httpx.HTTPError) as error:

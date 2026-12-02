@@ -1,0 +1,133 @@
+{
+  "id": "de-36-caller-speaks-en-2",
+  "profile": "appliance-repair-berlin",
+  "title": "caller speaks en 2",
+  "call": {
+    "caller": "+49 151 9999 0036",
+    "called": "+49 30 9999 0100",
+    "started_at": "2027-01-12T09:46:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.5,
+        "speaker": "caller",
+        "text": "Good morning, this is Emre Kaya. I would like to book dishwasher, please."
+      },
+      {
+        "start": 11.1,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Of course. What is your address?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Kastanienallee 41, 10435 Berlin."
+      },
+      {
+        "start": 16.8,
+        "end": 19.9,
+        "speaker": "staff",
+        "text": "I can do Wednesday at one o'clock."
+      },
+      {
+        "start": 20.6,
+        "end": 24.2,
+        "speaker": "caller",
+        "text": "Wednesday at one o'clock, that works for me."
+      },
+      {
+        "start": 24.8,
+        "end": 29.7,
+        "speaker": "staff",
+        "text": "Then I will put you down for Wednesday at one o'clock."
+      },
+      {
+        "start": 30.3,
+        "end": 33.0,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you very much."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Emre Kaya: Wednesday at one o'clock.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you very much.",
+          "staff_quote": "Then I will put you down for Wednesday at one o'clock."
+        },
+        "summaries": {
+          "de": "Emre Kaya: Geschirrspüler gebucht, Wednesday at one o'clock.",
+          "en": "Emre Kaya books dishwasher: Wednesday at one o'clock.",
+          "es": "Emre Kaya reserva lavavajillas: Wednesday at one o'clock."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Emre Kaya",
+          "quote": "Emre Kaya"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Kastanienallee 41, 10435 Berlin",
+          "quote": "Kastanienallee 41, 10435 Berlin"
+        },
+        "appliance": {
+          "value": "dishwasher",
+          "quote": "Good morning, this is Emre Kaya. I would like to book dishwasher, please."
+        },
+        "fault": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2027-01-13 13:00",
+          "quote": "Wednesday at one o'clock"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Kastanienallee 41, 10435 Berlin",
+      "name": "Emre Kaya",
+      "phone": "+4915199990036",
+      "appliance": "dishwasher",
+      "appointment": {
+        "date": "2027-01-13",
+        "start": "13:00",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "en-17-invented-time",
+  "profile": "hair-salon-manchester",
+  "title": "invented time",
+  "call": {
+    "caller": "+44 7700 900017",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-12-15T09:27:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 9.2,
+        "speaker": "caller",
+        "text": "Hi, it's Chloe Barrett. I'd like to book a colour, please."
+      },
+      {
+        "start": 9.8,
+        "end": 12.4,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 13.1,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 16.8,
+        "end": 19.9,
+        "speaker": "staff",
+        "text": "I could do Friday at one o'clock."
+      },
+      {
+        "start": 20.6,
+        "end": 24.2,
+        "speaker": "caller",
+        "text": "Friday at one o'clock, that works for me."
+      },
+      {
+        "start": 24.8,
+        "end": 29.2,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Friday at one o'clock."
+      },
+      {
+        "start": 29.9,
+        "end": 31.7,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 32.2,
+        "end": 34.0,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Chloe Barrett: Friday at one o'clock.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Friday at one o'clock."
+        },
+        "summaries": {
+          "de": "Chloe Barrett: Färben gebucht, Friday at one o'clock.",
+          "en": "Chloe Barrett books colour: Friday at one o'clock.",
+          "es": "Chloe Barrett reserva color: Friday at one o'clock."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Chloe Barrett",
+          "quote": "Chloe Barrett"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "colour",
+          "quote": "Hi, it's Chloe Barrett. I'd like to book a colour, please."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-18 15:00",
+          "quote": "Friday at one o'clock"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

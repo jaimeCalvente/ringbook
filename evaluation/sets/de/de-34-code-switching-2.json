@@ -1,0 +1,139 @@
+{
+  "id": "de-34-code-switching-2",
+  "profile": "appliance-repair-berlin",
+  "title": "code switching 2",
+  "call": {
+    "caller": "+49 151 9999 0034",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-12-16T09:44:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 17.2,
+        "speaker": "caller",
+        "text": "Hallo, hier ist Heiko Vogel. My oven is broken and the water does not drain, I need a technician please, und können Sie heute noch kommen? Thank you."
+      },
+      {
+        "start": 17.8,
+        "end": 21.0,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 21.6,
+        "end": 23.8,
+        "speaker": "caller",
+        "text": "Boxhagener Straße 9, 10245 Berlin."
+      },
+      {
+        "start": 24.4,
+        "end": 28.1,
+        "speaker": "staff",
+        "text": "Ich hätte am Mittwoch um 14 Uhr frei."
+      },
+      {
+        "start": 28.6,
+        "end": 32.2,
+        "speaker": "caller",
+        "text": "Mittwoch um 14 Uhr, das passt mir gut."
+      },
+      {
+        "start": 32.9,
+        "end": 37.4,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Mittwoch um 14 Uhr ein."
+      },
+      {
+        "start": 38.0,
+        "end": 39.8,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 40.4,
+        "end": 42.1,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Heiko Vogel: Mittwoch um 14 Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Mittwoch um 14 Uhr ein."
+        },
+        "summaries": {
+          "de": "Heiko Vogel: Backofen gebucht, Mittwoch um 14 Uhr.",
+          "en": "Heiko Vogel books oven: Mittwoch um 14 Uhr.",
+          "es": "Heiko Vogel reserva horno: Mittwoch um 14 Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Heiko Vogel",
+          "quote": "Heiko Vogel"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Boxhagener Straße 9, 10245 Berlin",
+          "quote": "Boxhagener Straße 9, 10245 Berlin"
+        },
+        "appliance": {
+          "value": "oven",
+          "quote": "Hallo, hier ist Heiko Vogel. My oven is broken and the water does not drain, I need a technician please, und können Sie heute noch kommen? Thank you."
+        },
+        "fault": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-23 14:00",
+          "quote": "Mittwoch um 14 Uhr"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Boxhagener Straße 9, 10245 Berlin",
+      "appliance": "oven",
+      "name": "Heiko Vogel",
+      "phone": "+4915199990034",
+      "appointment": {
+        "date": "2026-12-23",
+        "start": "14:00",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": true
+  }
+}

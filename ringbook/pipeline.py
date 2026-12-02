@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import prompts
+from . import language as detection, prompts
 from .destinations import CustomerConflict, DestinationError
 from .evidence import (
     CURRENCIES,
@@ -309,11 +309,19 @@ class Pipeline:
         except (ModelError, HostRefused) as error:
             raise Stop(f"transcription failed: {error}") from None
         segments = [s for s in result.get("segments", []) if s.get("text", "").strip()]
-        transcript = {"language": result.get("language"), "segments": segments}
         if not segments:
             self.to_staff(call, ["No speech found in the recording"], transcript_enc=None)
             return
-        self.advance(call, "transcribed", transcript_enc=self.services.vault.encrypt_json(transcript))
+        # What was said decides the language, not only the speech model's guess; a call that switches is mixed.
+        found = detection.detect(segments, fallback=result.get("language"))
+        spoken = found["language"] or self.services.profile.language
+        transcript = {"language": spoken, "stt_language": result.get("language"), "segments": segments}
+        meta = {**call.meta, "languages_seen": found["languages"] or [spoken], "mixed_languages": found["mixed"]}
+        self.advance(call, "transcribed", transcript_enc=self.services.vault.encrypt_json(transcript),
+                     language=spoken, meta=json.dumps(meta))
+        if meta.get("voicemail"):
+            # A thank-you in the language the message was left in (the profile decides whether to send one).
+            self.services.notifier.sms_caller(call.id, call.caller, spoken, kind="voicemail_ack")
 
     def transcript(self, call):
         return Transcript(call.decrypt_json("transcript_enc")["segments"])

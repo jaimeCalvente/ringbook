@@ -37,6 +37,8 @@ The voicemail recording arrives at `/telephony/twilio/voicemail`, is attached to
 
 If Twilio never reports how a call ended, the background worker turns any call without an outcome after two hours into a callback item ("ended without a status report").
 
+The language of a voicemail is detected from what was said (`ringbook/language.py`: the caller's words are counted against common words of German, English and Spanish; a second language with a real share marks the call as mixed). It is stored on the call and shown in the staff desk, and the voicemail alert says which language to call back in. With `missed_call.sms_voicemail_ack: true` the caller gets a short thank-you text (`voicemail_ack_text`, de, en and es) in that language once the message has been transcribed.
+
 Optional: `missed_call.sms_booking_link: true` texts the caller a link (`missed_call.booking_url`, wording in `missed_call.sms_text`) after a missed call. It is off by default, needs `RINGBOOK_TWILIO_SMS_FROM`, and the wording and legal basis must be agreed with a lawyer first.
 
 When the recording is ready, Twilio calls `/telephony/twilio/recording`. Ringbook checks the `X-Twilio-Signature`, creates the call row, and in the background downloads the recording (only from Twilio's API host), encrypts it, and deletes it from Twilio unless `RINGBOOK_TWILIO_DELETE_RECORDINGS=0`. Twilio retries callbacks, and a retry finds the existing call.

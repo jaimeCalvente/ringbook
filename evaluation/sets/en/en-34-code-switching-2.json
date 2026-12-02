@@ -1,0 +1,134 @@
+{
+  "id": "en-34-code-switching-2",
+  "profile": "hair-salon-manchester",
+  "title": "code switching 2",
+  "call": {
+    "caller": "+44 7700 900034",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-12-16T09:44:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 12.8,
+        "speaker": "caller",
+        "text": "Hallo, it's Tariq Hussain. Ich hätte gern a haircut, bitte, und könnte ich diese Woche noch kommen? Danke schön."
+      },
+      {
+        "start": 13.4,
+        "end": 16.1,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 16.7,
+        "end": 19.8,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 20.4,
+        "end": 23.1,
+        "speaker": "staff",
+        "text": "I could do Friday at 2pm."
+      },
+      {
+        "start": 23.7,
+        "end": 26.9,
+        "speaker": "caller",
+        "text": "Friday at 2pm, that works for me."
+      },
+      {
+        "start": 27.5,
+        "end": 31.5,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Friday at 2pm."
+      },
+      {
+        "start": 32.1,
+        "end": 33.9,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 34.5,
+        "end": 36.3,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Tariq Hussain: Friday at 2pm.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Friday at 2pm."
+        },
+        "summaries": {
+          "de": "Tariq Hussain: Haarschnitt gebucht, Friday at 2pm.",
+          "en": "Tariq Hussain books haircut: Friday at 2pm.",
+          "es": "Tariq Hussain reserva corte de pelo: Friday at 2pm."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Tariq Hussain",
+          "quote": "Tariq Hussain"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "cut",
+          "quote": "Hallo, it's Tariq Hussain. Ich hätte gern a haircut, bitte, und könnte ich diese Woche noch kommen? Danke schön."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-18 14:00",
+          "quote": "Friday at 2pm"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "service": "cut",
+      "name": "Tariq Hussain",
+      "phone": "+447700900034",
+      "appointment": {
+        "date": "2026-12-18",
+        "start": "14:00",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": true
+  }
+}

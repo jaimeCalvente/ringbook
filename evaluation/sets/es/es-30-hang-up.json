@@ -1,0 +1,36 @@
+{
+  "id": "es-30-hang-up",
+  "profile": "dental-clinic-valencia",
+  "title": "hang up",
+  "call": {
+    "caller": "+34 600 000 030",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-24T09:40:00+01:00",
+    "duration_seconds": 3
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": null,
+    "outcome": "ignored",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

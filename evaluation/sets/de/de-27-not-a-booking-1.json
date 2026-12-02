@@ -1,0 +1,65 @@
+{
+  "id": "de-27-not-a-booking-1",
+  "profile": "appliance-repair-berlin",
+  "title": "not a booking 1",
+  "call": {
+    "caller": "+49 151 9999 0027",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T09:37:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 7.8,
+        "speaker": "caller",
+        "text": "Ich möchte meinen Termin am Freitag verschieben."
+      },
+      {
+        "start": 8.4,
+        "end": 10.6,
+        "speaker": "staff",
+        "text": "Kein Problem, ich notiere es."
+      },
+      {
+        "start": 11.2,
+        "end": 13.5,
+        "speaker": "caller",
+        "text": "Danke, das war schon alles."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "reschedule",
+        "summary": "Greta Sommer: reschedule.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Greta Sommer möchte einen Termin verschieben.",
+          "en": "Greta Sommer wants to move an appointment.",
+          "es": "Greta Sommer quiere cambiar una cita."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "reschedule",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

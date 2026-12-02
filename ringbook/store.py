@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS calls (
     classification_enc TEXT,
     extraction_enc TEXT,
     summary_enc TEXT,
+    language TEXT,
     call_type TEXT,
     reasons TEXT NOT NULL DEFAULT '[]',
     check_notes TEXT NOT NULL DEFAULT '[]',
@@ -170,6 +171,7 @@ ADDED_COLUMNS = [
     ("users", "session_version", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "disabled", "INTEGER NOT NULL DEFAULT 0"),
     ("users", "language", "TEXT NOT NULL DEFAULT 'en'"),
+    ("calls", "language", "TEXT"),
     ("twilio_pending", "consent", "TEXT"),
     ("twilio_pending", "outcome", "TEXT"),
 ]

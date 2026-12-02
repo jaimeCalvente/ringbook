@@ -113,7 +113,7 @@ fields:
       - value: orthodontics
         label: Ortodoncia
         labels: {de: Kieferorthopädie, en: Orthodontics, es: Ortodoncia}
-        keywords: [ortodoncia, brackets, invisalign, braces, zahnspange, kieferorthopädie, spange]
+        keywords: [ortodoncia, brackets, invisalign, orthodontic, braces, zahnspange, kieferorthopädie, spange]
   - name: appointment
     labels: {de: Termin, en: Appointment, es: Cita}
     type: date_window

@@ -1,0 +1,134 @@
+{
+  "id": "en-32-dialect-booking-2",
+  "profile": "hair-salon-manchester",
+  "title": "dialect booking 2",
+  "call": {
+    "caller": "+44 7700 900032",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-12-14T09:42:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 10.5,
+        "speaker": "caller",
+        "text": "Alright love, it's Owen Barlow. I'm after a colour, ta, if you've got owt."
+      },
+      {
+        "start": 11.1,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 14.4,
+        "end": 17.6,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 18.1,
+        "end": 21.8,
+        "speaker": "staff",
+        "text": "I could do Friday at quarter past four."
+      },
+      {
+        "start": 22.3,
+        "end": 26.4,
+        "speaker": "caller",
+        "text": "Friday at quarter past four, that works for me."
+      },
+      {
+        "start": 27.0,
+        "end": 31.9,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Friday at quarter past four."
+      },
+      {
+        "start": 32.5,
+        "end": 34.3,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 34.9,
+        "end": 36.7,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Owen Barlow: Friday at quarter past four.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Friday at quarter past four."
+        },
+        "summaries": {
+          "de": "Owen Barlow: Färben gebucht, Friday at quarter past four.",
+          "en": "Owen Barlow books colour: Friday at quarter past four.",
+          "es": "Owen Barlow reserva color: Friday at quarter past four."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Owen Barlow",
+          "quote": "Owen Barlow"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "colour",
+          "quote": "Alright love, it's Owen Barlow. I'm after a colour, ta, if you've got owt."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-18 16:15",
+          "quote": "Friday at quarter past four"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "service": "colour",
+      "name": "Owen Barlow",
+      "phone": "+447700900032",
+      "appointment": {
+        "date": "2026-12-18",
+        "start": "16:15",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

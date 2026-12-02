@@ -1,0 +1,125 @@
+{
+  "id": "en-19-part-of-day-as-exact-time-2",
+  "profile": "hair-salon-manchester",
+  "title": "part of day as exact time 2",
+  "call": {
+    "caller": "+44 7700 900019",
+    "called": "+44 161 496 0100",
+    "started_at": "2027-01-11T09:29:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 9.2,
+        "speaker": "caller",
+        "text": "Hi, it's Hannah Frost. I'd like to book a colour, please."
+      },
+      {
+        "start": 9.8,
+        "end": 12.4,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 13.1,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 16.8,
+        "end": 19.1,
+        "speaker": "staff",
+        "text": "I could do Friday morning."
+      },
+      {
+        "start": 19.7,
+        "end": 22.4,
+        "speaker": "caller",
+        "text": "Friday morning, that works for me."
+      },
+      {
+        "start": 23.0,
+        "end": 26.6,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Friday morning."
+      },
+      {
+        "start": 27.2,
+        "end": 29.0,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 29.6,
+        "end": 31.4,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Hannah Frost: Friday morning.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Friday morning."
+        },
+        "summaries": {
+          "de": "Hannah Frost: Färben gebucht, Friday morning.",
+          "en": "Hannah Frost books colour: Friday morning.",
+          "es": "Hannah Frost reserva color: Friday morning."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Hannah Frost",
+          "quote": "Hannah Frost"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "colour",
+          "quote": "Hi, it's Hannah Frost. I'd like to book a colour, please."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2027-01-15 09:00",
+          "quote": "Friday morning"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

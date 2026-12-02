@@ -1,0 +1,128 @@
+{
+  "id": "en-35-caller-speaks-de-1",
+  "profile": "hair-salon-manchester",
+  "title": "caller speaks de 1",
+  "call": {
+    "caller": "+44 7700 900035",
+    "called": "+44 161 496 0100",
+    "started_at": "2027-01-11T09:45:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 10.5,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Priya Nair. Ich hätte gern einen Termin für Haarschnitt, bitte."
+      },
+      {
+        "start": 11.1,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Sure. Which day would you like?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.6,
+        "speaker": "caller",
+        "text": "Möglichst bald, wenn das geht."
+      },
+      {
+        "start": 17.2,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "Ich kann Donnerstag um 15:30 Uhr anbieten."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "Donnerstag um 15:30 Uhr, das passt mir gut."
+      },
+      {
+        "start": 25.2,
+        "end": 29.7,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Donnerstag um 15:30 Uhr ein."
+      },
+      {
+        "start": 30.3,
+        "end": 32.1,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Priya Nair: Donnerstag um 15:30 Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Donnerstag um 15:30 Uhr ein."
+        },
+        "summaries": {
+          "de": "Priya Nair: Haarschnitt gebucht, Donnerstag um 15:30 Uhr.",
+          "en": "Priya Nair books haircut: Donnerstag um 15:30 Uhr.",
+          "es": "Priya Nair reserva corte de pelo: Donnerstag um 15:30 Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Priya Nair",
+          "quote": "Priya Nair"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "cut",
+          "quote": "Guten Tag, hier ist Priya Nair. Ich hätte gern einen Termin für Haarschnitt, bitte."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2027-01-14 15:30",
+          "quote": "Donnerstag um 15:30 Uhr"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "name": "Priya Nair",
+      "phone": "+447700900035",
+      "service": "cut",
+      "appointment": {
+        "date": "2027-01-14",
+        "start": "15:30",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

@@ -432,6 +432,15 @@ def create_app(settings=None, *, services=None, start_worker=True):
             raise HTTPException(404, "Call not found.")
         return row
 
+    def summary_for(row, verdict, lang):
+        """The summary in the staff member's language when the model wrote one, else the original; and whether
+        it is a translation of what the call was in."""
+        original = workspace.active.vault.decrypt_text(row["summary_enc"])
+        translations = ((verdict.get("answer") or {}).get("summaries")) or {}
+        shown = translations.get(lang)
+        return {"summary": shown or original,
+                "summary_translated": bool(shown) and bool(row["language"]) and row["language"] != lang}
+
     def model_info():
         services = workspace.active
         return {
@@ -530,7 +539,9 @@ def create_app(settings=None, *, services=None, start_worker=True):
         return {
             **call_summary(row, reveal=True, lang=lang),
             "called_number": row["called_number"],
-            "summary": vault.decrypt_text(row["summary_enc"]),
+            **summary_for(row, verdict, lang),
+            "language": row["language"],
+            "languages_seen": json.loads(row["meta"]).get("languages_seen") or [],
             "confirmation_problem": i18n.localize(verdict.get("confirmation_problem"), lang, lookup),
             "fields": fields,
             "field_history": extraction.get("history", []),

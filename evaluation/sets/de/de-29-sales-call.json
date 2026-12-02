@@ -1,0 +1,65 @@
+{
+  "id": "de-29-sales-call",
+  "profile": "appliance-repair-berlin",
+  "title": "sales call",
+  "call": {
+    "caller": "+49 151 9999 0029",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T09:39:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 7.8,
+        "speaker": "caller",
+        "text": "Wir bieten Ihnen einen günstigen Stromtarif an."
+      },
+      {
+        "start": 8.4,
+        "end": 9.9,
+        "speaker": "staff",
+        "text": "Kein Interesse, danke."
+      },
+      {
+        "start": 10.5,
+        "end": 12.7,
+        "speaker": "caller",
+        "text": "Danke, das war schon alles."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spam",
+        "summary": "Sales: spam.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Sales Werbeanruf.",
+          "en": "Sales Sales call.",
+          "es": "Sales Llamada comercial."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "spam",
+    "outcome": "ignored",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

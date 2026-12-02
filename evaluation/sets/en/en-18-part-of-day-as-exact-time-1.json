@@ -1,0 +1,125 @@
+{
+  "id": "en-18-part-of-day-as-exact-time-1",
+  "profile": "hair-salon-manchester",
+  "title": "part of day as exact time 1",
+  "call": {
+    "caller": "+44 7700 900018",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-12-16T09:28:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 9.2,
+        "speaker": "caller",
+        "text": "Hi, it's Liam Doyle. I'd like to book a haircut, please."
+      },
+      {
+        "start": 9.8,
+        "end": 12.4,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 13.1,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 16.8,
+        "end": 19.9,
+        "speaker": "staff",
+        "text": "I could do Thursday in the morning."
+      },
+      {
+        "start": 20.6,
+        "end": 24.2,
+        "speaker": "caller",
+        "text": "Thursday in the morning, that works for me."
+      },
+      {
+        "start": 24.8,
+        "end": 29.2,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Thursday in the morning."
+      },
+      {
+        "start": 29.9,
+        "end": 31.7,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 32.2,
+        "end": 34.0,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Liam Doyle: Thursday in the morning.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Thursday in the morning."
+        },
+        "summaries": {
+          "de": "Liam Doyle: Haarschnitt gebucht, Thursday in the morning.",
+          "en": "Liam Doyle books haircut: Thursday in the morning.",
+          "es": "Liam Doyle reserva corte de pelo: Thursday in the morning."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Liam Doyle",
+          "quote": "Liam Doyle"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "cut",
+          "quote": "Hi, it's Liam Doyle. I'd like to book a haircut, please."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-17 09:00",
+          "quote": "Thursday in the morning"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

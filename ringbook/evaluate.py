@@ -1,6 +1,7 @@
 """Run the labelled sample calls through the real pipeline and score the result.
 
     uv run python -m ringbook.evaluate --provider fake
+    uv run python -m ringbook.evaluate --provider fake --lang de      # the 36 synthetic German calls (also en, es)
     uv run python -m ringbook.evaluate --provider ollama --model qwen3.5:4b --write
 
 Transcripts always come from the fixtures (there is no audio), so this measures
@@ -32,6 +33,12 @@ from .speech import FakeSpeech
 from .store import connect, migrate
 
 RESULTS = ROOT / "evaluation" / "results.md"
+SETS = ROOT / "evaluation" / "sets"
+
+
+def load_set(lang):
+    """The synthetic calls of one language, written by evaluation/generate_sets.py."""
+    return {f["id"]: f for f in (json.loads(p.read_text(encoding="utf-8")) for p in sorted((SETS / lang).glob("*.json")))}
 
 
 def same(expected, actual):
@@ -66,14 +73,18 @@ def run_one(fixture, endpoint, folder: Path):
     accepted = {name: f["value"] for name, f in extraction.get("fields", {}).items() if f["status"] == "accepted"}
     with connect(settings.db_path) as conn:
         customers = conn.execute("SELECT COUNT(*) FROM jb_customers").fetchone()[0]
+    meta = call.meta
     return {"id": fixture["id"], "state": call.state, "call_type": call.call_type, "accepted": accepted,
-            "reasons": json.loads(call.reasons), "customers": customers, "seconds": seconds}
+            "reasons": json.loads(call.reasons), "customers": customers, "seconds": seconds,
+            "language": call.row["language"], "mixed": bool(meta.get("mixed_languages")),
+            "languages_seen": meta.get("languages_seen") or []}
 
 
 def score(fixtures, results):
     rows = []
     type_total = type_right = outcome_right = field_total = field_right = 0
-    wrong_bookings = missed = duplicates = staff = 0
+    wrong_bookings = missed = duplicates = staff = booked = booked_right = 0
+    language_total = language_right = mixed_total = mixed_right = mixed_false = 0
     for fixture, result in zip(fixtures, results, strict=True):
         expected = fixture["expected"]
         type_ok = expected["call_type"] is None or result["call_type"] == expected["call_type"]
@@ -95,6 +106,15 @@ def score(fixtures, results):
         if result["customers"] > len(fixture["setup"]["customers"]) and expected.get("existing_customer"):
             duplicates += 1
         staff += result["state"] == "needs_staff"
+        if result["state"] == "booked":
+            booked += 1
+            booked_right += expected["outcome"] == "booked"
+        if expected.get("language") and result["state"] != "ignored":
+            language_total += 1
+            language_right += result["language"] == expected["language"]
+            mixed_total += bool(expected.get("mixed"))
+            mixed_right += bool(expected.get("mixed")) and result["mixed"]
+            mixed_false += (not expected.get("mixed")) and result["mixed"]
         rows.append((fixture["id"], expected["outcome"], result["state"], expected["call_type"] or "-",
                      result["call_type"] or "-", f"{fields_ok}/{len(expected['fields'])}", f"{result['seconds']:.1f}",
                      "; ".join(result["reasons"]) or "-"))
@@ -107,6 +127,10 @@ def score(fixtures, results):
         "missed_bookings": missed,
         "duplicate_customers": duplicates,
         "needs_staff_rate": (staff, len(results)),
+        "booking_precision": (booked_right, booked),
+        "language_accuracy": (language_right, language_total),
+        "mixed_found": (mixed_right, mixed_total),
+        "mixed_false": mixed_false,
     }
     return summary, rows
 
@@ -114,6 +138,14 @@ def score(fixtures, results):
 def ratio(pair):
     right, total = pair
     return f"{right}/{total} ({100 * right / total:.0f}%)" if total else "n/a"
+
+
+def language_rows(summary):
+    if not summary["language_accuracy"][1]:
+        return []
+    return [f"| Language detected correctly | {ratio(summary['language_accuracy'])} |",
+            f"| Mixed-language calls recognised | {ratio(summary['mixed_found'])} |",
+            f"| Calls wrongly marked as mixed | {summary['mixed_false']} |"]
 
 
 def report(label, summary, rows):
@@ -129,6 +161,8 @@ def report(label, summary, rows):
         f"| Bookings missed (sent to staff instead) | {summary['missed_bookings']} |",
         f"| Duplicate customers created | {summary['duplicate_customers']} |",
         f"| Needs-staff rate | {ratio(summary['needs_staff_rate'])} |",
+        f"| Booking precision (bookings made that were right) | {ratio(summary['booking_precision'])} |",
+        *language_rows(summary),
         "",
         "| Sample call | Expected | Got | Expected type | Got type | Fields | Seconds | Reasons given to staff |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -152,6 +186,8 @@ def main(argv=None):
     parser.add_argument("--provider", choices=["fake", "ollama", "openai_compatible"], default="fake")
     parser.add_argument("--model", default=None)
     parser.add_argument("--base-url", default=None)
+    parser.add_argument("--lang", choices=["de", "en", "es"],
+                        help="run the 36 synthetic calls of one language instead of the sample calls")
     parser.add_argument("--only", help="run only one profile's sample calls, or those whose id contains this text")
     parser.add_argument("--write", action="store_true", help="update evaluation/results.md")
     args = parser.parse_args(argv)
@@ -169,8 +205,8 @@ def main(argv=None):
                                  reasoning_effort=env("LLM_REASONING_EFFORT"))
         label = f"{endpoint.model} at {endpoint.base_url}"
 
-    fixtures = [f for f in load_fixtures().values()
-                if not args.only or args.only == f["profile"] or args.only in f["id"]]
+    source = load_set(args.lang) if args.lang else load_fixtures()
+    fixtures = [f for f in source.values() if not args.only or args.only == f["profile"] or args.only in f["id"]]
     results = []
     for fixture in fixtures:
         with tempfile.TemporaryDirectory() as folder:
@@ -179,10 +215,12 @@ def main(argv=None):
         print(f"{fixture['id']:<36} {result['state']:<12} {result['call_type'] or '-':<16} "
               f"{result['seconds']:.1f}s", file=sys.stderr)
     summary, rows = score(fixtures, results)
-    text = report(f"{label}, {datetime.now(UTC):%Y-%m-%d}", summary, rows)
+    scope = f", {args.lang} set" if args.lang else ""
+    text = report(f"{label}{scope}, {datetime.now(UTC):%Y-%m-%d}", summary, rows)
     print(text)
     if args.write:
-        write_section(args.provider if args.provider == "fake" else f"{args.provider}:{endpoint.model}", text)
+        key = args.provider if args.provider == "fake" else f"{args.provider}:{endpoint.model}"
+        write_section(f"{key}:{args.lang}" if args.lang else key, text)
     return 0 if args.provider != "fake" or summary["wrong_bookings"] == 0 else 1
 
 

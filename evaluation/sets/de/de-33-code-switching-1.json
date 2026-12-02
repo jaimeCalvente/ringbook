@@ -1,0 +1,139 @@
+{
+  "id": "de-33-code-switching-1",
+  "profile": "appliance-repair-berlin",
+  "title": "code switching 1",
+  "call": {
+    "caller": "+49 151 9999 0033",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-12-15T09:43:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 17.2,
+        "speaker": "caller",
+        "text": "Hallo, hier ist Ayla Demir. My fridge is broken and the water does not drain, I need a technician please, und können Sie heute noch kommen? Thank you."
+      },
+      {
+        "start": 17.8,
+        "end": 21.0,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 21.6,
+        "end": 23.4,
+        "speaker": "caller",
+        "text": "Müllerstraße 120, 13353 Berlin."
+      },
+      {
+        "start": 24.0,
+        "end": 28.0,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag um viertel nach zehn frei."
+      },
+      {
+        "start": 28.6,
+        "end": 32.7,
+        "speaker": "caller",
+        "text": "Dienstag um viertel nach zehn, das passt mir gut."
+      },
+      {
+        "start": 33.3,
+        "end": 38.2,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag um viertel nach zehn ein."
+      },
+      {
+        "start": 38.8,
+        "end": 40.6,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 41.2,
+        "end": 43.0,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Ayla Demir: Dienstag um viertel nach zehn.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Dienstag um viertel nach zehn ein."
+        },
+        "summaries": {
+          "de": "Ayla Demir: Kühlschrank gebucht, Dienstag um viertel nach zehn.",
+          "en": "Ayla Demir books fridge: Dienstag um viertel nach zehn.",
+          "es": "Ayla Demir reserva frigorífico: Dienstag um viertel nach zehn."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Ayla Demir",
+          "quote": "Ayla Demir"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Müllerstraße 120, 13353 Berlin",
+          "quote": "Müllerstraße 120, 13353 Berlin"
+        },
+        "appliance": {
+          "value": "fridge",
+          "quote": "Hallo, hier ist Ayla Demir. My fridge is broken and the water does not drain, I need a technician please, und können Sie heute noch kommen? Thank you."
+        },
+        "fault": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-12-22 10:15",
+          "quote": "Dienstag um viertel nach zehn"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Müllerstraße 120, 13353 Berlin",
+      "appliance": "fridge",
+      "name": "Ayla Demir",
+      "phone": "+4915199990033",
+      "appointment": {
+        "date": "2026-12-22",
+        "start": "10:15",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": true
+  }
+}
