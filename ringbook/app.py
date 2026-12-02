@@ -60,6 +60,7 @@ log = logging.getLogger("ringbook")
 STATIC = ROOT / "ringbook" / "static"
 COOKIE = "ringbook_session"
 SESSION_SECONDS = 10 * 3600
+LOGIN_ATTEMPTS, LOGIN_WINDOW = 10, 300  # per address
 JSON_LIMIT = 64 * 1024
 UPLOAD_LIMIT = 50 * 1024 * 1024
 DEMO_PASSWORD = "ringbook-demo"
@@ -321,7 +322,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
 
     @app.post("/api/login")
     def login(payload: Login, request: Request, response: Response):
-        rate_limit(request, "login", 10, 300)
+        rate_limit(request, "login", LOGIN_ATTEMPTS, LOGIN_WINDOW)
         username = payload.username.strip().lower()
         wait = lockout_remaining(settings.db_path, username)
         if wait:

@@ -30,6 +30,7 @@ from .audit import audit
 from .store import connect, migrate, now_iso
 
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
+MIN_PASSWORD_LENGTH = 10
 LOCKOUT_FAILURES = 5
 LOCKOUT_SECONDS = 15 * 60
 DEMO_USERS = {
@@ -59,8 +60,8 @@ def verify_password(stored, password):
 
 
 def check_password(password):
-    if len(password) < 10:
-        raise UserError("passwords need at least 10 characters")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise UserError(f"passwords need at least {MIN_PASSWORD_LENGTH} characters")
 
 
 LANGUAGES = ("de", "en", "es")
