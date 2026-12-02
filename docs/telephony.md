@@ -41,7 +41,7 @@ Optional: `missed_call.sms_booking_link: true` texts the caller a link (`missed_
 
 When the recording is ready, Twilio calls `/telephony/twilio/recording`. Ringbook checks the `X-Twilio-Signature`, creates the call row, and in the background downloads the recording (only from Twilio's API host), encrypts it, and deletes it from Twilio unless `RINGBOOK_TWILIO_DELETE_RECORDINGS=0`. Twilio retries callbacks, and a retry finds the existing call.
 
-Because both sides are on their own channel, `faster_whisper` transcribes them separately and the transcript knows who said what. That is what lets the confirmation check require the caller's own agreement.
+Because both sides are on their own channel, Ringbook splits the stereo file (`ringbook/audio.py`, standard library only) and transcribes each channel on its own, with `faster_whisper` and with `openai_compatible` alike. Every segment is labelled `caller` or `staff`, and a channel that holds only silence is not sent to the model (models invent text for silence). That is what lets the confirmation check require the caller's own agreement. Twilio documents the caller (the parent call) on the first channel; `telephony.caller_channel: right` in the profile swaps it, so confirm the order with the first real test call. A recording that cannot be split (not PCM WAV) is transcribed as one mixed stream with speaker `unknown`, which the confirmation check sends to staff.
 
 ## Signed upload from a phone system
 

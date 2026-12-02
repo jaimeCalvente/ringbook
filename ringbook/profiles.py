@@ -129,6 +129,9 @@ class Spam(Strict):
 class Telephony(Strict):
     staff_numbers: list[str] = []
     dial_timeout_seconds: int = Field(default=25, ge=5, le=120)
+    # Which channel of a two-channel recording holds the caller. Twilio documents the first (left); confirm it
+    # with a real test call and switch to right if the transcript shows the sides swapped.
+    caller_channel: Literal["left", "right"] = "left"
 
 
 class ModelPrivacy(Strict):

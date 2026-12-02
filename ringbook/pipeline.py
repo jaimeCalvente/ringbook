@@ -300,7 +300,7 @@ class Pipeline:
         audio = None
         if call.audio_file:
             audio = self.services.vault.decrypt(audio_path(self.services, call.audio_file).read_bytes())
-        meta = call.meta
+        meta = {**call.meta, "caller_channel": self.services.profile.telephony.caller_channel}
         try:
             result = self.services.stt.transcribe(audio, dual_channel=bool(meta.get("dual_channel")),
                                                   languages=self.services.profile.languages, meta=meta)

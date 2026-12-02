@@ -6,11 +6,13 @@ dual-channel recordings do), and "unknown" for a mixed recording.
 from __future__ import annotations
 
 import io
+import logging
 import tempfile
 from pathlib import Path
 
 import httpx
 
+from .audio import AudioError, split_channels
 from .router import ModelError, ModelUnavailable
 
 
@@ -29,45 +31,77 @@ class FakeSpeech:
         return fixture["transcript"]
 
 
-class FasterWhisperSpeech:
+log = logging.getLogger("ringbook.speech")
+
+
+def channel_order(meta):
+    """Which channel holds the caller. Twilio puts the caller (the parent call) on the first channel; the profile
+    can say otherwise (telephony.caller_channel) if a real test call shows the opposite."""
+    return ("staff", "caller") if (meta or {}).get("caller_channel") == "right" else ("caller", "staff")
+
+
+class ChannelSpeech:
+    """A provider that transcribes mono audio. For a two-channel recording the channels are split first and
+    transcribed one by one, so each segment is labelled caller or staff, whichever provider is used."""
+
+    def transcribe(self, audio, *, dual_channel, languages, meta):
+        if dual_channel:
+            try:
+                first, second, silent = split_channels(audio)
+            except AudioError as error:
+                # Better a transcript without speakers than none; the confirmation check then sends it to staff.
+                log.warning("Could not split the channels (%s); transcribing the mixed recording", error)
+            else:
+                order = channel_order(meta)
+                return self.transcribe_sides(dict(zip(order, (first, second), strict=True)),
+                                             dict(zip(order, silent, strict=True)), languages)
+        language, segments = self.transcribe_mono(audio, languages, "unknown")
+        return {"language": language, "segments": segments}
+
+    def transcribe_sides(self, audio_by_speaker, silent, languages):
+        found, segments = None, []
+        for speaker in ("caller", "staff"):
+            if silent[speaker]:
+                continue
+            hint = languages if found is None or len(languages) == 1 else [found]
+            language, part = self.transcribe_mono(audio_by_speaker[speaker], hint, speaker)
+            found = found or language
+            segments += part
+        return {"language": found or (languages[0] if languages else None),
+                "segments": sorted(segments, key=lambda s: (s["start"], s["speaker"] != "caller"))}
+
+    def transcribe_mono(self, audio, languages, speaker):
+        raise NotImplementedError
+
+
+class FasterWhisperSpeech(ChannelSpeech):
     """Local transcription. Needs the local-speech extra: uv sync --extra local-speech."""
 
     host = None
 
-    def __init__(self, model_size="small", device="auto"):
-        try:
-            from faster_whisper import WhisperModel
-        except ImportError:
-            raise ModelError("faster-whisper is not installed; run uv sync --extra local-speech") from None
+    def __init__(self, model_size="small", device="auto", *, model=None):
         self.label = f"faster-whisper {model_size} (local)"
-        self.model = WhisperModel(model_size, device=device, compute_type="int8")
+        if model is None:
+            try:
+                from faster_whisper import WhisperModel
+            except ImportError:
+                raise ModelError("faster-whisper is not installed; run uv sync --extra local-speech") from None
+            model = WhisperModel(model_size, device=device, compute_type="int8")
+        self.model = model
 
-    def _segments(self, audio, language, speaker):
-        segments, info = self.model.transcribe(audio, language=language, vad_filter=True, beam_size=5)
-        return info.language, [
-            {"start": round(s.start, 2), "end": round(s.end, 2), "speaker": speaker, "text": s.text.strip()}
-            for s in segments if s.text.strip()
-        ]
-
-    def transcribe(self, audio, *, dual_channel, languages, meta):
-        from faster_whisper.audio import decode_audio
-
+    def transcribe_mono(self, audio, languages, speaker):
         language = languages[0] if len(languages) == 1 else None
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "call"
+            path = Path(folder) / "audio"
             path.write_bytes(audio)
-            if dual_channel:
-                # Twilio puts the caller on the first channel and the person answering on the second.
-                caller, staff = decode_audio(str(path), split_stereo=True)
-                detected, first = self._segments(caller, language, "caller")
-                _, second = self._segments(staff, language or detected, "staff")
-                segments = sorted(first + second, key=lambda s: s["start"])
-            else:
-                detected, segments = self._segments(str(path), language, "unknown")
-        return {"language": detected, "segments": segments}
+            segments, info = self.model.transcribe(str(path), language=language, vad_filter=True, beam_size=5)
+            return info.language, [
+                {"start": round(s.start, 2), "end": round(s.end, 2), "speaker": speaker, "text": s.text.strip()}
+                for s in segments if s.text.strip()
+            ]
 
 
-class OpenAICompatibleSpeech:
+class OpenAICompatibleSpeech(ChannelSpeech):
     """A cloud or self-hosted /audio/transcriptions endpoint (OpenAI, Azure OpenAI, a local whisper server)."""
 
     def __init__(self, endpoint, policy, *, timeout=300, transport=None):
@@ -78,7 +112,7 @@ class OpenAICompatibleSpeech:
         self.label = f"{endpoint.model} at {self.host}"
         self.client = httpx.Client(timeout=timeout, transport=transport, follow_redirects=False)
 
-    def transcribe(self, audio, *, dual_channel, languages, meta):
+    def transcribe_mono(self, audio, languages, speaker):
         self.policy.check(self.url)
         data = {"model": self.endpoint.model, "response_format": "verbose_json"}
         if len(languages) == 1:
@@ -92,9 +126,9 @@ class OpenAICompatibleSpeech:
         except httpx.HTTPError as error:
             raise ModelUnavailable(f"transcription endpoint failed: {type(error).__name__}") from None
         segments = [
-            {"start": s.get("start", 0), "end": s.get("end", 0), "speaker": "unknown", "text": s["text"].strip()}
+            {"start": s.get("start", 0), "end": s.get("end", 0), "speaker": speaker, "text": s["text"].strip()}
             for s in body.get("segments") or [] if s.get("text", "").strip()
         ]
         if not segments and body.get("text", "").strip():
-            segments = [{"start": 0, "end": 0, "speaker": "unknown", "text": body["text"].strip()}]
-        return {"language": body.get("language") or (languages[0] if languages else None), "segments": segments}
+            segments = [{"start": 0, "end": 0, "speaker": speaker, "text": body["text"].strip()}]
+        return body.get("language") or (languages[0] if len(languages) == 1 else None), segments
