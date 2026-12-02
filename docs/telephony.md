@@ -23,7 +23,7 @@ What happens on a call:
 - **`announce`**: Twilio reads the profile's notice in the caller's language, then rings the staff phones with `record="record-from-answer-dual"`: the caller on one channel, staff on the other.
 - **`off`**: the call is connected without recording.
 
-All of these texts are in the profile, one per language, and are played with `<Say language="...">` for the call's language (the profile's first language until Phase 3 adds detection). The wording is a draft for a lawyer to fix.
+All of these texts are in the profile, one per language, and are played with `<Say language="...">` for the call's language (until the caller has said anything, chosen from the caller's country code: +49/+43/+41 German, +34 Spanish, +44/+353 English, if the profile offers that language, otherwise the profile's first language). The wording is a draft for a lawyer to fix.
 
 ### Calls nobody answers
 

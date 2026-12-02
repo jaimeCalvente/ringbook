@@ -139,3 +139,40 @@ def test_a_profile_that_asks_for_consent_must_say_what_happens_when_it_is_refuse
     data["voicemail"]["prompt"] = {}
     with pytest.raises(ValidationError, match=r"voicemail.prompt needs text"):
         Profile.model_validate(data)
+
+
+def trilingual(profile):
+    return profile.model_copy(update={"languages": ["de", "en", "es"]})
+
+
+@pytest.mark.parametrize(("number", "language"), [
+    ("+4915199990311", "de"), ("+436641234567", "de"), ("+41791234567", "de"),
+    ("+34600000214", "es"), ("+447700900999", "en"), ("+353851234567", "en"),
+    ("+33612345678", "de"),  # France: no hint, so the profile's first language
+    (None, "de"), ("anonymous", "de"), ("0151 99990311", "de"),
+])
+def test_the_first_prompt_is_in_the_language_of_the_callers_country(number, language):
+    profile = trilingual(load_profile("appliance-repair-berlin"))
+    assert twilio.call_language(profile, number) == language
+
+
+def test_the_country_language_is_only_used_if_the_profile_offers_it():
+    german_only = load_profile("appliance-repair-berlin").model_copy(update={"languages": ["de"]})
+    assert twilio.call_language(german_only, "+34600000214") == "de"
+    english_first = trilingual(load_profile("hair-salon-manchester")).model_copy(update={"languages": ["en", "es"]})
+    assert twilio.call_language(english_first, "+4915199990311") == "en"
+    assert twilio.call_language(english_first, "+34600000214") == "es"
+
+
+@pytest.mark.parametrize(("number", "say"), [
+    ("+4915199990311", 'language="de-DE">Willkommen'), ("+34600000214", 'language="es-ES">Bienvenido'),
+    ("+447700900999", 'language="en-GB">Welcome')])
+def test_the_prompts_on_a_call_follow_the_callers_country(tmp_path, fixtures, number, say):
+    client, services, _, _ = twilio_app(tmp_path, fixtures)
+    services.profile = trilingual(services.profile)
+    caller = {**VOICE, "From": number}
+    assert say in post_twilio(client, "/telephony/twilio/voice", caller).text
+    declined = post_twilio(client, CONSENT, caller).text
+    assert say.split(">")[0] in declined  # the declined notice is in the same language
+    missed = post_twilio(client, "/telephony/twilio/dial-status", {**caller, "DialCallStatus": "no-answer"}).text
+    assert say.split(">")[0] in missed  # and so is the voicemail prompt

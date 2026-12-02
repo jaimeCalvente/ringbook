@@ -714,7 +714,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 (params.get("CallSid", ""), services.vault.encrypt_text(params.get("From")), params.get("To"),
                  now_iso(), int(record), now_iso()),
             )
-        return twiml(twilio.answer(services.profile, settings.public_url))
+        return twiml(twilio.answer(services.profile, settings.public_url,
+                                   twilio.call_language(services.profile, params.get("From"))))
 
     @app.post("/telephony/twilio/consent")
     async def twilio_consent(request: Request):
@@ -725,7 +726,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path, write=True) as conn:
             conn.execute("UPDATE twilio_pending SET record=?, consent=? WHERE call_sid=?",
                          (int(record), "agreed" if record else f"declined: {detail}", params.get("CallSid")))
-        return twiml(twilio.after_consent(profile, settings.public_url, record))
+        return twiml(twilio.after_consent(profile, settings.public_url, record,
+                                          twilio.call_language(profile, params.get("From"))))
 
     @app.post("/telephony/twilio/dial-status")
     async def twilio_dial_status(request: Request, tasks: BackgroundTasks):
@@ -747,7 +749,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
             if new:
                 tasks.add_task(services.notifier.sms_caller, call_id, to_e164(params.get("From"),
                                                                               services.profile.phone_region))
-        return twiml(twilio.after_dial(services.profile, settings.public_url, status))
+        return twiml(twilio.after_dial(services.profile, settings.public_url, status,
+                                       twilio.call_language(services.profile, params.get("From"))))
 
     @app.post("/telephony/twilio/voicemail", status_code=204)
     async def twilio_voicemail(request: Request, tasks: BackgroundTasks):

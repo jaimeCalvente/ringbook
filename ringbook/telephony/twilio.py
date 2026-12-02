@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from xml.sax.saxutils import escape, quoteattr
 
 import httpx
+import phonenumbers
 
 SAY_LANGUAGES = {"de": "de-DE", "es": "es-ES", "en": "en-GB"}
 
@@ -32,9 +33,19 @@ ANSWERED = {"completed", "answered"}
 UNANSWERED = {"no-answer", "busy", "failed"}
 
 
-def call_language(profile):
-    """The language callers hear. The profile's first language until per-call detection exists."""
-    return profile.language
+# Before anyone has spoken the caller's country code is the only hint about the language.
+COUNTRY_LANGUAGES = {49: "de", 43: "de", 41: "de", 34: "es", 44: "en", 353: "en"}
+
+
+def call_language(profile, caller=None):
+    """The language for a prompt played before the caller has said anything: the one for the caller's country
+    code (+49/+43/+41 German, +34 Spanish, +44/+353 English), if the profile offers it, else the profile's first."""
+    try:
+        code = phonenumbers.parse(caller, None).country_code if caller else None
+    except phonenumbers.NumberParseException:
+        code = None
+    language = COUNTRY_LANGUAGES.get(code)
+    return language if language in profile.languages else profile.language
 
 
 def say(profile, texts, language=None):
