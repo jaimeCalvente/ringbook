@@ -2,7 +2,8 @@
 
 Manage accounts from the command line. Passwords are asked for and never echoed (or read from
 RINGBOOK_NEW_PASSWORD for scripts):
-    uv run python -m ringbook.users add anke "Anke Kühn" --role admin
+    uv run python -m ringbook.users add anke "Anke Kühn" --role admin --language de
+    uv run python -m ringbook.users set-language anke es
     uv run python -m ringbook.users list
     uv run python -m ringbook.users set-password anke
     uv run python -m ringbook.users disable jonas
@@ -62,19 +63,27 @@ def check_password(password):
         raise UserError("passwords need at least 10 characters")
 
 
-def add_user(db, username, display_name, role, password):
-    """Create an account, or replace an existing one's name, role and password (ending its sessions)."""
+LANGUAGES = ("de", "en", "es")
+
+
+def add_user(db, username, display_name, role, password, language=None):
+    """Create an account, or replace an existing one's name, role and password (ending its sessions).
+    language is the account's staff-desk and alert language; None keeps the current one (new accounts: English)."""
     if not re.fullmatch(r"[a-z][a-z0-9._-]{1,31}", username):
         raise UserError("usernames are 2-32 lower-case letters, digits, dots, dashes or underscores")
     if role not in {"staff", "admin"}:
         raise UserError("role must be staff or admin")
+    if language not in {None, *LANGUAGES}:
+        raise UserError(f"language must be one of {', '.join(LANGUAGES)}")
     check_password(password)
     with connect(db, write=True) as conn:
         conn.execute(
-            "INSERT INTO users (username, display_name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO users (username, display_name, role, password_hash, created_at, language)"
+            " VALUES (?, ?, ?, ?, ?, COALESCE(?, 'en'))"
             " ON CONFLICT(username) DO UPDATE SET display_name=excluded.display_name, role=excluded.role,"
-            " password_hash=excluded.password_hash, session_version=session_version + 1",
-            (username, display_name, role, hash_password(password), now_iso()),
+            " password_hash=excluded.password_hash, session_version=session_version + 1,"
+            " language=COALESCE(?, language)",
+            (username, display_name, role, hash_password(password), now_iso(), language, language),
         )
 
 
@@ -84,7 +93,7 @@ def seed_demo_users(db, languages, password):
             return
     for language in languages:
         for username, name, role in DEMO_USERS[language]:
-            add_user(db, username, name, role, password)
+            add_user(db, username, name, role, password, language)
 
 
 def authenticate(db, username, password):
@@ -105,7 +114,7 @@ def authenticate(db, username, password):
 def list_users(db):
     with connect(db) as conn:
         return [dict(row) for row in conn.execute(
-            "SELECT username, display_name, role, disabled, created_at FROM users ORDER BY username")]
+            "SELECT username, display_name, role, disabled, language, created_at FROM users ORDER BY username")]
 
 
 def existing(conn, username):
@@ -130,6 +139,16 @@ def set_password(db, username, password, actor="cli"):
                      (hash_password(password), username))
         conn.execute("DELETE FROM login_failures WHERE username=?", (username,))
         audit(conn, actor, "user.password_changed", target=username)
+
+
+def set_language(db, username, language, actor="cli"):
+    """The language of the staff desk and of this person's alerts. Sessions stay valid."""
+    if language not in LANGUAGES:
+        raise UserError(f"language must be one of {', '.join(LANGUAGES)}")
+    with connect(db, write=True) as conn:
+        existing(conn, username)
+        conn.execute("UPDATE users SET language=? WHERE username=?", (language, username))
+        audit(conn, actor, "user.language_changed", target=username, language=language)
 
 
 def set_disabled(db, username, disabled, actor="cli"):
@@ -189,6 +208,17 @@ def clear_failures(db, username):
         conn.execute("DELETE FROM login_failures WHERE username=?", (username,))
 
 
+def default_language():
+    """The business profile's main language (RINGBOOK_PROFILE), for accounts added without --language."""
+    from .config import env
+    from .profiles import load_profile
+
+    try:
+        return load_profile(env("PROFILE", "appliance-repair-berlin")).language
+    except (OSError, ValueError):
+        return "en"
+
+
 def parser():
     top = argparse.ArgumentParser(prog="python -m ringbook.users")
     commands = top.add_subparsers(dest="command", required=True)
@@ -196,7 +226,12 @@ def parser():
     add.add_argument("username")
     add.add_argument("display_name")
     add.add_argument("--role", choices=["staff", "admin"], default="staff")
+    add.add_argument("--language", choices=LANGUAGES, default=None,
+                     help="language of the staff desk and alerts (default: the business profile's language)")
     commands.add_parser("list", help="show all accounts")
+    language = commands.add_parser("set-language", help="change an account's language")
+    language.add_argument("username")
+    language.add_argument("language", choices=LANGUAGES)
     for name, text in (("disable", "block sign-in and end the account's sessions"),
                        ("enable", "allow sign-in again (old sessions stay ended)"),
                        ("set-password", "set a new password and end the account's sessions"),
@@ -220,12 +255,16 @@ def main(argv=None):
                 with connect(db) as conn:
                     if conn.execute("SELECT 1 FROM users WHERE username=?", (args.username,)).fetchone():
                         raise UserError(f"{args.username} already exists; use set-password to change the password")
-                add_user(db, args.username, args.display_name, args.role, read_password())
-                print(f"Added {args.username} ({args.role}).")
+                language = args.language or default_language()
+                add_user(db, args.username, args.display_name, args.role, read_password(), language)
+                print(f"Added {args.username} ({args.role}, {language}).")
             case "list":
                 for user in list_users(db):
                     state = "disabled" if user["disabled"] else "active"
-                    print(f"{user['username']:<20} {user['role']:<6} {state:<9} {user['display_name']}")
+                    print(f"{user['username']:<20} {user['role']:<6} {state:<9} {user['language']}  {user['display_name']}")
+            case "set-language":
+                set_language(db, args.username, args.language)
+                print(f"{args.username} now uses {args.language}.")
             case "set-password":
                 set_password(db, args.username, read_password())
                 print(f"Password changed for {args.username}; their sessions have ended.")

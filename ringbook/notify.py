@@ -2,23 +2,40 @@
 
 Alerts carry the reason and a link to the call, never transcript text or the caller's number,
 so personal data does not spread into mailboxes and chat histories.
+
+Each recipient gets the alert in their own language (profile notifications.email_to and sms_to take
+{address, language}); the chat webhook uses the profile's first language. The kinds are: a call that needs
+attention, a callback to make, a caller who declined recording, a voicemail, a call that failed and (when the
+profile asks for it) every booking made on its own.
 """
 from __future__ import annotations
 
+import json
 import logging
 import smtplib
+from datetime import datetime
 from email.message import EmailMessage
 
 import httpx
 
+from . import i18n
 from .store import connect, now_iso
 
 log = logging.getLogger("ringbook.notify")
 
 
-def alert_text(profile, call_id, reason, public_url):
-    link = f"{public_url}/calls/{call_id}"
-    return f"{profile.business_name}: a call needs attention. {reason}. Open the call: {link}", link
+def alert_kind(row):
+    """What kind of alert a call row is, for the headline."""
+    meta = json.loads(row["meta"])
+    if row["state"] == "failed":
+        return "failed"
+    if meta.get("recording_declined"):
+        return "objection"
+    if meta.get("voicemail"):
+        return "voicemail"
+    if row["call_type"] == "callback":
+        return "callback"
+    return "attention"
 
 
 class Notifier:
@@ -41,7 +58,20 @@ class Notifier:
         s = self.settings
         return bool(s.twilio_account_sid and s.twilio_auth_token and s.twilio_sms_from)
 
-    def alert(self, call_id, reason):
+    # Texts -----------------------------------------------------------------------------------------------------
+
+    def text(self, kind, call_id, reason, lang):
+        """The alert in one language: (subject, body, link). The reason is a server message and is translated."""
+        link = f"{self.settings.public_url}/calls/{call_id}"
+        headline = i18n.t(f"mail.headline.{kind}", lang)
+        reason = i18n.localize(reason, lang, i18n.terms_for(self.profile, lang))
+        name = self.profile.business_name
+        body = i18n.t("mail.body", lang, business=name, headline=headline, reason=reason, link=link)
+        return i18n.t("mail.subject", lang, headline=headline, business=name), body, link
+
+    # Sending ---------------------------------------------------------------------------------------------------
+
+    def alert(self, call_id, reason, kind=None):
         """Record the alert once per call and send it on each channel that has not had it yet."""
         with connect(self.settings.db_path, write=True) as conn:
             conn.execute(
@@ -51,18 +81,41 @@ class Notifier:
             )
             sent = {row["channel"] for row in conn.execute(
                 "SELECT channel FROM deliveries WHERE call_id=? AND status='sent'", (call_id,))}
-        text, link = alert_text(self.profile, call_id, reason, self.settings.public_url)
+            row = conn.execute("SELECT state, call_type, meta FROM calls WHERE id=?", (call_id,)).fetchone()
+        self.deliver(call_id, reason, kind or (alert_kind(row) if row else "attention"), sent)
+
+    def booking(self, call_id, starts_at):
+        """Tell staff about a booking made on its own (only when the profile has booking_alerts on)."""
+        if not self.profile.notifications.booking_alerts:
+            return
+        with connect(self.settings.db_path) as conn:
+            sent = {row["channel"].removeprefix("booking:") for row in conn.execute(
+                "SELECT channel FROM deliveries WHERE call_id=? AND status='sent'", (call_id,))
+                if row["channel"].startswith("booking:")}
+        self.deliver(call_id, f"@booking {starts_at}", "booking", sent, prefix="booking:")
+
+    def reason_for(self, reason, lang):
+        if reason.startswith("@booking "):
+            when = datetime.fromisoformat(reason.removeprefix("@booking "))
+            time = f"{when:%H:%M}" if "T" in reason else None
+            return i18n.t("mail.booking_reason", lang, when=i18n.short_date(when.date(), lang, time))
+        return reason
+
+    def deliver(self, call_id, reason, kind, sent, prefix=""):
         for channel in self.channels():
             if channel == "inbox" or channel in sent:
                 continue
             try:
                 if channel == "email":
-                    self._email(text)
+                    for address, lang in self.profile.recipients("email"):
+                        self._email(address, *self.text(kind, call_id, self.reason_for(reason, lang), lang)[:2])
                 elif channel == "sms":
-                    for number, _ in self.profile.recipients("sms"):
-                        self._sms(number, text)
+                    for number, lang in self.profile.recipients("sms"):
+                        self._sms(number, self.text(kind, call_id, self.reason_for(reason, lang), lang)[1])
                 else:
-                    self._chat(text, link)
+                    lang = self.profile.language
+                    _, body, link = self.text(kind, call_id, self.reason_for(reason, lang), lang)
+                    self._chat(body, link)
                 status, detail = "sent", ""
             except (OSError, smtplib.SMTPException, httpx.HTTPError) as error:
                 status, detail = "failed", type(error).__name__
@@ -72,7 +125,7 @@ class Notifier:
                     "INSERT INTO deliveries (call_id, channel, status, detail, attempted_at) VALUES (?, ?, ?, ?, ?)"
                     " ON CONFLICT(call_id, channel) DO UPDATE SET status=excluded.status, detail=excluded.detail,"
                     " attempted_at=excluded.attempted_at",
-                    (call_id, channel, status, detail, now_iso()),
+                    (call_id, prefix + channel, status, detail, now_iso()),
                 )
 
     def _sms(self, to, body):
@@ -83,35 +136,40 @@ class Notifier:
                                     auth=(s.twilio_account_sid, s.twilio_auth_token))
         response.raise_for_status()
 
-    def sms_caller(self, call_id, number, language=None):
-        """The optional booking link for a caller nobody answered. Off unless the profile turns it on; sent once."""
+    def sms_caller(self, call_id, number, language=None, kind="booking_link"):
+        """A text to the caller, in their language: the optional booking link after a missed call, or the thank-you
+        after a voicemail. Off unless the profile turns it on; each kind is sent once per call."""
         rules = self.profile.missed_call
-        if not (rules.sms_booking_link and number and self.sms_ready()):
+        enabled = rules.sms_booking_link if kind == "booking_link" else rules.sms_voicemail_ack
+        if not (enabled and number and self.sms_ready()):
             return False
+        channel = "caller_sms" if kind == "booking_link" else "caller_ack_sms"
         with connect(self.settings.db_path) as conn:
-            done = conn.execute("SELECT 1 FROM deliveries WHERE call_id=? AND channel='caller_sms'",
-                                (call_id,)).fetchone()
+            done = conn.execute("SELECT 1 FROM deliveries WHERE call_id=? AND channel=?", (call_id, channel)).fetchone()
         if done:
             return False
-        language = language if language in rules.sms_text else self.profile.language
-        body = f"{rules.sms_text[language].strip()} {rules.booking_url}"
+        texts = rules.sms_text if kind == "booking_link" else rules.voicemail_ack_text
+        language = language if language in texts else self.profile.language
+        body = texts[language].strip()
+        if kind == "booking_link":
+            body = f"{body} {rules.booking_url}"
         try:
             self._sms(number, body)
             status, detail = "sent", ""
         except (OSError, httpx.HTTPError) as error:
             status, detail = "failed", type(error).__name__
-            log.warning("Booking link SMS for call %s failed: %s", call_id, detail)
+            log.warning("Text to the caller for call %s failed: %s", call_id, detail)
         with connect(self.settings.db_path, write=True) as conn:
             conn.execute("INSERT OR REPLACE INTO deliveries (call_id, channel, status, detail, attempted_at)"
-                         " VALUES (?, 'caller_sms', ?, ?, ?)", (call_id, status, detail, now_iso()))
+                         " VALUES (?, ?, ?, ?, ?)", (call_id, channel, status, detail, now_iso()))
         return status == "sent"
 
-    def _email(self, text):
+    def _email(self, to, subject, body):
         message = EmailMessage()
         message["From"] = self.settings.smtp_from
-        message["To"] = ", ".join(address for address, _ in self.profile.recipients("email"))
-        message["Subject"] = f"Ringbook: a call needs attention ({self.profile.business_name})"
-        message.set_content(text)
+        message["To"] = to
+        message["Subject"] = subject
+        message.set_content(body)
         with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=10) as smtp:
             if self.settings.smtp_starttls:
                 smtp.starttls()

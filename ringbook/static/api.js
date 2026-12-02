@@ -1,5 +1,7 @@
 // JSON API calls. Writes carry the CSRF token that sign-in returned.
 
+import { t } from "./i18n.js";
+
 let csrf = "";
 
 export function setCsrf(token) {
@@ -25,7 +27,7 @@ export async function api(path, { method = "GET", body } = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const detail = typeof data.detail === "string" ? data.detail : "Something went wrong. Try again.";
+    const detail = typeof data.detail === "string" ? data.detail : t("ui.error.generic");
     throw new ApiError(response.status, detail);
   }
   return data;

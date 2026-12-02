@@ -171,7 +171,7 @@ def test_the_transcript_marks_where_each_accepted_value_was_said(client_for):
                                                         "extracted", "checked", "booked"]
     booking = client.get("/api/bookings").json()["bookings"][0]
     assert booking["call_id"] == booked["id"]
-    assert booking["details"]["appliance"] == "Waschmaschine"
+    assert booking["details"]["appliance"] == "Washing machine"  # shown in the user's language (English here)
     assert booking["notes"][0]["body"].endswith(f"/calls/{booked['id']}")
 
 

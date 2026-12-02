@@ -29,15 +29,16 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import staff as staff_actions, subjects
+from . import i18n, staff as staff_actions, subjects
 from .audit import audit, entries
 from .destinations.builtin import reveal_details, reveal_note
 from .evidence import Transcript
 from .fixtures import call_kwargs, recent_shift
 from .pipeline import Stop, audio_path, ingest
-from .privacy import install_log_masking, mask_number, to_e164
+from .privacy import display_number, install_log_masking, mask_number, to_e164
 from .profiles import ROOT, all_profiles
 from .retention import purge
 from .services import Workspace
@@ -45,7 +46,15 @@ from .signing import verify
 from .store import STATES, connect, now_iso
 from .telephony import missed, twilio
 from .telephony.upload import ingest_folder, parse_start, upload_message
-from .users import DEMO_USERS, authenticate, clear_failures, lockout_remaining, record_failure, seed_demo_users
+from .users import (
+    DEMO_USERS,
+    authenticate,
+    clear_failures,
+    lockout_remaining,
+    record_failure,
+    seed_demo_users,
+    set_language,
+)
 
 log = logging.getLogger("ringbook")
 STATIC = ROOT / "ringbook" / "static"
@@ -85,6 +94,10 @@ class SubjectDeletion(Input):
     phone: str = Field(min_length=5, max_length=40)
     include_bookings: bool = False
     confirm: bool
+
+
+class LanguageChoice(Input):
+    language: str = Field(max_length=5)
 
 
 class ProfileChoice(Input):
@@ -164,13 +177,32 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 and hmac.compare_digest(signature, sign(message))):
             return None
         with connect(settings.db_path) as conn:
-            row = conn.execute("SELECT username, display_name, role, session_version, disabled FROM users"
+            row = conn.execute("SELECT username, display_name, role, session_version, disabled, language FROM users"
                                " WHERE username=?", (username,)).fetchone()
         # A password change, disable or delete bumps session_version (or removes the row) and ends every session.
         if not row or row["disabled"] or row["session_version"] != int(version):
             return None
         return {"username": row["username"], "display_name": row["display_name"], "role": row["role"],
-                "nonce": nonce, "expiry": int(expiry)}
+                "language": row["language"], "nonce": nonce, "expiry": int(expiry)}
+
+    def request_language(request):
+        """The signed-in user's language; for everyone else the browser's, else the business's."""
+        user = read_session(request.cookies.get(COOKIE, ""))
+        if user:
+            return user["language"]
+        return i18n.best_language(request.headers.get("accept-language"), workspace.active.profile.language)
+
+    def terms(lang):
+        return i18n.terms_for(workspace.active.profile, lang)
+
+    def loc(text, lang):
+        return i18n.localize(text, lang, terms(lang))
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, error: StarletteHTTPException):
+        detail = error.detail if isinstance(error.detail, str) else i18n.t("msg.http.generic", "en")
+        return JSONResponse({"detail": loc(detail, request_language(request))}, status_code=error.status_code,
+                            headers=getattr(error, "headers", None))
 
     def csrf_token(nonce):
         return sign(f"csrf.{nonce}")
@@ -212,16 +244,19 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 supplied = request.headers.get("origin")
                 if (supplied and supplied != settings.public_url and supplied != str(request.base_url).rstrip("/")) \
                         or request.headers.get("sec-fetch-site") == "cross-site":
-                    return JSONResponse({"detail": "Cross-site requests are blocked."}, status_code=403)
+                    return JSONResponse({"detail": loc("Cross-site requests are blocked.", request_language(request))},
+                                        status_code=403)
             ceiling = UPLOAD_LIMIT if path == "/telephony/upload" else JSON_LIMIT
             length = request.headers.get("content-length")
             if length and (not length.isdigit() or int(length) > ceiling):
-                return JSONResponse({"detail": "Request is too large."}, status_code=413)
+                return JSONResponse({"detail": loc("Request is too large.", request_language(request))},
+                                    status_code=413)
             body = bytearray()
             async for chunk in request.stream():
                 body.extend(chunk)
                 if len(body) > ceiling:
-                    return JSONResponse({"detail": "Request is too large."}, status_code=413)
+                    return JSONResponse({"detail": loc("Request is too large.", request_language(request))},
+                                        status_code=413)
             request._body = bytes(body)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -306,7 +341,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path, write=True) as conn:
             audit(conn, user["username"], "session.signed_in")
         return {"username": user["username"], "display_name": user["display_name"], "role": user["role"],
-                "csrf_token": csrf_token(nonce)}
+                "language": user["language"], "csrf_token": csrf_token(nonce)}
 
     @app.post("/api/logout")
     def logout(user: Staff, response: Response):
@@ -322,7 +357,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
         user = read_session(request.cookies.get(COOKIE, ""))
         profile = workspace.active.profile
         base = {"business_name": profile.business_name, "business_kind": profile.business_kind,
-                "demo": settings.demo}
+                "demo": settings.demo, "languages": list(i18n.LANGS), "default_language": profile.language,
+                "browser_language": i18n.best_language(request.headers.get("accept-language"), profile.language)}
         if not user:
             demo_users = None
             if settings.seed:
@@ -332,15 +368,36 @@ def create_app(settings=None, *, services=None, start_worker=True):
             return {**base, "signed_in": False, "demo_password": DEMO_PASSWORD if settings.seed else None,
                     "demo_users": demo_users}
         return {**base, "signed_in": True, "username": user["username"], "display_name": user["display_name"],
-                "role": user["role"], "csrf_token": csrf_token(user["nonce"])}
+                "role": user["role"], "language": user["language"], "csrf_token": csrf_token(user["nonce"])}
+
+    @app.get("/api/locale/{lang}")
+    def locale(lang: str):
+        if lang not in i18n.LANGS:
+            raise HTTPException(404)
+        return JSONResponse(i18n.ui_strings(lang), headers={"Cache-Control": "no-cache"})
+
+    @app.post("/api/me/language")
+    def change_language(payload: LanguageChoice, user: Staff):
+        if payload.language not in i18n.LANGS:
+            raise HTTPException(422, "Unknown language.")
+        set_language(settings.db_path, user["username"], payload.language, actor=user["username"])
+        return {"language": payload.language}
 
     # Overview, inbox, calls --------------------------------------------------
 
     def local_time(iso):
         return datetime.fromisoformat(iso).astimezone(workspace.active.profile.zone).isoformat(timespec="minutes")
 
-    def call_summary(row, *, reveal=False):
+    def type_label(name, lang):
+        if not name:
+            return None
+        return (workspace.active.profile.call_type_label(name, lang)
+                or i18n.catalog(lang).get(f"ui.call_type.{name}") or i18n.english_name(name))
+
+    def call_summary(row, *, reveal=False, lang="en"):
         vault = workspace.active.vault
+        lookup = terms(lang)
+        info = [i18n.describe(r, lang, lookup) for r in json.loads(row["reasons"])]
         caller = vault.decrypt_text(row["caller_enc"])
         fields = (vault.decrypt_json(row["extraction_enc"]) or {}).get("fields", {})
         accepted = {name: f["value"] for name, f in fields.items() if f.get("status") == "accepted"}
@@ -350,13 +407,16 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "id": row["id"],
             "state": row["state"],
             "call_type": row["call_type"],
+            "call_type_label": type_label(row["call_type"], lang),
             "source": row["source"],
             "started_at": local_time(row["started_at"]),
             "duration_seconds": row["duration_seconds"],
             "caller": caller if reveal else (mask_number(caller) if caller else None),
+            "caller_display": display_number(caller, workspace.active.profile.phone_region) if reveal else None,
             "caller_withheld": caller is None,
-            "reasons": json.loads(row["reasons"]),
-            "check_notes": json.loads(row["check_notes"]),
+            "reasons": [i["text"] for i in info],
+            "reason_info": info,
+            "check_notes": [i18n.localize(n, lang, lookup) for n in json.loads(row["check_notes"])],
             "resolution": row["resolution"],
             "booking_ref": row["booking_ref"],
             "booked_by": row["booked_by"],
@@ -419,8 +479,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 "SELECT calls.*, alerts.reason AS alert_reason, alerts.created_at AS alerted_at FROM alerts"
                 " JOIN calls ON calls.id = alerts.call_id WHERE alerts.resolved_at IS NULL AND calls.profile_id=?"
                 " ORDER BY calls.started_at", (workspace.active_id,)).fetchall()
-        return {"items": [{**call_summary(r), "alert": r["alert_reason"], "alerted_at": r["alerted_at"]}
-                          for r in rows]}
+        return {"items": [{**call_summary(r, lang=user["language"]), "alert": loc(r["alert_reason"], user["language"]),
+                           "alerted_at": r["alerted_at"]} for r in rows]}
 
     @app.get("/api/calls")
     def calls(user: Staff, state: str | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 200,
@@ -435,7 +495,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             rows = conn.execute(query + " ORDER BY started_at DESC LIMIT ?", (*args, limit)).fetchall()
             if reveal:
                 audit(conn, user["username"], "numbers.revealed", count=len(rows))
-        return {"calls": [call_summary(r, reveal=reveal) for r in rows]}
+        return {"calls": [call_summary(r, reveal=reveal, lang=user["language"]) for r in rows]}
 
     @app.get("/api/calls/{call_id}")
     def call_detail(call_id: str, user: Staff):
@@ -447,16 +507,19 @@ def create_app(settings=None, *, services=None, start_worker=True):
             timeline = [dict(r) for r in conn.execute(
                 "SELECT state, at, actor FROM call_events WHERE call_id=? ORDER BY id", (call_id,))]
             history = [{**row, "at": local_time(row["at"])} for row in entries(conn, call_id=call_id)]
+        lang = user["language"]
+        lookup = terms(lang)
         extraction = vault.decrypt_json(row["extraction_enc"]) or {}
         verdict = vault.decrypt_json(row["classification_enc"]) or {}
         fields = []
         for spec in services.profile.fields:
             result = extraction.get("fields", {}).get(spec.name, {})
             fields.append({
-                "name": spec.name, "type": spec.type, "description": spec.description, "required": spec.required,
-                "options": [{"value": o.value, "label": o.label} for o in spec.options],
+                "name": spec.name, "label": spec.labels.get(lang), "type": spec.type,
+                "description": spec.description, "required": spec.required,
+                "options": [{"value": o.value, "label": o.labels.get(lang, o.label)} for o in spec.options],
                 "status": result.get("status", "not_extracted"), "value": result.get("value"),
-                "source": result.get("source"), "reason": result.get("reason"),
+                "source": result.get("source"), "reason": i18n.localize(result.get("reason"), lang, lookup),
             })
         booking = None
         if row["booking_ref"] and services.profile.destination.type == "builtin":
@@ -465,19 +528,19 @@ def create_app(settings=None, *, services=None, start_worker=True):
             event["at"] = local_time(event["at"])
         meta = json.loads(row["meta"])
         return {
-            **call_summary(row, reveal=True),
+            **call_summary(row, reveal=True, lang=lang),
             "called_number": row["called_number"],
             "summary": vault.decrypt_text(row["summary_enc"]),
-            "confirmation_problem": verdict.get("confirmation_problem"),
+            "confirmation_problem": i18n.localize(verdict.get("confirmation_problem"), lang, lookup),
             "fields": fields,
             "field_history": extraction.get("history", []),
-            "alert": dict(alert) if alert else None,
+            "alert": {**dict(alert), "reason": loc(alert["reason"], lang)} if alert else None,
             "booking": booking,
             "timeline": timeline,
             "audio_deleted_at": row["audio_deleted_at"] and local_time(row["audio_deleted_at"]),
             "transcript_deleted_at": row["transcript_deleted_at"] and local_time(row["transcript_deleted_at"]),
-            "recording_basis": meta.get("recording_basis"),
-            "last_error": row["last_error"],
+            "recording_basis": i18n.localize(meta.get("recording_basis"), lang, lookup),
+            "last_error": i18n.localize(row["last_error"], lang, lookup),
             "resolved_by": row["resolved_by"],
             "resolved_at": row["resolved_at"] and local_time(row["resolved_at"]),
             "audit": history,
@@ -566,6 +629,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
                     "SELECT body, created_at, encrypted FROM jb_notes WHERE booking_id=? ORDER BY id",
                     (row["id"],))]
         vault = workspace.active.vault
+        lang = user["language"]
+        home = workspace.active.profile.phone_region
         labels = {s.name: s for s in workspace.active.profile.fields}
         result = []
         for row in rows:
@@ -574,15 +639,18 @@ def create_app(settings=None, *, services=None, start_worker=True):
             for name, value in details.items():
                 spec = labels.get(name)
                 if spec and spec.type == "choice":
-                    value = next((o.label for o in spec.options if o.value == value), value)
+                    value = next((o.labels.get(lang, o.label) for o in spec.options if o.value == value), value)
                 readable[name] = value
             person = {name: vault.decrypt_text(row[f"customer_{name}"]) if row["customer_encrypted"]
                       else row[f"customer_{name}"] for name in ("name", "phone", "address")}
             result.append({**{k: v for k, v in dict(row).items() if k not in {"encrypted", "customer_encrypted"}},
-                           **{f"customer_{k}": v for k, v in person.items()}, "details": readable,
+                           **{f"customer_{k}": v for k, v in person.items()},
+                           "customer_phone_display": display_number(person["phone"], home), "details": readable,
                            "notes": [{"body": reveal_note(vault, n), "created_at": n["created_at"]}
                                      for n in notes[row["id"]]]})
-        return {"destination": workspace.active.destination.label, "bookings": result}
+        return {"destination": workspace.active.destination.label,
+                "destination_kind": workspace.active.profile.destination.type, "bookings": result,
+                "field_labels": {s.name: s.labels.get(lang) for s in workspace.active.profile.fields}}
 
     # Admin -------------------------------------------------------------------
 
@@ -594,6 +662,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "profile": profile.model_dump(exclude={"telephony"}),
             "staff_numbers": [mask_number(n) for n in profile.telephony.staff_numbers],
             "destination": services.destination.label,
+            "destination_kind": profile.destination.type,
             "notification_channels": services.notifier.channels(),
             "models": model_info(),
             "telephony": {

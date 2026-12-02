@@ -9,6 +9,7 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-ins
  && useradd --uid 10001 --create-home ringbook && mkdir /data && chown ringbook:ringbook /data
 COPY ringbook ./ringbook
 COPY profiles ./profiles
+COPY locales ./locales
 COPY fixtures ./fixtures
 USER ringbook
 EXPOSE 8160

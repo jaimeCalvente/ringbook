@@ -210,7 +210,7 @@ def sms_app(tmp_path, fixtures, *, notifications=None, missed_call=None, **overr
 
 
 def test_staff_get_an_sms_alert_when_configured_and_it_carries_no_phone_number(tmp_path, fixtures):
-    client, services, capture = sms_app(tmp_path, fixtures, notifications={"sms_to": ["+49 151 9999 0102"]},
+    client, services, capture = sms_app(tmp_path, fixtures, notifications={"sms_to": [{"address": "+49 151 9999 0102", "language": "en"}]},
                                         twilio_sms_from="+4930999900")
     assert services.notifier.channels() == ["inbox", "sms"]
     dial_status(client, "no-answer")

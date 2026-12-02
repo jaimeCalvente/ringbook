@@ -54,8 +54,9 @@ docker compose --profile proxy up -d --build
 ## Staff accounts
 
 ```
-uv run python -m ringbook.users add anke "Anke Kühn" --role admin     # asks for the password twice
+uv run python -m ringbook.users add anke "Anke Kühn" --role admin --language de   # asks for the password twice
 uv run python -m ringbook.users list
+uv run python -m ringbook.users set-language anke es
 uv run python -m ringbook.users set-password anke
 uv run python -m ringbook.users disable jonas
 uv run python -m ringbook.users enable jonas
@@ -64,7 +65,7 @@ uv run python -m ringbook.users delete jonas --yes
 
 In Docker: `docker compose exec ringbook python -m ringbook.users list`. Scripts can set `RINGBOOK_NEW_PASSWORD`
 instead of typing. A password change, disable, role change or delete ends all of that user's sessions on their next
-request, on every device. The last active admin cannot be disabled or deleted. Changes are written to the audit log
+request, on every device. `--language de|en|es` sets the language of the staff desk and of that person's alerts (default: the business profile's language); people can also switch it in the desk's sidebar, and the choice is kept on their account. The last active admin cannot be disabled or deleted. Changes are written to the audit log
 (`user.password_changed`, `user.disabled`, `user.enabled`, `user.deleted`; never the password).
 
 ## Backups

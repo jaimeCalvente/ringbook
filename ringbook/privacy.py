@@ -24,6 +24,20 @@ def to_e164(number, region):
     return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
 
 
+def display_number(e164, home_region):
+    """A number as people in the business write it: national format for the business's own country (0151 99990311),
+    international for everyone else (+34 600 00 02 14)."""
+    if not e164:
+        return e164
+    try:
+        parsed = phonenumbers.parse(e164, home_region)
+    except phonenumbers.NumberParseException:
+        return e164
+    home = parsed.country_code == phonenumbers.country_code_for_region(home_region)
+    style = phonenumbers.PhoneNumberFormat.NATIONAL if home else phonenumbers.PhoneNumberFormat.INTERNATIONAL
+    return phonenumbers.format_number(parsed, style)
+
+
 def number_hash(key: bytes, e164):
     """A keyed hash of a number, used to find records and in audit entries without storing the number."""
     return hmac.new(key, e164.encode(), hashlib.sha256).hexdigest()

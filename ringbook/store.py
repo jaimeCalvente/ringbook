@@ -107,7 +107,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     created_at TEXT NOT NULL,
     session_version INTEGER NOT NULL DEFAULT 1,
-    disabled INTEGER NOT NULL DEFAULT 0
+    disabled INTEGER NOT NULL DEFAULT 0,
+    language TEXT NOT NULL DEFAULT 'en'
 );
 
 CREATE TABLE IF NOT EXISTS login_failures (
@@ -168,6 +169,7 @@ ADDED_COLUMNS = [
     ("jb_notes", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
     ("users", "session_version", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "disabled", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "language", "TEXT NOT NULL DEFAULT 'en'"),
     ("twilio_pending", "consent", "TEXT"),
     ("twilio_pending", "outcome", "TEXT"),
 ]
@@ -193,6 +195,7 @@ def connect(path: Path, *, write=False):
 
 
 def migrate(path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as conn:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA secure_delete=ON")

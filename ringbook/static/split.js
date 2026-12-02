@@ -2,27 +2,20 @@
 
 import { api } from "./api.js";
 import { renderDetail } from "./detail.js";
-import { append, avatar, clear, h, kbd, label, maskDisplay, shortWhen, windowText } from "./dom.js";
+import { append, avatar, clear, h, kbd, maskDisplay, shortWhen, windowText } from "./dom.js";
 import { icon } from "./icons.js";
-
-const STATE_TEXT = { booked: "Booked", needs_staff: "Needs staff", ignored: "Ignored", failed: "Failed" };
+import { t } from "./i18n.js";
 
 const TABS = {
-  inbox: [
-    { key: "open", text: "Needs staff" },
-    { key: "handled", text: "Handled" },
-    { key: "all", text: "All calls" },
-  ],
-  calls: [
-    { key: "all", text: "All" },
-    { key: "booked", text: "Booked" },
-    { key: "needs_staff", text: "Needs staff" },
-    { key: "ignored", text: "Ignored" },
-    { key: "failed", text: "Failed" },
-  ],
+  inbox: ["open", "handled", "all"],
+  calls: ["all", "booked", "needs_staff", "ignored", "failed"],
 };
 
 const narrow = () => window.matchMedia("(max-width: 860px)").matches;
+
+function tabText(mode, key) {
+  return mode === "inbox" ? t(`ui.tab.inbox.${key}`) : key === "all" ? t("ui.tab.calls.all") : t(`ui.state.${key}`);
+}
 
 async function loadRows(mode, tab, reveal) {
   if (mode === "inbox" && tab === "open") {
@@ -37,67 +30,76 @@ async function loadRows(mode, tab, reveal) {
   return mode === "inbox" && tab === "handled" ? calls.filter((c) => c.resolution) : calls;
 }
 
-const WHY = {
-  "the quoted words are not in the transcript": "not found in the call",
-  "the model gave no quote for this value": "not quoted from the call",
-};
-
-// The reason, short enough for one line of the list.
-export function shortReason(reason) {
-  if (!reason) return "Needs staff";
-  let match = /^(.+) call, for staff to handle/.exec(reason);
-  if (match) return match[1] === "Call that fits no call type" ? "Call that fits no type" : `${match[1]}, for staff`;
-  match = /^(.+) rejected: (.+)$/.exec(reason);
-  if (match) return `${match[1]}: ${WHY[match[2]] || match[2]}`;
-  if (reason.startsWith("Booking not explicitly confirmed")) return "Not confirmed on the call";
-  return reason.replace(" (this business does not book from calls)", "").replace(/ \(and \d+ more\)$/, "");
+// The reason, short enough for one line of the list. `info` is one entry of call.reason_info.
+export function shortReason(info) {
+  if (!info) return t("ui.row.needs_staff");
+  const p = info.params;
+  switch (info.kind) {
+    case "no_type": return t("ui.short.no_type");
+    case "for_staff": return t("ui.short.for_staff", { type: p.type });
+    case "follow_up": return t("ui.short.follow_up", { type: p.type });
+    case "rejected": {
+      const key = `ui.short_why.${info.kinds.why}`;
+      const text = t(key);
+      return t("ui.short.rejected", { field: p.field, why: text === key ? p.why : text });
+    }
+    case "confirm.none": case "confirm.quote_missing": case "confirm.turns": case "confirm.hedge":
+      return t("ui.short.not_confirmed");
+    default: return info.text;
+  }
 }
 
 function summary(call) {
+  const first = call.reason_info?.[0];
   if (call.state === "needs_staff" && !call.resolution) {
-    return h("span", { class: "dot needs_staff" }, shortReason(call.reasons[0]));
+    return h("span", { class: "dot needs_staff" }, shortReason(first));
   }
-  if (call.state === "needs_staff") return h("span", { class: "dot handled" }, `${label(call.resolution)}: ${shortReason(call.reasons[0])}`);
+  if (call.state === "needs_staff") {
+    return h("span", { class: "dot handled" }, `${t(`ui.resolution.${call.resolution}`)}: ${shortReason(first)}`);
+  }
   if (call.state === "booked") {
-    return h("span", { class: "dot booked" }, call.appointment ? `Booked for ${windowText(call.appointment)}` : "Booked");
+    return h("span", { class: "dot booked" }, call.appointment
+      ? t("ui.row.booked_for", { when: windowText(call.appointment) }) : t("ui.state.booked"));
   }
-  if (call.state === "ignored") return h("span", { class: "dot ignored" }, call.reasons[0] || "Ignored");
-  if (call.state === "failed") return h("span", { class: "dot failed" }, call.reasons[0] || "Processing failed");
-  return h("span", { class: "dot processing" }, STATE_TEXT[call.state] || "Processing");
+  if (call.state === "ignored") return h("span", { class: "dot ignored" }, call.reasons[0] || t("ui.state.ignored"));
+  if (call.state === "failed") return h("span", { class: "dot failed" }, call.reasons[0] || t("ui.row.processing_failed"));
+  return h("span", { class: "dot processing" }, t("ui.row.processing"));
 }
 
 export async function renderSplit(content, context, mode, selectedId) {
   const params = new URLSearchParams(location.search);
   const tabs = TABS[mode];
-  let tab = tabs.some((t) => t.key === params.get("tab")) ? params.get("tab") : tabs[0].key;
+  let tab = tabs.includes(params.get("tab")) ? params.get("tab") : tabs[0];
   let reveal = false;
   const today = context.overview.days.at(-1).date;
 
   const rowsEl = h("div", { class: "rows", role: "list" });
-  const tabsEl = h("div", { class: "tabs", role: "tablist", "aria-label": mode === "inbox" ? "Inbox views" : "Filter calls" });
-  const detail = h("section", { class: "detail", "aria-label": "Call" });
+  const tabsEl = h("div", {
+    class: "tabs", role: "tablist", "aria-label": mode === "inbox" ? t("ui.split.inbox_views") : t("ui.split.filter_calls"),
+  });
+  const detail = h("section", { class: "detail", "aria-label": t("ui.split.call") });
   const split = h("div", { class: `split${selectedId ? " has-detail" : ""}` });
   let rows = [];
 
   const showNumbers = mode === "calls"
-    ? h("button", { type: "button", class: "button small", title: "Showing numbers is recorded in the audit log" },
-      icon("eye"), h("span", { class: "label" }, "Show numbers"))
+    ? h("button", { type: "button", class: "button small", title: t("ui.split.numbers_audited") },
+      icon("eye"), h("span", { class: "label" }, t("ui.split.show_numbers")))
     : null;
 
   function href(id) {
-    const query = tab !== tabs[0].key ? `?tab=${tab}` : "";
+    const query = tab !== tabs[0] ? `?tab=${tab}` : "";
     return `/${mode}/${encodeURIComponent(id)}${query}`;
   }
 
   function drawTabs() {
     clear(tabsEl);
-    for (const t of tabs) {
-      const count = mode === "inbox" && t.key === "open" ? context.overview.open_alerts : null;
-      const button = h("button", { type: "button", class: "tab", role: "tab", "aria-selected": String(t.key === tab) },
-        t.text, count ? h("span", { class: "n" }, String(count)) : null);
+    for (const key of tabs) {
+      const count = mode === "inbox" && key === "open" ? context.overview.open_alerts : null;
+      const button = h("button", { type: "button", class: "tab", role: "tab", "aria-selected": String(key === tab) },
+        tabText(mode, key), count ? h("span", { class: "n" }, String(count)) : null);
       button.addEventListener("click", async () => {
-        tab = t.key;
-        history.replaceState({}, "", `/${mode}${tab !== tabs[0].key ? `?tab=${tab}` : ""}`);
+        tab = key;
+        history.replaceState({}, "", `/${mode}${tab !== tabs[0] ? `?tab=${tab}` : ""}`);
         await drawList();
         if (!narrow() && rows.length) select(rows[0].id, { replace: true });
         else if (!rows.length) showEmpty();
@@ -112,11 +114,11 @@ export async function renderSplit(content, context, mode, selectedId) {
     clear(rowsEl);
     if (!rows.length) {
       rowsEl.append(h("p", { class: "empty-list" }, mode === "inbox" && tab === "open"
-        ? "Nothing is waiting for staff." : "No calls here yet."));
+        ? t("ui.split.nothing_waiting") : t("ui.split.no_calls_here")));
       return;
     }
     for (const call of rows) {
-      const name = call.name || maskDisplay(call.caller);
+      const name = call.name || (reveal && call.caller_display) || maskDisplay(call.caller);
       const row = h("a", {
         href: href(call.id),
         "data-link": true,
@@ -142,7 +144,7 @@ export async function renderSplit(content, context, mode, selectedId) {
   function showEmpty() {
     clear(detail);
     detail.append(h("div", { class: "detail-body" }, h("p", { class: "muted" },
-      mode === "inbox" ? "Nothing is waiting for staff. New calls that need a person appear here." : "No calls yet.")));
+      mode === "inbox" ? t("ui.split.inbox_empty") : t("ui.split.calls_empty"))));
   }
 
   async function select(id, { replace = false } = {}) {
@@ -156,7 +158,7 @@ export async function renderSplit(content, context, mode, selectedId) {
       mode,
       back: () => {
         split.classList.remove("has-detail");
-        history.pushState({}, "", `/${mode}${tab !== tabs[0].key ? `?tab=${tab}` : ""}`);
+        history.pushState({}, "", `/${mode}${tab !== tabs[0] ? `?tab=${tab}` : ""}`);
       },
       changed: async () => {
         await context.refresh();
@@ -176,7 +178,7 @@ export async function renderSplit(content, context, mode, selectedId) {
     showNumbers.addEventListener("click", async () => {
       reveal = !reveal;
       clear(showNumbers);
-      append(showNumbers, icon("eye"), h("span", { class: "label" }, reveal ? "Hide numbers" : "Show numbers"));
+      append(showNumbers, icon("eye"), h("span", { class: "label" }, reveal ? t("ui.split.hide_numbers") : t("ui.split.show_numbers")));
       await drawList();
       markSelected(selectedId);
     });
@@ -198,11 +200,11 @@ export async function renderSplit(content, context, mode, selectedId) {
   document.addEventListener("keydown", onKey);
   context.setCleanup(() => document.removeEventListener("keydown", onKey));
 
-  const list = h("section", { class: "list", "aria-label": mode === "inbox" ? "Inbox" : "Calls" },
+  const list = h("section", { class: "list", "aria-label": mode === "inbox" ? t("ui.nav.inbox") : t("ui.nav.calls") },
     h("div", { class: "list-head" },
-      h("h1", {}, mode === "inbox" ? "Inbox" : "Calls"),
+      h("h1", {}, mode === "inbox" ? t("ui.nav.inbox") : t("ui.nav.calls")),
       showNumbers,
-      h("span", { class: "keys", title: "J and K move through the list, Enter opens a call" },
+      h("span", { class: "keys", title: t("ui.split.keys_help") },
         kbd("J"), kbd("K"), kbd("Enter"))),
     tabsEl,
     rowsEl);

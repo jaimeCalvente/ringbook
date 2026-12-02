@@ -433,6 +433,7 @@ class Pipeline:
             return
         self.advance(call, "booked", actor=actor or "ringbook", booked_by=actor or "ringbook", last_error=None)
         self.resolve_alert(call)
+        self.services.notifier.booking(call.id, booking["starts_at"])
         log.info("Call %s booked as %s", call.id, found["id"])
 
     def resolve_alert(self, call):

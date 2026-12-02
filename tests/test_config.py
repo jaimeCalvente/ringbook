@@ -101,3 +101,12 @@ def test_generate_keys_prints_usable_values_once(capsys):
     Fernet(printed["RINGBOOK_ENCRYPTION_KEYS"])
     assert len(printed["RINGBOOK_HASH_KEY"]) >= 32 and len(printed["RINGBOOK_SECRET"]) >= 32
     assert crypto.generate_keys() != crypto.generate_keys()
+
+
+def test_a_first_start_creates_the_data_folder_it_needs(clean_env, tmp_path):
+    from ringbook.services import build_services
+
+    clean_env.setenv("RINGBOOK_DEMO", "1")
+    build_services(Settings.from_env())
+    assert (tmp_path / "data" / "ringbook.db").exists()
+    assert sorted(p.name for p in (tmp_path / "data").iterdir() if p.suffix == ".key") == []  # still no key file
