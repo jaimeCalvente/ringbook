@@ -45,7 +45,7 @@ from .signing import verify
 from .store import STATES, connect, now_iso
 from .telephony import twilio
 from .telephony.upload import ingest_folder, parse_start, upload_message
-from .users import DEMO_USERS, authenticate, seed_demo_users
+from .users import DEMO_USERS, authenticate, clear_failures, lockout_remaining, record_failure, seed_demo_users
 
 log = logging.getLogger("ringbook")
 STATIC = ROOT / "ringbook" / "static"
@@ -227,7 +227,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
         )
         if settings.secure_cookies:
-            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if path.startswith(("/api/", "/telephony/")):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -281,9 +281,18 @@ def create_app(settings=None, *, services=None, start_worker=True):
     @app.post("/api/login")
     def login(payload: Login, request: Request, response: Response):
         rate_limit(request, "login", 10, 300)
-        user = authenticate(settings.db_path, payload.username.strip().lower(), payload.password)
+        username = payload.username.strip().lower()
+        wait = lockout_remaining(settings.db_path, username)
+        if wait:
+            raise HTTPException(429, "Too many wrong passwords. Try again in 15 minutes.",
+                                headers={"Retry-After": str(wait)})
+        user = authenticate(settings.db_path, username, payload.password)
         if not user:
+            if record_failure(settings.db_path, username):
+                with connect(settings.db_path, write=True) as conn:
+                    audit(conn, username[:32], "session.locked_out")
             raise HTTPException(401, "Wrong username or password.")
+        clear_failures(settings.db_path, username)
         nonce = secrets.token_hex(12)
         message = f"{user['username']}.{int(time.time()) + SESSION_SECONDS}.{nonce}"
         response.set_cookie(COOKIE, f"{message}.{sign(message)}", httponly=True, samesite="strict",

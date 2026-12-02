@@ -106,7 +106,6 @@ class Settings:
     demo: bool = False
     background: bool = True
     demo_keys: bool = False
-    forwarded_allow_ips: str = "127.0.0.1"
 
     @property
     def db_path(self):
@@ -146,7 +145,6 @@ class Settings:
             "secret_key": hashlib.sha256(secret.encode()).digest() if len(secret) >= 32 else secrets.token_bytes(32),
             "hash_key": hashlib.sha256(hash_secret.encode()).digest(),
             "public_url": public_url,
-            "forwarded_allow_ips": env("FORWARDED_ALLOW_IPS", "127.0.0.1"),
             "allowed_hosts": env_list("ALLOWED_HOSTS", "127.0.0.1,localhost"),
             "llm": ModelEndpoint(
                 provider=env("LLM_PROVIDER", "fake"),

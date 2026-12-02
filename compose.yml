@@ -2,6 +2,15 @@
 # http://127.0.0.1:8161. Run: docker compose up --build
 # The demo uses the fake model providers and lets an admin switch between the four example businesses.
 # To use a local Ollama instead, set RINGBOOK_LLM_PROVIDER=ollama.
+#
+# Real calls: turn demo mode off, give the app its keys and put Caddy (TLS) in front of it. Print keys once with
+#   docker compose run --rm --no-deps ringbook python -m ringbook.crypto generate-keys
+# then, in the environment or an .env file next to this one (never committed):
+#   RINGBOOK_DEMO=0  RINGBOOK_SEED=0  RINGBOOK_ENCRYPTION_KEYS=...  RINGBOOK_HASH_KEY=...  RINGBOOK_SECRET=...
+#   RINGBOOK_DOMAIN=calls.example.com  RINGBOOK_PUBLIC_URL=https://calls.example.com
+#   RINGBOOK_ALLOWED_HOSTS=calls.example.com
+# and start with: docker compose --profile proxy up -d --build
+# See docs/operations.md.
 name: ringbook
 services:
   ringbook:
@@ -9,29 +18,57 @@ services:
     environment:
       RINGBOOK_DATA_DIR: /data
       RINGBOOK_PROFILE: "${RINGBOOK_PROFILE:-appliance-repair-berlin}"
-      RINGBOOK_PUBLIC_URL: "http://127.0.0.1:${RINGBOOK_PORT:-8160}"
-      RINGBOOK_SEED: "1"
-      RINGBOOK_DEMO: "1"
+      RINGBOOK_PUBLIC_URL: "${RINGBOOK_PUBLIC_URL:-http://127.0.0.1:8160}"
+      RINGBOOK_ALLOWED_HOSTS: "${RINGBOOK_ALLOWED_HOSTS:-127.0.0.1,localhost}"
+      RINGBOOK_SEED: "${RINGBOOK_SEED:-1}"
+      RINGBOOK_DEMO: "${RINGBOOK_DEMO:-1}"
       RINGBOOK_ENCRYPTION_KEYS: "${RINGBOOK_ENCRYPTION_KEYS:-}"
+      RINGBOOK_HASH_KEY: "${RINGBOOK_HASH_KEY:-}"
       RINGBOOK_SECRET: "${RINGBOOK_SECRET:-}"
       RINGBOOK_LLM_PROVIDER: "${RINGBOOK_LLM_PROVIDER:-fake}"
       RINGBOOK_LLM_BASE_URL: "${RINGBOOK_LLM_BASE_URL:-http://host.docker.internal:11434/v1}"
       RINGBOOK_LLM_MODEL: "${RINGBOOK_LLM_MODEL:-qwen3.5:4b}"
       RINGBOOK_LLM_REASONING_EFFORT: "${RINGBOOK_LLM_REASONING_EFFORT:-none}"
-      RINGBOOK_STT_PROVIDER: fake
+      RINGBOOK_STT_PROVIDER: "${RINGBOOK_STT_PROVIDER:-fake}"
       RINGBOOK_UPLOAD_SECRET: "${RINGBOOK_UPLOAD_SECRET:-}"
-      RINGBOOK_SMTP_HOST: mail
-      RINGBOOK_SMTP_PORT: "1025"
+      RINGBOOK_TWILIO_ACCOUNT_SID: "${RINGBOOK_TWILIO_ACCOUNT_SID:-}"
+      RINGBOOK_TWILIO_AUTH_TOKEN: "${RINGBOOK_TWILIO_AUTH_TOKEN:-}"
+      RINGBOOK_SMTP_HOST: "${RINGBOOK_SMTP_HOST:-mail}"
+      RINGBOOK_SMTP_PORT: "${RINGBOOK_SMTP_PORT:-1025}"
+      # uvicorn reads proxy headers (X-Forwarded-For/-Proto) only from these addresses: the compose network below,
+      # where Caddy is the only other container. Narrow it if you add more services to that network.
+      FORWARDED_ALLOW_IPS: "${RINGBOOK_FORWARDED_ALLOW_IPS:-172.30.0.0/24}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${RINGBOOK_PORT:-8160}:8160"
     volumes:
       - ringbook-data:/data
+    networks:
+      - internal
     security_opt:
       - no-new-privileges:true
     depends_on:
       - mail
+  caddy:
+    image: caddy:2.10.2-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    environment:
+      RINGBOOK_DOMAIN: "${RINGBOOK_DOMAIN:-localhost}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - ringbook
   mail:
     image: axllent/mailpit:v1.27.11
     environment:
@@ -41,6 +78,15 @@ services:
       - "127.0.0.1:${RINGBOOK_MAIL_UI_PORT:-8161}:8025"
     volumes:
       - mail-data:/mail
+    networks:
+      - internal
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
 volumes:
   ringbook-data:
   mail-data:
+  caddy-data:
+  caddy-config:

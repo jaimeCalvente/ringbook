@@ -81,6 +81,7 @@ def purge(services, now=None):
         counts["jobboard"] = purge_jobboard(conn, profile_id, cutoff(now, days=rules.jobboard_days))
         counts["pending"] = conn.execute("DELETE FROM twilio_pending WHERE created_at < ?",
                                          (cutoff(now, days=1),)).rowcount
+        conn.execute("DELETE FROM login_failures WHERE updated_at < ?", (time.time() - 86400,))
         conn.execute("DELETE FROM upload_signatures WHERE seen_at < ?", (time.time() - 2 * MAX_SKEW_SECONDS,))
         if any(counts.values()):
             audit(conn, "retention", "retention.purged", **counts)

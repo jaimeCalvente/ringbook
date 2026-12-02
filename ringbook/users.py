@@ -14,10 +14,13 @@ import os
 import re
 import secrets
 import sys
+import time
 
 from .store import connect, migrate, now_iso
 
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
+LOCKOUT_FAILURES = 5
+LOCKOUT_SECONDS = 15 * 60
 DEMO_USERS = {
     "de": [("anke", "Anke Kühn", "admin"), ("jonas", "Jonas Brandt", "staff")],
     "es": [("lucia", "Lucía Ferrer", "admin"), ("pablo", "Pablo Navarro", "staff")],
@@ -73,6 +76,34 @@ def authenticate(db, username, password):
         verify_password(hash_password("not-a-real-password"), password)
         return None
     return dict(row) if verify_password(row["password_hash"], password) else None
+
+
+def lockout_remaining(db, username, now=None):
+    """Seconds until the user may try again, 0 when not locked. Unknown names are tracked the same way."""
+    now = time.time() if now is None else now
+    with connect(db) as conn:
+        row = conn.execute("SELECT locked_until FROM login_failures WHERE username=?", (username,)).fetchone()
+    return max(0, int(row["locked_until"] - now) + 1) if row and row["locked_until"] and row["locked_until"] > now else 0
+
+
+def record_failure(db, username, now=None):
+    """Count a wrong password. The fifth in a row locks the name for 15 minutes. Returns True if now locked."""
+    now = time.time() if now is None else now
+    with connect(db, write=True) as conn:
+        row = conn.execute("SELECT failures, locked_until FROM login_failures WHERE username=?",
+                           (username,)).fetchone()
+        failures = (row["failures"] if row and not (row["locked_until"] and row["locked_until"] <= now) else 0) + 1
+        locked_until = now + LOCKOUT_SECONDS if failures >= LOCKOUT_FAILURES else None
+        conn.execute(
+            "INSERT INTO login_failures (username, failures, locked_until, updated_at) VALUES (?, ?, ?, ?)"
+            " ON CONFLICT(username) DO UPDATE SET failures=excluded.failures, locked_until=excluded.locked_until,"
+            " updated_at=excluded.updated_at", (username, failures, locked_until, now))
+    return locked_until is not None
+
+
+def clear_failures(db, username):
+    with connect(db, write=True) as conn:
+        conn.execute("DELETE FROM login_failures WHERE username=?", (username,))
 
 
 def main(argv=None):
