@@ -235,6 +235,8 @@ class Pipeline:
         self.services.notifier.alert(call.id, f"Processing failed at the {meta['resume_state']} step")
 
     def to_staff(self, call, reasons, **columns):
+        if call.meta.get("missed") and not reasons[0].startswith("Missed call"):
+            reasons = ["Missed call: nobody answered, a callback is needed", *reasons]
         self.advance(call, "needs_staff", reasons=json.dumps(reasons), **columns)
         summary = reasons[0] if len(reasons) == 1 else f"{reasons[0]} (and {len(reasons) - 1} more)"
         self.services.notifier.alert(call.id, summary)
@@ -247,6 +249,7 @@ class Pipeline:
                      audio_deleted_at=stamp if call.audio_file else None, transcript_enc=None,
                      transcript_deleted_at=stamp if call.transcript_enc else None, classification_enc=None,
                      summary_enc=None, **columns)
+        self.resolve_alert(call)
 
     # Steps -----------------------------------------------------------------
 
@@ -257,7 +260,8 @@ class Pipeline:
         spam_reason = None
         if caller and caller in blocked:
             spam_reason = "Blocked number"
-        elif call.duration_seconds < profile.spam.min_duration_seconds:
+        elif call.duration_seconds < profile.spam.min_duration_seconds and not call.meta.get("missed"):
+            # (a short voicemail still needs a callback, so the length rule does not apply to missed calls)
             spam_reason = f"Shorter than {profile.spam.min_duration_seconds} seconds"
         twilio = call.source == "twilio" and self.services.twilio
         if spam_reason:
@@ -333,6 +337,12 @@ class Pipeline:
         call_type = answer.call_type
         spec = profile.call_types.get(call_type)
         verdict = {"answer": answer.model_dump(), "confirmation_problem": None}
+        if call.meta.get("missed") and call_type not in profile.book_on and not (spec and spec.ignore):
+            # A voicemail that is not a booking stays a callback for staff, with the summary for context.
+            self.to_staff(call, ["Voicemail left after a missed call: callback needed"], call_type="callback",
+                          summary_enc=self.services.vault.encrypt_text(answer.summary),
+                          classification_enc=self.services.vault.encrypt_json(verdict))
+            return
         if call_type in profile.book_on:
             verdict["confirmation_problem"] = check_confirmation(
                 transcript, answer.confirmation.model_dump() if answer.confirmation else None)
@@ -422,7 +432,14 @@ class Pipeline:
             self.to_staff(call, ["The booking could not be verified in the booking system"])
             return
         self.advance(call, "booked", actor=actor or "ringbook", booked_by=actor or "ringbook", last_error=None)
+        self.resolve_alert(call)
         log.info("Call %s booked as %s", call.id, found["id"])
+
+    def resolve_alert(self, call):
+        """A call that reached a final state without staff (spam, a voicemail that booked) no longer needs the inbox."""
+        with connect(self.services.db, write=True) as conn:
+            conn.execute("UPDATE alerts SET resolved_at=? WHERE call_id=? AND resolved_at IS NULL",
+                         (now_iso(), call.id))
 
     def record(self, call, **columns):
         assignments = ", ".join(f"{name}=?" for name in columns)

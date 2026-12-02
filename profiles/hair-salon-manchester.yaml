@@ -13,11 +13,44 @@ opening_hours:
   sat: ["08:30-16:00"]
 
 recording:
-  mode: announce
-  announcement:
+  # consent_first: the caller hears the prompt and presses 1 to be recorded. Anyone else is connected without
+  # recording and staff find a note in the inbox. Texts are drafts: the wording is fixed with a lawyer and lives here.
+  mode: consent_first
+  consent_style: press_to_record
+  consent_prompt:
+    de: >-
+      Willkommen bei Whitlock Hair. Wir möchten dieses Gespräch aufzeichnen, damit wir Ihr Anliegen richtig erfassen.
+      Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. Wenn Sie nicht aufgezeichnet werden möchten,
+      bleiben Sie einfach dran, wir verbinden Sie dann ohne Aufzeichnung.
     en: >-
-      Thanks for calling Whitlock Hair. Calls are recorded so we get your booking right.
-      If you would rather not be recorded, just tell us when we answer.
+      Welcome to Whitlock Hair. We would like to record this call so that we note your request correctly.
+      If you agree, please press 1 now. If you do not want to be recorded, stay on the line
+      and we will connect you without recording.
+    es: >-
+      Bienvenido a Whitlock Hair. Nos gustaría grabar esta llamada para registrar correctamente su solicitud.
+      Si está de acuerdo, pulse 1 ahora. Si no desea que se grabe, permanezca en la línea
+      y le pondremos en contacto sin grabar.
+  declined_notice:
+    de: In Ordnung, dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt.
+    en: That is fine, this call will not be recorded. We are connecting you now.
+    es: De acuerdo, esta llamada no se grabará. Le ponemos en contacto ahora.
+
+voicemail:
+  # Played when nobody answers (no answer, busy or failed). The message is recorded, transcribed and checked
+  # like any other call, and staff get a callback item in the inbox either way.
+  enabled: true
+  max_seconds: 120
+  prompt:
+    de: >-
+      Leider ist gerade niemand erreichbar. Bitte sprechen Sie nach dem Signalton Ihren Namen, Ihre Telefonnummer
+      und Ihr Anliegen auf. Die Nachricht wird gespeichert und an Whitlock Hair weitergeleitet, wir rufen Sie zurück.
+    en: >-
+      Sorry, nobody is available right now. After the tone, please say your name, your phone number and what you need.
+      Your message will be saved and passed to Whitlock Hair, and we will call you back.
+    es: >-
+      Lo sentimos, en este momento no hay nadie disponible. Después de la señal, diga su nombre, su número de teléfono
+      y el motivo de su llamada. El mensaje se guardará y se trasladará a Whitlock Hair; le devolveremos la llamada.
+
 
 call_types:
   new_booking:

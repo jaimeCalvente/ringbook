@@ -90,7 +90,9 @@ CREATE TABLE IF NOT EXISTS twilio_pending (
     called_number TEXT,
     started_at TEXT NOT NULL,
     record INTEGER NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    consent TEXT,
+    outcome TEXT
 );
 
 CREATE TABLE IF NOT EXISTS upload_signatures (
@@ -166,6 +168,8 @@ ADDED_COLUMNS = [
     ("jb_notes", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
     ("users", "session_version", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "disabled", "INTEGER NOT NULL DEFAULT 0"),
+    ("twilio_pending", "consent", "TEXT"),
+    ("twilio_pending", "outcome", "TEXT"),
 ]
 
 

@@ -19,9 +19,25 @@ Every route ends in the same place: one call row, unique on the source and the c
 
 What happens on a call:
 
+- **`consent_first`** (the default): Twilio reads `recording.consent_prompt` and waits for a key. With `consent_style: press_to_record` (default) pressing 1 connects the call with recording and anything else, including staying on the line, connects it without; with `press_to_decline` pressing 2 refuses and anything else records. When the call goes on unrecorded the caller hears `recording.declined_notice`, the call still connects, and the inbox gets an item "Caller objected to recording" (or "did not agree") so staff know to take notes by hand.
 - **`announce`**: Twilio reads the profile's notice in the caller's language, then rings the staff phones with `record="record-from-answer-dual"`: the caller on one channel, staff on the other.
-- **`consent_first`**: Twilio reads the consent prompt and waits for a key. Pressing 1 connects the call with recording; anything else connects it without.
 - **`off`**: the call is connected without recording.
+
+All of these texts are in the profile, one per language, and are played with `<Say language="...">` for the call's language (the profile's first language until Phase 3 adds detection). The wording is a draft for a lawyer to fix.
+
+### Calls nobody answers
+
+The `<Dial>` carries an `action` URL (`/telephony/twilio/dial-status`), which Twilio calls when the dialled leg ends:
+
+- `no-answer`, `busy` or `failed`: the caller hears `voicemail.prompt` and can leave a message (`voicemail.max_seconds`). Either way the inbox gets a **callback** item with an alert (email, chat, and an SMS to `notifications.sms_to` when `RINGBOOK_TWILIO_SMS_FROM` is set). The alert holds a link, never the caller's number.
+- `canceled` (the caller hung up while it rang): a callback item, no prompt.
+- `completed`: nothing, the call was answered.
+
+The voicemail recording arrives at `/telephony/twilio/voicemail`, is attached to the same call and goes through the normal pipeline (download, transcription, classification). The item stays a callback unless the voicemail is a booking that passes every check. A voicemail is a single speaker, so it has no staff channel and the confirmation check never lets it book by itself in practice.
+
+If Twilio never reports how a call ended, the background worker turns any call without an outcome after two hours into a callback item ("ended without a status report").
+
+Optional: `missed_call.sms_booking_link: true` texts the caller a link (`missed_call.booking_url`, wording in `missed_call.sms_text`) after a missed call. It is off by default, needs `RINGBOOK_TWILIO_SMS_FROM`, and the wording and legal basis must be agreed with a lawyer first.
 
 When the recording is ready, Twilio calls `/telephony/twilio/recording`. Ringbook checks the `X-Twilio-Signature`, creates the call row, and in the background downloads the recording (only from Twilio's API host), encrypts it, and deletes it from Twilio unless `RINGBOOK_TWILIO_DELETE_RECORDINGS=0`. Twilio retries callbacks, and a retry finds the existing call.
 

@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from ringbook.app import create_app
 from ringbook.pipeline import Pipeline
+from ringbook.profiles import Recording, load_profile
 from ringbook.services import build_services
 from ringbook.signing import signature
 from ringbook.store import connect
@@ -45,11 +46,15 @@ class TwilioApi:
         return httpx.Response(204)
 
 
-def twilio_app(tmp_path, fixtures, profile="appliance-repair-berlin", fixture="berlin-01-complete-booking"):
+def twilio_app(tmp_path, fixtures, profile="appliance-repair-berlin", fixture="berlin-01-complete-booking",
+               recording=None, **overrides):
     api = TwilioApi()
-    settings = make_settings(tmp_path, profile=profile, twilio_account_sid=SID, twilio_auth_token=TOKEN)
+    settings = make_settings(tmp_path, profile=profile, twilio_account_sid=SID, twilio_auth_token=TOKEN, **overrides)
     speech = FixedSpeech(fixtures[fixture])
-    services = build_services(settings, stt=speech, transport=httpx.MockTransport(api))
+    loaded = load_profile(profile)
+    if recording:
+        loaded = loaded.model_copy(update={"recording": Recording(**recording)})
+    services = build_services(settings, loaded, stt=speech, transport=httpx.MockTransport(api))
     client = TestClient(create_app(services=services, start_worker=False), base_url="http://127.0.0.1")
     return client, services, api, speech
 
@@ -70,12 +75,14 @@ RECORDING = {
 def test_twilio_call_is_announced_recorded_fetched_deleted_and_booked_once(tmp_path, fixtures, monkeypatch):
     # The sample call took place on Monday 23 November at 09:14 Berlin time.
     monkeypatch.setattr("ringbook.app.now_iso", lambda: "2026-11-23T08:14:00+00:00")
-    client, services, api, speech = twilio_app(tmp_path, fixtures)
+    announce = {"mode": "announce", "announcement": {"de": "Willkommen bei Kühn. Dieses Gespräch wird aufgezeichnet."}}
+    client, services, api, speech = twilio_app(tmp_path, fixtures, recording=announce)
     answer = post_twilio(client, "/telephony/twilio/voice", VOICE)
     assert answer.status_code == 200
     assert '<Say language="de-DE">Willkommen bei Kühn' in answer.text
     assert 'record="record-from-answer-dual"' in answer.text
     assert "<Number>+49 30 9999 0101</Number>" in answer.text
+    assert 'action="http://127.0.0.1/telephony/twilio/dial-status"' in answer.text
 
     assert post_twilio(client, "/telephony/twilio/recording", RECORDING).status_code == 204
     # Twilio retries callbacks; the second delivery must not do anything again.
@@ -113,7 +120,7 @@ def test_twilio_requests_with_a_bad_signature_are_refused(tmp_path, fixtures):
 def test_consent_first_only_records_after_the_caller_presses_one(tmp_path, fixtures):
     client, _, _, _ = twilio_app(tmp_path, fixtures, "law-firm-hamburg", "hamburg-01-employment-enquiry")
     answer = post_twilio(client, "/telephony/twilio/voice", VOICE)
-    assert "<Gather" in answer.text and "drücken Sie bitte die 1" in answer.text
+    assert "<Gather" in answer.text and "drücken Sie bitte jetzt die 1" in answer.text
     assert "record=" not in answer.text
     agreed = post_twilio(client, "/telephony/twilio/consent", {**VOICE, "Digits": "1"})
     assert 'record="record-from-answer-dual"' in agreed.text

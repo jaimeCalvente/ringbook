@@ -22,12 +22,22 @@ Opening hours take one or more ranges per day (`["09:30-14:00", "16:00-20:00"]` 
 
 ```yaml
 recording:
-  mode: announce                   # off, announce or consent_first
-  announcement:
-    de: "Damit wir Ihren Auftrag richtig erfassen, wird dieses Gespräch aufgezeichnet. ..."
+  mode: consent_first              # consent_first (default), announce or off
+  consent_style: press_to_record   # or press_to_decline (press 2 to refuse, otherwise record)
+  consent_prompt:
+    de: "Wir möchten dieses Gespräch aufzeichnen. Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. ..."
+    en: "..."
+    es: "..."
+  declined_notice:                 # said when the call goes on without recording
+    de: "In Ordnung, dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt."
+voicemail:                         # played when nobody answers; the message is processed like a call
+  enabled: true
+  max_seconds: 120
+  prompt:
+    de: "Leider ist gerade niemand erreichbar. Bitte sprechen Sie nach dem Signalton ..."
 ```
 
-`announce` needs an `announcement` in every language of the profile; `consent_first` needs a `consent_prompt` that asks the caller to press 1. See [telephony.md](telephony.md) for what each mode does and [gdpr.md](gdpr.md) for which to choose.
+`consent_first` needs a `consent_prompt` and a `declined_notice` in every language of the profile; `announce` needs an `announcement`; `voicemail.prompt` is needed in every language unless `voicemail.enabled` is false. Write each text in German, English and Spanish: they are played with `<Say language="...">` for the call's language, and the wording is for a lawyer to settle, which is why it lives here and not in code. `notifications.sms_to` (staff mobile numbers) adds SMS alerts, and `missed_call` configures the optional booking-link SMS to a caller nobody answered (off by default). See [telephony.md](telephony.md) for what each mode does and [gdpr.md](gdpr.md) for which to choose.
 
 ### Call types and booking
 

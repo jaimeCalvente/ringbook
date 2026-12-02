@@ -253,7 +253,7 @@ function processing(call) {
   step("check", `Received ${when(call.started_at)} via ${SOURCES[call.source] || call.source}`);
   const reached = (state) => call.timeline.some((event) => event.state === state);
   if (reached("transcribed")) step("check", `Transcribed: ${models.speech}`);
-  if (call.call_type) step("check", `Classified as ${lower(call.call_type)} by ${models.llm}`);
+  if (call.call_type && (call.call_type !== "callback" || reached("transcribed"))) step("check", `Classified as ${lower(call.call_type)} by ${models.llm}`);
   if (reached("transcribed")) step(models.hosts_in_use.length ? "globe" : "lock", hosts);
   const checked = call.fields.filter((f) => f.required || f.status === "accepted" || f.status === "rejected");
   if (call.fields.some((f) => f.status !== "not_extracted")) {

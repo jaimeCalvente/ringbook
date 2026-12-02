@@ -26,7 +26,7 @@ def test_split_opening_hours_are_read_in_order():
 @pytest.mark.parametrize(("change", "message"), [
     (lambda p: p.update(book_on=["walk_in"]), "not a call type"),
     (lambda p: p.update(fields=[f for f in p["fields"] if f["name"] != "phone"]), "field called 'phone'"),
-    (lambda p: p["recording"].update(announcement={}), "announcement needs text"),
+    (lambda p: p["recording"].update(mode="announce", announcement={}), "announcement needs text"),
     (lambda p: p["opening_hours"].update(tue=["17:30-09:00"]), "HH:MM-HH:MM"),
     (lambda p: p["opening_hours"].update(funday=["09:00-17:00"]), "unknown day"),
     (lambda p: p.update(languages=["fr"]), "unsupported language"),

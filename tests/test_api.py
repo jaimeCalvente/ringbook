@@ -125,7 +125,7 @@ def test_admin_privacy_actions_and_settings(client_for):
     login(client)
     load_samples(client)
     settings = client.get("/api/settings").json()
-    assert settings["profile"]["recording"]["mode"] == "announce"
+    assert settings["profile"]["recording"]["mode"] == "consent_first"
     assert settings["models"]["privacy"]["mode"] == "local_only"
     assert settings["staff_numbers"] == ["+49********01", "+49*********02"]
     export = client.post("/api/privacy/export", json={"phone": "0151 99990311"})

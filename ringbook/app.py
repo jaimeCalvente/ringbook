@@ -37,13 +37,13 @@ from .destinations.builtin import reveal_details, reveal_note
 from .evidence import Transcript
 from .fixtures import call_kwargs, recent_shift
 from .pipeline import Stop, audio_path, ingest
-from .privacy import install_log_masking, mask_number
+from .privacy import install_log_masking, mask_number, to_e164
 from .profiles import ROOT, all_profiles
 from .retention import purge
 from .services import Workspace
 from .signing import verify
 from .store import STATES, connect, now_iso
-from .telephony import twilio
+from .telephony import missed, twilio
 from .telephony.upload import ingest_folder, parse_start, upload_message
 from .users import DEMO_USERS, authenticate, clear_failures, lockout_remaining, record_failure, seed_demo_users
 
@@ -121,6 +121,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             try:
                 if settings.watch_dir and settings.watch_dir.exists():
                     ingest_folder(workspace.active, settings.watch_dir)
+                missed.sweep(workspace.active, workspace.pipeline(workspace.active_id))
                 for profile_id in workspace.profiles_with_calls():
                     pipeline = workspace.pipeline(profile_id)
                     for call_id in pipeline.pending():
@@ -698,7 +699,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         if pending is None:
             return "unknown (the call was not seen by the voice webhook)"
         if workspace.active.profile.recording.mode == "consent_first":
-            return "caller pressed 1 to agree" if pending["record"] else "unknown"
+            return "caller agreed by key press" if pending["record"] else "unknown"
         return "announced at the start of the call"
 
     @app.post("/telephony/twilio/voice")
@@ -719,10 +720,51 @@ def create_app(settings=None, *, services=None, start_worker=True):
     async def twilio_consent(request: Request):
         params = await twilio_form(request)
         profile = workspace.active.profile
-        agreed = params.get("Digits") == "1" and profile.recording.mode == "consent_first"
+        record, detail = twilio.consent_decision(profile, params.get("Digits"))
+        record = record and profile.recording.mode == "consent_first"
         with connect(settings.db_path, write=True) as conn:
-            conn.execute("UPDATE twilio_pending SET record=? WHERE call_sid=?", (int(agreed), params.get("CallSid")))
-        return twiml(twilio.after_consent(profile, settings.public_url, "1" if agreed else ""))
+            conn.execute("UPDATE twilio_pending SET record=?, consent=? WHERE call_sid=?",
+                         (int(record), "agreed" if record else f"declined: {detail}", params.get("CallSid")))
+        return twiml(twilio.after_consent(profile, settings.public_url, record))
+
+    @app.post("/telephony/twilio/dial-status")
+    async def twilio_dial_status(request: Request, tasks: BackgroundTasks):
+        """The dialled leg ended. Unanswered calls get a callback item and the voicemail prompt; answered
+        calls the caller refused to have recorded get a note for staff."""
+        params = await twilio_form(request)
+        services = workspace.active
+        pipeline = workspace.pipeline(services.profile.id)
+        status = params.get("DialCallStatus", "")
+        call_sid = params.get("CallSid", "")
+        pending = missed.get_pending(services, call_sid)
+        if status in twilio.ANSWERED:
+            if pending and (pending["consent"] or "").startswith("declined"):
+                missed.declined_recording(services, pipeline, params, pending)
+            missed.set_outcome(services, call_sid, "answered")
+        else:
+            call_id, new = missed.missed_call(services, pipeline, params, status or "unreported", pending)
+            missed.set_outcome(services, call_sid, status or "unreported")
+            if new:
+                tasks.add_task(services.notifier.sms_caller, call_id, to_e164(params.get("From"),
+                                                                              services.profile.phone_region))
+        return twiml(twilio.after_dial(services.profile, settings.public_url, status))
+
+    @app.post("/telephony/twilio/voicemail", status_code=204)
+    async def twilio_voicemail(request: Request, tasks: BackgroundTasks):
+        params = await twilio_form(request)
+        if params.get("RecordingStatus") != "completed":
+            return Response(status_code=204)
+        services = workspace.active
+        pipeline = workspace.pipeline(services.profile.id)
+        call_id = missed.attach_voicemail(services, pipeline, params, missed.get_pending(services, params["CallSid"]))
+        if call_id:
+            run_in_background(tasks, services.profile.id, call_id)
+        return Response(status_code=204)
+
+    @app.post("/telephony/twilio/hangup")
+    async def twilio_hangup(request: Request):
+        await twilio_form(request)
+        return twiml(twilio.twiml("<Hangup/>"))
 
     @app.post("/telephony/twilio/recording", status_code=204)
     async def twilio_recording(request: Request, tasks: BackgroundTasks):

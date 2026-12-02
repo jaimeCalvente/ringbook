@@ -91,6 +91,7 @@ class Settings:
     upload_secret: str = ""
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
+    twilio_sms_from: str = ""
     twilio_api_base: str = "https://api.twilio.com"
     twilio_delete_recordings: bool = True
     webhook_secret: str = ""
@@ -164,6 +165,7 @@ class Settings:
             "upload_secret": env("UPLOAD_SECRET"),
             "twilio_account_sid": env("TWILIO_ACCOUNT_SID"),
             "twilio_auth_token": env("TWILIO_AUTH_TOKEN"),
+            "twilio_sms_from": env("TWILIO_SMS_FROM"),
             "twilio_api_base": env("TWILIO_API_BASE", "https://api.twilio.com").rstrip("/"),
             "twilio_delete_recordings": env_flag("TWILIO_DELETE_RECORDINGS", "1"),
             "webhook_secret": env("WEBHOOK_SECRET"),

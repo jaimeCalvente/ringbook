@@ -25,9 +25,37 @@ class Strict(BaseModel):
 
 
 class Recording(Strict):
-    mode: Literal["off", "announce", "consent_first"]
+    """What callers hear about recording. All wording lives here, per language, so a lawyer can change it
+    without touching code.
+
+    consent_first (the default): the caller hears consent_prompt and agrees by key press. With press_to_record,
+    pressing 1 agrees and anything else (another key, or staying on the line) connects the call without recording.
+    With press_to_decline, pressing 2 refuses and anything else records. declined_notice is said when the call
+    goes on unrecorded.
+    """
+
+    mode: Literal["off", "announce", "consent_first"] = "consent_first"
+    consent_style: Literal["press_to_record", "press_to_decline"] = "press_to_record"
     announcement: dict[str, str] = {}
     consent_prompt: dict[str, str] = {}
+    declined_notice: dict[str, str] = {}
+
+
+class Voicemail(Strict):
+    """Played when nobody answers the forwarded call. The message is processed like any other recording."""
+
+    enabled: bool = True
+    prompt: dict[str, str] = {}
+    max_seconds: int = Field(default=120, ge=10, le=600)
+
+
+class MissedCall(Strict):
+    """Optional text message to a caller nobody answered, with a link to book online. Off by default.
+    It needs wording a lawyer has approved, and a Twilio sender (RINGBOOK_TWILIO_SMS_FROM)."""
+
+    sms_booking_link: bool = False
+    booking_url: str = ""
+    sms_text: dict[str, str] = {}
 
 
 class CallType(Strict):
@@ -76,6 +104,7 @@ class Destination(Strict):
 class Notifications(Strict):
     email_to: list[str] = []
     chat_webhook: bool = False
+    sms_to: list[str] = []  # staff mobile numbers; needs Twilio credentials and RINGBOOK_TWILIO_SMS_FROM
 
 
 class Retention(Strict):
@@ -121,6 +150,8 @@ class Profile(Strict):
     fields: list[FieldSpec]
     destination: Destination = Destination()
     notifications: Notifications = Notifications()
+    voicemail: Voicemail = Voicemail()
+    missed_call: MissedCall = MissedCall()
     retention: Retention
     spam: Spam = Spam()
     telephony: Telephony = Telephony()
@@ -185,7 +216,21 @@ class Profile(Strict):
             if missing:
                 key = "announcement" if self.recording.mode == "announce" else "consent_prompt"
                 raise ValueError(f"recording.{key} needs text for: {', '.join(missing)}")
-        for number in self.spam.blocked_numbers + self.telephony.staff_numbers:
+        if self.recording.mode == "consent_first":
+            missing = [lang for lang in self.languages if not self.recording.declined_notice.get(lang, "").strip()]
+            if missing:
+                raise ValueError(f"recording.declined_notice needs text for: {', '.join(missing)}")
+        if self.voicemail.enabled:
+            missing = [lang for lang in self.languages if not self.voicemail.prompt.get(lang, "").strip()]
+            if missing:
+                raise ValueError(f"voicemail.prompt needs text for: {', '.join(missing)} (or set enabled: false)")
+        if self.missed_call.sms_booking_link:
+            if not self.missed_call.booking_url.startswith("https://"):
+                raise ValueError("missed_call.booking_url must be an https:// address")
+            missing = [lang for lang in self.languages if not self.missed_call.sms_text.get(lang, "").strip()]
+            if missing:
+                raise ValueError(f"missed_call.sms_text needs text for: {', '.join(missing)}")
+        for number in self.spam.blocked_numbers + self.telephony.staff_numbers + self.notifications.sms_to:
             try:
                 parsed = phonenumbers.parse(number, self.phone_region)
             except phonenumbers.NumberParseException:
