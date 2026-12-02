@@ -10,7 +10,7 @@ from ringbook.config import Settings
 from ringbook.fixtures import call_kwargs, load_fixtures
 from ringbook.pipeline import Pipeline, ingest
 from ringbook.services import build_services
-from ringbook.store import connect, now_iso
+from ringbook.store import connect
 from ringbook.users import add_user
 
 PASSWORD = "correct-horse-battery"
@@ -58,9 +58,8 @@ def run_fixture(services, fixture, **changes):
 
 
 def add_customer(services, name, phone, address=None):
-    with connect(services.db, write=True) as conn:
-        conn.execute("INSERT INTO jb_customers (name, phone, address, created_at) VALUES (?, ?, ?, ?)",
-                     (name, phone, address, now_iso()))
+    services.destination.create_customer({"name": name, "phone": phone, "address": address},
+                                         f"setup:{count(services, 'jb_customers')}")
 
 
 def count(services, table, where="1=1", args=()):

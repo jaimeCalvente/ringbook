@@ -6,6 +6,7 @@ from conftest import add_customer, count, reasons, run_fixture
 from ringbook.destinations.builtin import JobBoard
 from ringbook.fixtures import call_kwargs
 from ringbook.pipeline import Pipeline, ingest
+from ringbook.privacy import number_hash
 from ringbook.router import FakeChat, ModelUnavailable
 from ringbook.staff import ActionRefused, staff_book, update_fields
 from ringbook.store import connect
@@ -24,8 +25,8 @@ class CountingChat(FakeChat):
 class CrashAfterCreate(JobBoard):
     """Creates the booking, then dies before Ringbook can record that it did."""
 
-    def __init__(self, path):
-        super().__init__(path)
+    def __init__(self, path, vault, hash_key):
+        super().__init__(path, vault, hash_key)
         self.crash = True
 
     def create_booking(self, customer_id, booking, key):
@@ -42,13 +43,13 @@ def test_a_complete_call_becomes_one_verified_booking_with_a_private_note(servic
     with connect(services.db) as conn:
         booking = conn.execute("SELECT * FROM jb_bookings").fetchone()
         customer = conn.execute("SELECT * FROM jb_customers").fetchone()
-        note = conn.execute("SELECT body FROM jb_notes").fetchone()["body"]
+        note = services.vault.decrypt_text(conn.execute("SELECT body FROM jb_notes").fetchone()["body"])
     assert booking["marker"] == call.id
     assert booking["starts_at"] == "2026-11-25T08:00:00+01:00"
     assert booking["ends_at"] == "2026-11-25T12:00:00+01:00"
-    assert json.loads(booking["details"]) == {"appliance": "washing_machine", "callout_fee": "59.00 EUR",
+    assert services.vault.decrypt_json(booking["details"]) == {"appliance": "washing_machine", "callout_fee": "59.00 EUR",
                                               "fault": "pumpt das Wasser nicht mehr ab"}
-    assert (customer["name"], customer["phone"]) == ("Katrin Hoffmann", "+4915199990311")
+    assert [services.vault.decrypt_text(customer[c]) for c in ("name", "phone")] == ["Katrin Hoffmann", "+4915199990311"]
     assert f"http://127.0.0.1/calls/{call.id}" in note
     assert "twilio" not in note.lower()
 
@@ -76,8 +77,8 @@ def test_running_a_finished_call_again_does_not_call_the_model(services_for, fix
 
 
 def test_a_crash_between_create_and_record_does_not_duplicate_on_retry(services_for, tmp_path, fixtures):
-    destination = CrashAfterCreate(tmp_path / "ringbook.db")
-    services = services_for(destination=destination)
+    services = services_for()
+    services.destination = CrashAfterCreate(services.db, services.vault, services.settings.hash_key)
     call_id, _ = ingest(services, **call_kwargs(fixtures["berlin-01-complete-booking"]))
     pipeline = Pipeline(services)
     try:
@@ -105,7 +106,7 @@ def test_an_existing_customer_is_matched_by_phone_not_created_again(services_for
     run_fixture(services, second, external_id="again", caller="+44 161 496 0733")
     # The second call gives its own mobile number in the transcript, so that is a different customer.
     assert count(services, "jb_customers") == 2
-    assert count(services, "jb_customers", "phone=?", ("+441614960733",)) == 1
+    assert count(services, "jb_customers", "phone_hash=?", (number_hash(services.settings.hash_key, "+441614960733"),)) == 1
 
 
 def test_same_name_with_another_number_goes_to_staff(services_for, fixtures):
@@ -207,8 +208,8 @@ def test_an_invented_optional_detail_is_dropped_and_noted_without_blocking_the_b
     assert json.loads(call.check_notes) == [
         "Notes not verified, left blank (the value contains words that are not in the quote)"]
     with connect(services.db) as conn:
-        details = json.loads(conn.execute("SELECT details FROM jb_bookings").fetchone()["details"])
-        note = conn.execute("SELECT body FROM jb_notes").fetchone()["body"]
+        details = services.vault.decrypt_json(conn.execute("SELECT details FROM jb_bookings").fetchone()["details"])
+        note = services.vault.decrypt_text(conn.execute("SELECT body FROM jb_notes").fetchone()["body"])
     assert "notes" not in details
     assert "Check: Notes not verified, left blank" in note
     assert "tensión" not in note

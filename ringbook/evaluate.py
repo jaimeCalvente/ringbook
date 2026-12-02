@@ -29,7 +29,7 @@ from .pipeline import Pipeline, Services, ingest
 from .profiles import ROOT, load_profile
 from .router import ChatClient, FakeChat, HostPolicy
 from .speech import FakeSpeech
-from .store import connect, migrate, now_iso
+from .store import connect, migrate
 
 RESULTS = ROOT / "evaluation" / "results.md"
 
@@ -50,13 +50,12 @@ def run_one(fixture, endpoint, folder: Path):
     policy = HostPolicy.combine(profile.model_privacy)
     fixtures = {fixture["id"]: fixture}
     llm = FakeChat(fixtures) if endpoint.provider == "fake" else ChatClient(endpoint, policy)
-    services = Services(settings=settings, profile=profile, vault=Vault(settings.encryption_keys), llm=llm,
-                        stt=FakeSpeech(fixtures), destination=JobBoard(settings.db_path),
+    vault = Vault(settings.encryption_keys)
+    services = Services(settings=settings, profile=profile, vault=vault, llm=llm,
+                        stt=FakeSpeech(fixtures), destination=JobBoard(settings.db_path, vault, settings.hash_key),
                         notifier=Notifier(settings, profile), policy=policy)
-    with connect(settings.db_path, write=True) as conn:
-        for customer in fixture["setup"]["customers"]:
-            conn.execute("INSERT INTO jb_customers (name, phone, address, created_at) VALUES (?, ?, ?, ?)",
-                         (customer["name"], customer["phone"], customer["address"], now_iso()))
+    for number, customer in enumerate(fixture["setup"]["customers"]):
+        services.destination.create_customer(customer, f"setup:{number}")
     started = time.perf_counter()
     call_id, _ = ingest(services, **call_kwargs(fixture))
     pipeline = Pipeline(services)

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from .audit import audit, entries
+from .destinations.builtin import reveal_customer, reveal_details, reveal_note
 from .privacy import number_hash, to_e164
 from .store import connect, now_iso
 
@@ -54,13 +55,15 @@ def export(services, number, actor, *, include_audio=False):
                 item["audio_base64"] = base64.b64encode(audio).decode()
             calls.append(item)
         customers = []
-        for customer in conn.execute("SELECT * FROM jb_customers WHERE phone=?", (e164,)).fetchall():
+        for row in conn.execute("SELECT * FROM jb_customers WHERE phone_hash=?", (digest,)).fetchall():
+            customer = reveal_customer(vault, row)
             bookings = []
             for booking in conn.execute("SELECT * FROM jb_bookings WHERE customer_id=?", (customer["id"],)):
-                notes = [dict(n) for n in conn.execute("SELECT body, created_at FROM jb_notes WHERE booking_id=?",
-                                                       (booking["id"],))]
-                bookings.append({**dict(booking), "details": json.loads(booking["details"]), "notes": notes})
-            customers.append({**dict(customer), "bookings": bookings})
+                notes = [{"body": reveal_note(vault, n), "created_at": n["created_at"]} for n in conn.execute(
+                    "SELECT body, created_at, encrypted FROM jb_notes WHERE booking_id=?", (booking["id"],))]
+                bookings.append({**dict(booking), "details": reveal_details(vault, booking), "notes": notes})
+            customers.append({k: v for k, v in customer.items() if k not in {"phone_hash", "encrypted"}}
+                             | {"bookings": bookings})
         audit(conn, actor, "privacy.exported", number_hash=digest, calls=len(calls), customers=len(customers))
     return {
         "phone_number": e164,
@@ -86,7 +89,7 @@ def delete(services, number, actor, *, include_bookings=False):
             if services.vault.decrypt_text(row["caller_enc"]) == e164:
                 conn.execute("DELETE FROM twilio_pending WHERE call_sid=?", (row["call_sid"],))
         if include_bookings:
-            for customer in conn.execute("SELECT id FROM jb_customers WHERE phone=?", (e164,)).fetchall():
+            for customer in conn.execute("SELECT id FROM jb_customers WHERE phone_hash=?", (digest,)).fetchall():
                 counts["bookings"] += conn.execute("DELETE FROM jb_bookings WHERE customer_id=?",
                                                    (customer["id"],)).rowcount
                 conn.execute("DELETE FROM jb_customers WHERE id=?", (customer["id"],))

@@ -87,6 +87,7 @@ retention:
   audio_hours: 24
   transcript_days: 7
   record_days: 90
+  jobboard_days: 180
 
 spam:
   min_duration_seconds: 6

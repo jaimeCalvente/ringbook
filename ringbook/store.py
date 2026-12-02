@@ -119,10 +119,12 @@ CREATE INDEX IF NOT EXISTS audit_call ON audit(call_id);
 CREATE TABLE IF NOT EXISTS jb_customers (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
-    phone TEXT UNIQUE,
+    phone TEXT,
+    phone_hash TEXT,
     address TEXT,
     marker TEXT UNIQUE,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    encrypted INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS jb_bookings (
@@ -133,7 +135,8 @@ CREATE TABLE IF NOT EXISTS jb_bookings (
     ends_at TEXT,
     details TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'booked',
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    encrypted INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS jb_notes (
@@ -141,9 +144,18 @@ CREATE TABLE IF NOT EXISTS jb_notes (
     booking_id INTEGER NOT NULL REFERENCES jb_bookings(id) ON DELETE CASCADE,
     key TEXT UNIQUE NOT NULL,
     body TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    encrypted INTEGER NOT NULL DEFAULT 0
 );
 """
+
+# Columns added after the first release: (table, column, definition). Older databases get them in migrate().
+ADDED_COLUMNS = [
+    ("jb_customers", "phone_hash", "TEXT"),
+    ("jb_customers", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
+    ("jb_bookings", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
+    ("jb_notes", "encrypted", "INTEGER NOT NULL DEFAULT 0"),
+]
 
 
 def now_iso():
@@ -158,6 +170,7 @@ def connect(path: Path, *, write=False):
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA busy_timeout=10000")
+        conn.execute("PRAGMA secure_delete=ON")  # deleted personal data is overwritten, not just unlinked
         with conn:
             if write:
                 conn.execute("BEGIN IMMEDIATE")
@@ -167,4 +180,10 @@ def connect(path: Path, *, write=False):
 def migrate(path: Path):
     with closing(sqlite3.connect(path)) as conn:
         conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA secure_delete=ON")
         conn.executescript(SCHEMA)
+        for table, column, definition in ADDED_COLUMNS:
+            if column not in {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS jb_customers_phone_hash ON jb_customers(phone_hash)")
+        conn.commit()

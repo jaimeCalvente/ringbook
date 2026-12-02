@@ -7,6 +7,7 @@ from threading import Lock
 from .config import Settings
 from .crypto import Vault
 from .destinations import make_destination
+from .destinations.builtin import encrypt_existing
 from .fixtures import load_fixtures
 from .notify import Notifier
 from .pipeline import Pipeline, Services
@@ -40,6 +41,8 @@ def build_services(settings=None, profile=None, *, llm=None, stt=None, destinati
     settings = settings or Settings.from_env()
     profile = profile or load_profile(settings.profile)
     migrate(settings.db_path)
+    vault = Vault(settings.encryption_keys)
+    encrypt_existing(settings.db_path, vault, settings.hash_key)
     policy = HostPolicy.combine(profile.model_privacy, settings.privacy_mode, settings.allowed_model_hosts)
     fixtures = load_fixtures(profile.id)
     twilio = None
@@ -48,10 +51,10 @@ def build_services(settings=None, profile=None, *, llm=None, stt=None, destinati
     return Services(
         settings=settings,
         profile=profile,
-        vault=Vault(settings.encryption_keys),
+        vault=vault,
         llm=llm or make_llm(settings.llm, policy, fixtures, transport),
         stt=stt or make_stt(settings.stt, policy, fixtures, transport),
-        destination=destination or make_destination(profile, settings, settings.db_path, transport),
+        destination=destination or make_destination(profile, settings, settings.db_path, vault, transport),
         notifier=Notifier(settings, profile, transport=transport),
         policy=policy,
         twilio=twilio,

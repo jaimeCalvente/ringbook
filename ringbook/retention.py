@@ -3,7 +3,8 @@
 Runs every hour inside the app, or once from the command line:
     uv run python -m ringbook.retention
 
-Bookings in the destination are the business's own records and are not touched.
+Bookings in an external destination are the business's own records and are not touched. The built-in
+job board keeps its customers, bookings and notes for retention.jobboard_days after the appointment.
 """
 from __future__ import annotations
 
@@ -31,12 +32,24 @@ def strip_quotes(vault, token):
     return vault.encrypt_json(extraction)
 
 
+def purge_jobboard(conn, profile_id, limit):
+    """Delete job-board bookings (with their notes) whose appointment is older than the limit, then
+    customers left without bookings. Bookings of other profiles are kept; bookings whose call
+    record is already gone count as this profile's."""
+    deleted = conn.execute(
+        "DELETE FROM jb_bookings WHERE starts_at < ? AND (marker IN (SELECT id FROM calls WHERE profile_id=?)"
+        " OR marker NOT IN (SELECT id FROM calls))", (limit, profile_id)).rowcount
+    conn.execute("DELETE FROM jb_customers WHERE created_at < ? AND id NOT IN (SELECT customer_id FROM jb_bookings)",
+                 (limit,))
+    return deleted
+
+
 def purge(services, now=None):
     now = now or datetime.now(UTC)
     rules = services.profile.retention
     profile_id = services.profile.id
     audio_dir = Path(services.settings.audio_dir)
-    counts = {"audio": 0, "transcripts": 0, "calls": 0, "pending": 0}
+    counts = {"audio": 0, "transcripts": 0, "calls": 0, "jobboard": 0, "pending": 0}
     with connect(services.db, write=True) as conn:
         rows = conn.execute(
             "SELECT id, audio_file FROM calls WHERE profile_id=? AND audio_file IS NOT NULL"
@@ -65,6 +78,7 @@ def purge(services, now=None):
             conn.execute("DELETE FROM calls WHERE id=?", (row["id"],))
             counts["calls"] += 1
 
+        counts["jobboard"] = purge_jobboard(conn, profile_id, cutoff(now, days=rules.jobboard_days))
         counts["pending"] = conn.execute("DELETE FROM twilio_pending WHERE created_at < ?",
                                          (cutoff(now, days=1),)).rowcount
         conn.execute("DELETE FROM upload_signatures WHERE seen_at < ?", (time.time() - 2 * MAX_SKEW_SECONDS,))
@@ -88,7 +102,7 @@ def main():
     services = build_services()
     counts = purge(services)
     print(f"Deleted audio for {counts['audio']} calls, transcripts for {counts['transcripts']} calls, "
-          f"{counts['calls']} call records and {counts['pending']} unfinished Twilio calls.")
+          f"{counts['calls']} call records, {counts['jobboard']} job board bookings and {counts['pending']} unfinished Twilio calls.")
     return 0
 
 

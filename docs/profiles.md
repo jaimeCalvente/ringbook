@@ -102,6 +102,7 @@ retention:
   audio_hours: 72
   transcript_days: 30
   record_days: 180
+  jobboard_days: 365               # built-in job board only; default 365
 spam:
   min_duration_seconds: 8
   blocked_numbers: ["+49 30 9999 0999"]

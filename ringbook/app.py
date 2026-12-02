@@ -33,6 +33,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import staff as staff_actions, subjects
 from .audit import audit, entries
+from .destinations.builtin import reveal_details, reveal_note
 from .evidence import Transcript
 from .fixtures import call_kwargs, recent_shift
 from .pipeline import Stop, audio_path, ingest
@@ -540,24 +541,32 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path) as conn:
             rows = conn.execute(
                 "SELECT b.*, c.name AS customer_name, c.phone AS customer_phone, c.address AS customer_address,"
-                " calls.id AS call_id, calls.booked_by AS booked_by FROM jb_bookings b"
+                " c.encrypted AS customer_encrypted, calls.id AS call_id, calls.booked_by AS booked_by"
+                " FROM jb_bookings b"
                 " JOIN jb_customers c ON c.id = b.customer_id JOIN calls ON calls.id = b.marker"
                 " WHERE calls.profile_id=? ORDER BY b.starts_at", (workspace.active_id,)).fetchall()
             notes = {}
             for row in rows:
                 notes[row["id"]] = [dict(n) for n in conn.execute(
-                    "SELECT body, created_at FROM jb_notes WHERE booking_id=? ORDER BY id", (row["id"],))]
+                    "SELECT body, created_at, encrypted FROM jb_notes WHERE booking_id=? ORDER BY id",
+                    (row["id"],))]
+        vault = workspace.active.vault
         labels = {s.name: s for s in workspace.active.profile.fields}
         result = []
         for row in rows:
-            details = json.loads(row["details"])
+            details = reveal_details(vault, row)
             readable = {}
             for name, value in details.items():
                 spec = labels.get(name)
                 if spec and spec.type == "choice":
                     value = next((o.label for o in spec.options if o.value == value), value)
                 readable[name] = value
-            result.append({**dict(row), "details": readable, "notes": notes[row["id"]]})
+            person = {name: vault.decrypt_text(row[f"customer_{name}"]) if row["customer_encrypted"]
+                      else row[f"customer_{name}"] for name in ("name", "phone", "address")}
+            result.append({**{k: v for k, v in dict(row).items() if k not in {"encrypted", "customer_encrypted"}},
+                           **{f"customer_{k}": v for k, v in person.items()}, "details": readable,
+                           "notes": [{"body": reveal_note(vault, n), "created_at": n["created_at"]}
+                                     for n in notes[row["id"]]]})
         return {"destination": workspace.active.destination.label, "bookings": result}
 
     # Admin -------------------------------------------------------------------

@@ -82,6 +82,8 @@ class Retention(Strict):
     audio_hours: int = Field(ge=1, le=24 * 90)
     transcript_days: int = Field(ge=0, le=730)
     record_days: int = Field(ge=1, le=3650)
+    # Job-board customers, bookings and notes, counted from the appointment date.
+    jobboard_days: int = Field(default=365, ge=1, le=3650)
 
     @model_validator(mode="after")
     def check_order(self):

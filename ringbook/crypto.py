@@ -68,6 +68,9 @@ def generate_keys():
 ENCRYPTED_COLUMNS = {
     "calls": ["caller_enc", "transcript_enc", "classification_enc", "extraction_enc", "summary_enc"],
     "twilio_pending": ["caller_enc"],
+    "jb_customers": ["name", "phone", "address"],
+    "jb_bookings": ["details"],
+    "jb_notes": ["body"],
 }
 
 
@@ -89,7 +92,8 @@ def rotate_all(conn, vault, audio_dir: Path):
 
 def main(argv=None):
     from .config import Settings
-    from .store import connect
+    from .destinations.builtin import encrypt_existing
+    from .store import connect, migrate
 
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["new-key"]:
@@ -106,6 +110,8 @@ def main(argv=None):
         return 2
     settings = Settings.from_env()
     vault = Vault(settings.encryption_keys)
+    migrate(settings.db_path)
+    encrypt_existing(settings.db_path, vault, settings.hash_key)
     with connect(settings.db_path) as conn:
         count = rotate_all(conn, vault, settings.audio_dir)
     print(f"Re-encrypted {count} values and files with the first key.")
