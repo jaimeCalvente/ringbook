@@ -25,6 +25,7 @@ from .crypto import Vault
 from .destinations.builtin import JobBoard
 from .evidence import normalise
 from .fixtures import call_kwargs, load_fixtures
+from .geocode import FakeGeocoder
 from .notify import Notifier
 from .pipeline import Pipeline, Services, ingest
 from .profiles import ROOT, load_profile
@@ -60,7 +61,9 @@ def run_one(fixture, endpoint, folder: Path):
     vault = Vault(settings.encryption_keys)
     services = Services(settings=settings, profile=profile, vault=vault, llm=llm,
                         stt=FakeSpeech(fixtures), destination=JobBoard(settings.db_path, vault, settings.hash_key),
-                        notifier=Notifier(settings, profile), policy=policy)
+                        notifier=Notifier(settings, profile), policy=policy,
+                        # The evaluation measures extraction; its addresses are fictional, so they are found as heard.
+                        geocoder=FakeGeocoder())
     for number, customer in enumerate(fixture["setup"]["customers"]):
         services.destination.create_customer(customer, f"setup:{number}")
     started = time.perf_counter()

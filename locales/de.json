@@ -490,5 +490,13 @@
  "ui.turn.quoted_agreement": "Als Zustimmung zitiert",
  "ui.turn.quoted_for": "Zitiert für {field}",
  "ui.window.any_time": "jederzeit",
- "ui.window.range": "{start} bis {end}"
+ "ui.window.range": "{start} bis {end}",
+ "msg.why.time_dropped": "es wurde eine Uhrzeit genannt, der Termin hat aber nur ein Datum; Uhrzeit eintragen oder beim Anrufer nachfragen",
+ "msg.voicemail_spam": "Sprachnachricht nach einem verpassten Anruf: das Modell hält sie für Spam, bitte prüfen",
+ "msg.why.address_not_found": "der Adressdienst hat diese Adresse so nicht gefunden (am nächsten: {closest})",
+ "msg.why.address_none": "der Adressdienst hat keine solche Adresse gefunden",
+ "msg.why.address_ambiguous": "diese Straße mit Hausnummer gibt es an mehreren Orten; Postleitzahl oder Ort beim Anrufer nachfragen",
+ "msg.why.address_not_configured": "die Adresse konnte nicht geprüft werden (kein Adressdienst eingerichtet)",
+ "msg.why.address_unavailable": "die Adresse konnte nicht geprüft werden (der Adressdienst hat nicht geantwortet)",
+ "msg.why.compound_house_number": "die Hausnummer wurde als {number} gesagt („… und …“), die Adresse enthält sie aber nicht"
 }

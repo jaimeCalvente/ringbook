@@ -9,6 +9,7 @@ from .crypto import Vault
 from .destinations import make_destination
 from .destinations.builtin import encrypt_existing
 from .fixtures import load_fixtures
+from .geocode import make_geocoder
 from .notify import Notifier
 from .pipeline import Pipeline, Services
 from .profiles import all_profiles, load_profile
@@ -37,7 +38,8 @@ def make_stt(endpoint, policy, fixtures, transport=None):
     raise ValueError(f"unknown speech provider '{endpoint.provider}' (use fake, faster_whisper or openai_compatible)")
 
 
-def build_services(settings=None, profile=None, *, llm=None, stt=None, destination=None, transport=None):
+def build_services(settings=None, profile=None, *, llm=None, stt=None, destination=None, geocoder=None,
+                   transport=None):
     settings = settings or Settings.from_env()
     profile = profile or load_profile(settings.profile)
     migrate(settings.db_path)
@@ -58,6 +60,7 @@ def build_services(settings=None, profile=None, *, llm=None, stt=None, destinati
         notifier=Notifier(settings, profile, transport=transport),
         policy=policy,
         twilio=twilio,
+        geocoder=geocoder or make_geocoder(settings.geocoder, demo=settings.demo, transport=transport),
     )
 
 

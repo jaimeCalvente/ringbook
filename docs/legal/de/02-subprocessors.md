@@ -9,6 +9,7 @@
 | Sicherungsspeicher | Verschlüsselte nächtliche Sicherung von Datenbank und Audio (restic), 30 Tage | Nur verschlüsselte Daten; die Anwendungsschlüssel liegen dort nicht | [OFFEN: Anbieter (zum Beispiel eine Hetzner Storage Box), Land, Vertrag] |
 | E-Mail-Anbieter (SMTP) | Benachrichtigungen an das Personal | Hinweistext mit Link, nie Transkripttext oder Rufnummer | [OFFEN: Anbieter oder eigener Mailserver des Betriebs] |
 | Anbieter für Sprach- und Sprachmodelle | Transkription und Einordnung, nur wenn das Profil auf einen benannten Server leitet | Anrufaudio (Sprache) und Transkripttext (Sprachmodell) | Nur bei `allowlist`-Routing; siehe Tabelle unten. Bei `local_only` verlassen keine Anrufdaten den Server |
+| Adressdienst (OpenCage GmbH, Berlin), optional | Prüft, ob eine auf der Aufnahme gehörte Adresse existiert (`RINGBOOK_GEOCODER_PROVIDER=opencage`) | Nur der Adresstext, nie Name oder Nummer des Anrufers; gesendet mit `no_record=1` | Server laut OpenCage in der EU (Deutschland, Finnland); Anfragen laut OpenCage nach sechs Monaten gelöscht. [OFFEN: Auftragsverarbeitungsvertrag, Löschfrist und `no_record` bestätigen] |
 
 ## Modell-Routing je Profil
 

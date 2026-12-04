@@ -5,7 +5,7 @@ import re
 from datetime import date as Date, time
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import holidays
@@ -208,6 +208,9 @@ class Profile(Strict):
     languages: list[str] = Field(min_length=1)
     timezone: str
     phone_region: str = Field(pattern=r"[A-Z]{2}")
+    # Countries an address may be in when the address service checks it; empty means the business's own country
+    # (phone_region). A business near a border, or one that takes customers from abroad, lists more.
+    address_countries: list[Annotated[str, Field(pattern=r"[A-Z]{2}")]] = []
     opening_hours: dict[str, list[str]]
     recording: Recording
     call_types: dict[str, CallType]
@@ -223,6 +226,10 @@ class Profile(Strict):
     spam: Spam = Spam()
     telephony: Telephony = Telephony()
     model_privacy: ModelPrivacy = ModelPrivacy()
+
+    @property
+    def address_country_codes(self):
+        return self.address_countries or [self.phone_region]
 
     @field_validator("languages")
     @classmethod

@@ -490,5 +490,13 @@
  "ui.turn.quoted_agreement": "Quoted as the agreement",
  "ui.turn.quoted_for": "Quoted for {field}",
  "ui.window.any_time": "any time",
- "ui.window.range": "{start} to {end}"
+ "ui.window.range": "{start} to {end}",
+ "msg.why.time_dropped": "a time was said, but the appointment has only a date; book the time or ask the caller",
+ "msg.voicemail_spam": "Voicemail left after a missed call: the model thinks it is spam, please check",
+ "msg.why.address_not_found": "the address service did not find this address as heard (closest: {closest})",
+ "msg.why.address_none": "the address service found no such address",
+ "msg.why.address_ambiguous": "more than one place has this street and house number; check the postcode or town with the caller",
+ "msg.why.address_not_configured": "the address could not be checked (no address service is configured)",
+ "msg.why.address_unavailable": "the address could not be checked (the address service did not answer)",
+ "msg.why.compound_house_number": "the house number was said as {number} ('… und …'), but the address does not hold it"
 }

@@ -490,5 +490,13 @@
  "ui.turn.quoted_agreement": "Citado como acuerdo",
  "ui.turn.quoted_for": "Citado para {field}",
  "ui.window.any_time": "a cualquier hora",
- "ui.window.range": "{start} a {end}"
+ "ui.window.range": "{start} a {end}",
+ "msg.why.time_dropped": "se dijo una hora, pero la cita solo tiene fecha; anote la hora o pregunte al cliente",
+ "msg.voicemail_spam": "Mensaje de voz tras una llamada perdida: el modelo cree que es spam, revíselo",
+ "msg.why.address_not_found": "el servicio de direcciones no encontró esta dirección tal como se oyó (la más parecida: {closest})",
+ "msg.why.address_none": "el servicio de direcciones no encontró esa dirección",
+ "msg.why.address_ambiguous": "esta calle y número existen en más de un lugar; confirme el código postal o la localidad con el cliente",
+ "msg.why.address_not_configured": "no se pudo comprobar la dirección (no hay servicio de direcciones configurado)",
+ "msg.why.address_unavailable": "no se pudo comprobar la dirección (el servicio de direcciones no respondió)",
+ "msg.why.compound_house_number": "el número se dijo como {number} («… und …»), pero la dirección no lo contiene"
 }

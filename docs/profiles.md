@@ -11,6 +11,7 @@ business_kind: appliance repair    # shown to the model and in the desk
 languages: [de]                    # de, es or en; the first is used for notices
 timezone: Europe/Berlin            # dates are worked out in this zone
 phone_region: DE                   # how numbers without +49 are read
+address_countries: [DE]            # where caller addresses may be; default: phone_region
 opening_hours:
   mon: ["08:00-18:00"]
   fri: ["08:00-16:00"]             # days left out are closed
@@ -112,7 +113,7 @@ fields:
 | Type | What the check requires |
 | --- | --- |
 | `text` | Every word of the value is in the quote. |
-| `address` | The same, and a house number. |
+| `address` | The same, and a house number; a German house number said unit first ("ein und 40") must appear as 41. Then the address service must find exactly this street, house number and (when said) postcode in one place, in `address_countries` (default: the `phone_region` country). Otherwise the call goes to staff with the closest match; Ringbook never corrects an address. |
 | `phone` | Parses as a phone number for `phone_region` and matches the digits in the quote. With `caller_id_fallback`, a number that was not said is taken from caller ID and marked so. |
 | `money` | The amount is a number in the quote. The currency follows the region. |
 | `choice` | One of the `options`, and the quote contains one of that option's `keywords` (a keyword also matches longer words that start with it, so `waschmaschine` matches `Waschmaschinen`). |

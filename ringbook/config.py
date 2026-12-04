@@ -86,6 +86,7 @@ class Settings:
     allowed_hosts: list[str] = field(default_factory=lambda: ["127.0.0.1", "localhost"])
     llm: ModelEndpoint = field(default_factory=lambda: ModelEndpoint("fake"))
     stt: ModelEndpoint = field(default_factory=lambda: ModelEndpoint("fake"))
+    geocoder: ModelEndpoint = field(default_factory=lambda: ModelEndpoint(""))  # "": fake in demo, none otherwise
     privacy_mode: str = ""
     allowed_model_hosts: list[str] = field(default_factory=list)
     upload_secret: str = ""
@@ -161,6 +162,11 @@ class Settings:
                 model=env("STT_MODEL", "small"),
                 api_key=env("STT_API_KEY"),
             ),
+            "geocoder": ModelEndpoint(
+                provider=env("GEOCODER_PROVIDER"),
+                base_url=env("GEOCODER_BASE_URL"),
+                api_key=env("GEOCODER_API_KEY"),
+            ),
             "privacy_mode": env("PRIVACY_MODE"),
             "allowed_model_hosts": env_list("ALLOWED_MODEL_HOSTS"),
             "upload_secret": env("UPLOAD_SECRET"),
@@ -183,4 +189,6 @@ class Settings:
             "stuck_hours": int(env("STUCK_HOURS", "2")),
         }
         values.update(overrides)
+        if not values["demo"] and values["geocoder"].provider == "fake":
+            raise ConfigError(["GEOCODER_PROVIDER=fake finds every address and is for the demo only; use opencage or none"])
         return cls(**values)

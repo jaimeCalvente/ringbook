@@ -304,10 +304,34 @@ def parse_window(value):
     return day, start, end
 
 
+GERMAN_UNITS = {"ein": 1, "eins": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "funf": 5, "sechs": 6,
+                "sieben": 7, "acht": 8, "neun": 9}
+GERMAN_TENS = {"zwanzig": 20, "dreißig": 30, "dreissig": 30, "vierzig": 40, "fünfzig": 50, "funfzig": 50,
+               "sechzig": 60, "siebzig": 70, "achtzig": 80, "neunzig": 90}
+_UNIT = "|".join(sorted(GERMAN_UNITS, key=len, reverse=True))
+_TENS = "|".join(sorted(GERMAN_TENS, key=len, reverse=True))
+COMPOUND = re.compile(rf"(?<![\w])({_UNIT}|[1-9])\s*-?\s*und\s*-?\s*({_TENS}|[2-9]0)(?![\w])", re.IGNORECASE)
+
+
+def compound_numbers(quote):
+    """German numbers said unit first, as a speech recogniser may write them: "ein und 40", "einundvierzig",
+    "drei und zwanzig" -> 41, 41, 23."""
+    found = []
+    for unit, tens in COMPOUND.findall(quote or ""):
+        u = int(unit) if unit.isdigit() else GERMAN_UNITS[unit.casefold()]
+        t = int(tens) if tens.isdigit() else GERMAN_TENS[tens.casefold()]
+        found.append(t + u)
+    return found
+
+
 def check_address(value, quote):
     value = check_text(value, quote)
     if not re.search(r"\d", value):
         raise Rejected("no house number")
+    numbers = set(re.findall(r"\d+", value))
+    for number in compound_numbers(quote):
+        if str(number) not in numbers:
+            raise Rejected(f"the house number was said as {number} ('… und …'), but the address does not hold it")
     return value
 
 

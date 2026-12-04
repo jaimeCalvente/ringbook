@@ -9,6 +9,7 @@
 | Backup storage | Encrypted nightly backup of database and audio (restic), 30 days | Encrypted data only; the application keys are not stored there | [OPEN: provider (for example a Hetzner Storage Box), country, agreement] |
 | Email provider (SMTP) | Alerts to staff | Alert text with a link, never transcript text or the caller's number | [OPEN: provider or the business's own mail server] |
 | Speech and language model provider | Transcription and classification, only where the profile routes to a named host | Call audio (speech) and transcript text (language model) | Only under `allowlist` routing; see the table below. Under `local_only` no call data leaves the server |
+| Address service (OpenCage GmbH, Berlin), optional | Checks that an address heard on the recording exists (`RINGBOOK_GEOCODER_PROVIDER=opencage`) | The address text only, never the caller's name or number; sent with `no_record=1` | Servers in the EU (Germany, Finland) according to OpenCage; queries deleted after six months according to OpenCage. [OPEN: data processing agreement, confirm retention and `no_record`] |
 
 ## Model routing by profile
 

@@ -9,6 +9,7 @@
 | Almacenamiento de copias | Copia cifrada nocturna de base de datos y audio (restic), 30 días | Solo datos cifrados; las claves de la aplicación no se guardan allí | [ABIERTO: proveedor (por ejemplo una Hetzner Storage Box), país, contrato] |
 | Proveedor de correo (SMTP) | Avisos al personal | Texto del aviso con enlace, nunca texto de transcripciones ni el número de quien llama | [ABIERTO: proveedor o servidor de correo propio del negocio] |
 | Proveedor de modelos de voz y de lenguaje | Transcripción y clasificación, solo si el perfil enruta a un servidor nombrado | Audio de la llamada (voz) y texto de la transcripción (modelo de lenguaje) | Solo con enrutado `allowlist`; véase la tabla. Con `local_only` ningún dato de llamadas sale del servidor |
+| Servicio de direcciones (OpenCage GmbH, Berlín), opcional | Comprueba que una dirección oída en la grabación existe (`RINGBOOK_GEOCODER_PROVIDER=opencage`) | Solo el texto de la dirección, nunca el nombre ni el número del cliente; se envía con `no_record=1` | Servidores en la UE (Alemania, Finlandia) según OpenCage; consultas borradas a los seis meses según OpenCage. [ABIERTO: contrato de encargo, confirmar plazo de borrado y `no_record`] |
 
 ## Enrutado de modelos por perfil
 

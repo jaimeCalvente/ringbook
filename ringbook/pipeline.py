@@ -29,6 +29,7 @@ from .evidence import (
     parse_amount,
     parse_window,
 )
+from .geocode import NoGeocoder
 from .privacy import number_hash, to_e164
 from .router import HostRefused, ModelError, ModelUnavailable, ask
 from .store import FINAL_STATES, connect, now_iso
@@ -57,6 +58,7 @@ class Services:
     notifier: object
     policy: object
     twilio: object = None
+    geocoder: object = None
 
     @property
     def db(self):
@@ -399,6 +401,7 @@ class Pipeline:
         verdict = call.decrypt_json("classification_enc")
         results, reasons, notes = check_fields(profile, extraction["proposals"], self.transcript(call),
                                                call.started, call.caller)
+        self.check_addresses(call, results, reasons, notes)
         fields = {name: result.as_dict() for name, result in results.items()}
         extraction["fields"] = fields
         columns = {"extraction_enc": self.services.vault.encrypt_json(extraction), "check_notes": json.dumps(notes)}
@@ -415,6 +418,26 @@ class Pipeline:
             self.to_staff(call, reasons, **columns)
             return
         self.advance(call, "checked", **columns)
+
+    def check_addresses(self, call, results, reasons, notes):
+        """An address heard on the recording must exist as heard; otherwise staff check it (never corrected here)."""
+        profile = self.services.profile
+        geocoder = self.services.geocoder or NoGeocoder()
+        language = getattr(call, "language", None) or profile.language
+        for spec in profile.fields:
+            result = results.get(spec.name)
+            if spec.type != "address" or result is None or result.status != "accepted" or result.source != "transcript":
+                continue
+            problem = geocoder.verify(result.value, profile.address_country_codes, language)
+            if problem is None:
+                continue
+            log.info("Call %s: address not confirmed by the address service", call.id)
+            result.status, result.reason = "rejected", problem
+            if spec.required:
+                reasons.append(f"{field_label(spec)} rejected: {problem}")
+            else:
+                result.value = None
+                notes.append(f"{field_label(spec)} not verified, left blank ({problem})")
 
     def book(self, call, *, actor=None):
         """Create the customer and booking, add the note, then read the booking back."""

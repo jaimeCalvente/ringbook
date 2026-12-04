@@ -6,7 +6,7 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from ringbook.app import create_app
-from ringbook.config import Settings
+from ringbook.config import ModelEndpoint, Settings
 from ringbook.fixtures import call_kwargs, load_fixtures
 from ringbook.pipeline import Pipeline, ingest
 from ringbook.services import build_services
@@ -24,6 +24,8 @@ def make_settings(tmp_path, **overrides):
         "secret_key": b"s" * 32,
         "hash_key": b"h" * 32,
         "public_url": "http://127.0.0.1",
+        # Finds every address as heard; tests of the address check pass their own FakeGeocoder with addresses.
+        "geocoder": ModelEndpoint("fake"),
     }
     values.update(overrides)
     return Settings(**values)
