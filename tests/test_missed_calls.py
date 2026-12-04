@@ -279,3 +279,31 @@ def test_answered_calls_are_not_swept(tmp_path, fixtures):
     dial_status(client, "completed")
     assert missed.sweep(services, Pipeline(services), now=datetime.now(UTC) + timedelta(hours=3)) == 0
     assert count(services, "calls") == 0
+
+
+def voicemail_answered_as(tmp_path, classification, extraction=()):
+    fixture = {**VOICEMAIL_FIXTURE, "responses": {"classification": [classification], "extraction": list(extraction)}}
+    settings = make_settings(tmp_path, twilio_account_sid=SID, twilio_auth_token=TOKEN)
+    services = build_services(settings, stt=FixedSpeech(fixture), llm=FakeChat({fixture["id"]: fixture}),
+                              transport=httpx.MockTransport(TwilioApi()))
+    client = TestClient(create_app(services=services, start_worker=False), base_url="http://127.0.0.1")
+    post_twilio(client, "/telephony/twilio/voice", VOICE)
+    dial_status(client, "no-answer")
+    post_twilio(client, "/telephony/twilio/voicemail", VOICEMAIL)
+    return services, Pipeline(services).load(only(services)["id"])
+
+
+def test_a_voicemail_the_model_calls_a_booking_stays_a_callback_when_it_cannot_be_booked(tmp_path):
+    # Found by kit-bench (rb-02, qwen3.5:4b): the type became new_booking and a callback filter missed the call.
+    services, call = voicemail_answered_as(tmp_path, {
+        "call_type": "new_booking", "summary": "Frau Hoffmann bittet um Rückruf.",
+        "confirmation": {"caller_quote": "bitte rufen Sie mich zurück", "staff_quote": "bitte rufen Sie mich zurück"}})
+    assert call.state == "needs_staff" and call.call_type == "callback"
+    assert json.loads(call.reasons)[0].startswith("Missed call")
+    assert only(services, "SELECT * FROM alerts")["resolved_at"] is None
+
+
+def test_a_voicemail_the_model_calls_spam_is_kept_for_staff(tmp_path):
+    _, call = voicemail_answered_as(tmp_path, {"call_type": "spam", "summary": "Werbung.", "confirmation": None})
+    assert call.state == "needs_staff" and call.call_type == "callback" and call.audio_file
+    assert any("spam" in r for r in json.loads(call.reasons))

@@ -380,6 +380,12 @@ def check_date_window(value, quote, profile, call_time: datetime, context=""):
         if not inside or (end and end > inside[0][1]):
             raise Rejected("the time is outside opening hours")
         check_time(start, end, quote)
+    else:
+        # A bare date must not drop a clock time the caller said (found by kit-bench: "Donnerstag zwischen 8 und
+        # 12 Uhr" was booked as Thursday with no time). A part of the day alone may still book the date alone.
+        said, ambiguous = times_said(quote)
+        if said or ambiguous:
+            raise Rejected("a time was said, but the appointment has only a date; book the time or ask the caller")
     return {
         "date": day.isoformat(),
         "start": start.strftime("%H:%M") if start else None,

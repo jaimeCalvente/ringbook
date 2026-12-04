@@ -268,3 +268,24 @@ def test_a_closure_overrides_the_package_name_and_unknown_calendars_are_refused(
         PublicHolidays(country="DE", subdiv="XX")
     with pytest.raises(ValidationError, match="no calendar"):
         PublicHolidays(country="ZZ")
+
+
+# A bare date must not drop a time the caller said (found by kit-bench, rb-01 with qwen3.5:4b) ----------
+
+@pytest.mark.parametrize(("profile", "quote"), [
+    (BERLIN, "Donnerstag zwischen 8 und 12 Uhr"),
+    (BERLIN, "Donnerstagvormittag zwischen acht und zwölf, das geht."),
+    (SALON, "Thursday at half past ten"),
+    (CLINIC, "el jueves a las diez y media"),
+])
+def test_a_date_without_the_time_that_was_said_is_rejected(profile, quote):
+    rejected(profile, "2026-11-26", quote, "appointment has only a date")
+
+
+@pytest.mark.parametrize(("profile", "quote"), [
+    (BERLIN, "Donnerstag passt mir."),
+    (SALON, "Thursday is fine."),
+    (CLINIC, "El jueves me va bien."),
+])
+def test_a_date_alone_is_still_accepted_when_no_time_was_said(profile, quote):
+    accepted(profile, "2026-11-26", quote)

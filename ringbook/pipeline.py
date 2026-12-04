@@ -235,8 +235,13 @@ class Pipeline:
         self.services.notifier.alert(call.id, f"Processing failed at the {meta['resume_state']} step")
 
     def to_staff(self, call, reasons, **columns):
-        if call.meta.get("missed") and not reasons[0].startswith("Missed call"):
-            reasons = ["Missed call: nobody answered, a callback is needed", *reasons]
+        if call.meta.get("missed"):
+            # A missed call stays a callback whatever the model said about the voicemail: only a booking that
+            # passes every check may change its type (found by kit-bench: a voicemail classified as a booking
+            # that then failed its checks lost the callback type).
+            columns["call_type"] = "callback"
+            if not reasons[0].startswith("Missed call"):
+                reasons = ["Missed call: nobody answered, a callback is needed", *reasons]
         self.advance(call, "needs_staff", reasons=json.dumps(reasons), **columns)
         summary = reasons[0] if len(reasons) == 1 else f"{reasons[0]} (and {len(reasons) - 1} more)"
         self.services.notifier.alert(call.id, summary)
@@ -345,9 +350,12 @@ class Pipeline:
         call_type = answer.call_type
         spec = profile.call_types.get(call_type)
         verdict = {"answer": answer.model_dump(), "confirmation_problem": None}
-        if call.meta.get("missed") and call_type not in profile.book_on and not (spec and spec.ignore):
-            # A voicemail that is not a booking stays a callback for staff, with the summary for context.
-            self.to_staff(call, ["Voicemail left after a missed call: callback needed"], call_type="callback",
+        if call.meta.get("missed") and call_type not in profile.book_on:
+            # A voicemail that is not a booking stays a callback for staff, with the summary for context. The
+            # model calling it spam is not enough to drop a missed call (only blocked numbers are dropped, in code).
+            reason = ("Voicemail left after a missed call: callback needed" if not (spec and spec.ignore) else
+                      "Voicemail left after a missed call: the model thinks it is spam, please check")
+            self.to_staff(call, [reason], call_type="callback",
                           summary_enc=self.services.vault.encrypt_text(answer.summary),
                           classification_enc=self.services.vault.encrypt_json(verdict))
             return
