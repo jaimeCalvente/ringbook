@@ -253,4 +253,8 @@ The tests cover duplicate webhooks, a crash between creating a booking and recor
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The Geist and Geist Mono fonts in `ringbook/static/fonts` are by Vercel, under the SIL Open Font License ([OFL.txt](ringbook/static/fonts/OFL.txt)). They are served by Ringbook itself, so no page loads anything from another host.
+Proprietary, all rights reserved. Use requires a written licence agreement ([LICENSE](LICENSE)).
+
+Geist and Geist Mono are distributed under the [SIL Open Font License](ringbook/static/fonts/OFL.txt).
+
+[Third-party licence audit](docs/third-party-licences.md)

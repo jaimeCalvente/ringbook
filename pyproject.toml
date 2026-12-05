@@ -3,6 +3,9 @@ name = "ringbook"
 version = "0.1.0"
 description = "Recorded business phone calls into checked bookings, with a staff inbox for everything unclear"
 requires-python = ">=3.14"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
+classifiers = ["Private :: Do Not Upload"]
 dependencies = [
     "fastapi==0.165.0",
     "uvicorn==0.55.0",
@@ -26,3 +29,6 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
 ]
+
+[tool.uv]
+package = false
