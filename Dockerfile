@@ -1,4 +1,4 @@
-FROM python:3.14.6-slim
+FROM python:3.14.10-slim
 # Optional extras, for local transcription: docker build --build-arg UV_EXTRAS="--extra local-speech" .
 ARG UV_EXTRAS=""
 COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /bin/uv
