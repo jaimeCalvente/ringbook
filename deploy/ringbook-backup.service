@@ -1,0 +1,11 @@
+[Unit]
+Description=Ringbook backup to the encrypted restic repository
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Install: copy deploy/ to /opt/ringbook/deploy and the settings to /etc/ringbook/backup.env (mode 600), see docs/operations.md.
+Environment=BACKUP_ENV_FILE=/etc/ringbook/backup.env
+ExecStart=/opt/ringbook/deploy/backup.sh
+Nice=10

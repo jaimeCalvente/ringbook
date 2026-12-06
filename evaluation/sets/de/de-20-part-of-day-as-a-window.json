@@ -1,0 +1,140 @@
+{
+  "id": "de-20-part-of-day-as-a-window",
+  "profile": "appliance-repair-berlin",
+  "title": "part of day as a window",
+  "call": {
+    "caller": "+49 151 9999 0020",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-26T09:30:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Ayla Demir. Meine Kühlschrank kühlt nicht mehr richtig."
+      },
+      {
+        "start": 10.6,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Gneisenaustraße 88, 10961 Berlin."
+      },
+      {
+        "start": 16.8,
+        "end": 19.5,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag vormittags frei."
+      },
+      {
+        "start": 20.1,
+        "end": 22.8,
+        "speaker": "caller",
+        "text": "Dienstag vormittags, das passt mir gut."
+      },
+      {
+        "start": 23.4,
+        "end": 27.0,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag vormittags ein."
+      },
+      {
+        "start": 27.6,
+        "end": 29.4,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 30.0,
+        "end": 31.8,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Ayla Demir: Dienstag vormittags.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Dienstag vormittags ein."
+        },
+        "summaries": {
+          "de": "Ayla Demir: Kühlschrank gebucht, Dienstag vormittags.",
+          "en": "Ayla Demir books fridge: Dienstag vormittags.",
+          "es": "Ayla Demir reserva frigorífico: Dienstag vormittags."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Ayla Demir",
+          "quote": "Ayla Demir"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Gneisenaustraße 88, 10961 Berlin",
+          "quote": "Gneisenaustraße 88, 10961 Berlin"
+        },
+        "appliance": {
+          "value": "fridge",
+          "quote": "Guten Tag, hier ist Ayla Demir. Meine Kühlschrank kühlt nicht mehr richtig."
+        },
+        "fault": {
+          "value": "kühlt nicht mehr richtig",
+          "quote": "Guten Tag, hier ist Ayla Demir. Meine Kühlschrank kühlt nicht mehr richtig."
+        },
+        "appointment": {
+          "value": "2026-12-01 09:00-12:00",
+          "quote": "Dienstag vormittags"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Gneisenaustraße 88, 10961 Berlin",
+      "appliance": "fridge",
+      "fault": "kühlt nicht mehr richtig",
+      "name": "Ayla Demir",
+      "phone": "+4915199990020",
+      "appointment": {
+        "date": "2026-12-01",
+        "start": "09:00",
+        "end": "12:00"
+      }
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

@@ -16,12 +16,16 @@ dependencies = [
     "cryptography==50.0.2",
     "python-multipart==0.0.34",
     "tzdata==2026.6",
+    "holidays==0.110",
 ]
 
 [project.optional-dependencies]
 # Local transcription with Whisper models. Not needed for the demo, the tests or CI.
 local-speech = [
     "faster-whisper==1.2.1",
+    # PyAV 19 removed the metadata_errors argument that faster-whisper 1.2.1 passes to av.open(): every
+    # transcription fails with a TypeError. Found by kit-bench on 2026-12-04.
+    "av>=18.1,<19",
 ]
 
 [dependency-groups]

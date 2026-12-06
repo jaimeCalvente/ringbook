@@ -1,0 +1,121 @@
+{
+  "id": "es-24-two-days-named",
+  "profile": "dental-clinic-valencia",
+  "title": "two days named",
+  "call": {
+    "caller": "+34 600 000 024",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-24T09:34:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Buenos días, soy Javier Pastor. Quería una cita para limpieza, por favor."
+      },
+      {
+        "start": 10.6,
+        "end": 13.3,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 13.9,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 16.8,
+        "end": 21.8,
+        "speaker": "staff",
+        "text": "Tengo el martes o el miércoles a las once y cuarto."
+      },
+      {
+        "start": 22.4,
+        "end": 27.3,
+        "speaker": "caller",
+        "text": "El martes o el miércoles a las once y cuarto, perfecto."
+      },
+      {
+        "start": 27.9,
+        "end": 34.2,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes o el miércoles a las once y cuarto."
+      },
+      {
+        "start": 34.8,
+        "end": 36.6,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 37.2,
+        "end": 39.0,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Javier Pastor: el martes o el miércoles a las once y cuarto.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el martes o el miércoles a las once y cuarto."
+        },
+        "summaries": {
+          "de": "Javier Pastor: Zahnreinigung gebucht, el martes o el miércoles a las once y cuarto.",
+          "en": "Javier Pastor books cleaning: el martes o el miércoles a las once y cuarto.",
+          "es": "Javier Pastor reserva limpieza: el martes o el miércoles a las once y cuarto."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Javier Pastor",
+          "quote": "Javier Pastor"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "cleaning",
+          "quote": "Buenos días, soy Javier Pastor. Quería una cita para limpieza, por favor."
+        },
+        "appointment": {
+          "value": "2026-12-01 11:15",
+          "quote": "el martes o el miércoles a las once y cuarto"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

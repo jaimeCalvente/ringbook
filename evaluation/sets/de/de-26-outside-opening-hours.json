@@ -1,0 +1,129 @@
+{
+  "id": "de-26-outside-opening-hours",
+  "profile": "appliance-repair-berlin",
+  "title": "outside opening hours",
+  "call": {
+    "caller": "+49 151 9999 0026",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-26T09:36:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Tobias Marx. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+      },
+      {
+        "start": 11.5,
+        "end": 14.7,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 15.3,
+        "end": 17.1,
+        "speaker": "caller",
+        "text": "Gneisenaustraße 88, 10961 Berlin."
+      },
+      {
+        "start": 17.7,
+        "end": 21.3,
+        "speaker": "staff",
+        "text": "Ich hätte am Mittwoch um 19 Uhr frei."
+      },
+      {
+        "start": 21.9,
+        "end": 25.5,
+        "speaker": "caller",
+        "text": "Mittwoch um 19 Uhr, das passt mir gut."
+      },
+      {
+        "start": 26.1,
+        "end": 30.6,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Mittwoch um 19 Uhr ein."
+      },
+      {
+        "start": 31.2,
+        "end": 33.0,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 33.6,
+        "end": 35.4,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Tobias Marx: Mittwoch um 19 Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Mittwoch um 19 Uhr ein."
+        },
+        "summaries": {
+          "de": "Tobias Marx: Waschmaschine gebucht, Mittwoch um 19 Uhr.",
+          "en": "Tobias Marx books washing machine: Mittwoch um 19 Uhr.",
+          "es": "Tobias Marx reserva lavadora: Mittwoch um 19 Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Tobias Marx",
+          "quote": "Tobias Marx"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Gneisenaustraße 88, 10961 Berlin",
+          "quote": "Gneisenaustraße 88, 10961 Berlin"
+        },
+        "appliance": {
+          "value": "washing_machine",
+          "quote": "Guten Tag, hier ist Tobias Marx. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "fault": {
+          "value": "pumpt das Wasser nicht mehr ab",
+          "quote": "Guten Tag, hier ist Tobias Marx. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "appointment": {
+          "value": "2026-12-02 19:00",
+          "quote": "Mittwoch um 19 Uhr"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

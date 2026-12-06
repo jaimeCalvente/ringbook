@@ -6,11 +6,11 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from ringbook.app import create_app
-from ringbook.config import Settings
+from ringbook.config import ModelEndpoint, Settings
 from ringbook.fixtures import call_kwargs, load_fixtures
 from ringbook.pipeline import Pipeline, ingest
 from ringbook.services import build_services
-from ringbook.store import connect, now_iso
+from ringbook.store import connect
 from ringbook.users import add_user
 
 PASSWORD = "correct-horse-battery"
@@ -24,6 +24,8 @@ def make_settings(tmp_path, **overrides):
         "secret_key": b"s" * 32,
         "hash_key": b"h" * 32,
         "public_url": "http://127.0.0.1",
+        # Finds every address as heard; tests of the address check pass their own FakeGeocoder with addresses.
+        "geocoder": ModelEndpoint("fake"),
     }
     values.update(overrides)
     return Settings(**values)
@@ -58,9 +60,8 @@ def run_fixture(services, fixture, **changes):
 
 
 def add_customer(services, name, phone, address=None):
-    with connect(services.db, write=True) as conn:
-        conn.execute("INSERT INTO jb_customers (name, phone, address, created_at) VALUES (?, ?, ?, ?)",
-                     (name, phone, address, now_iso()))
+    services.destination.create_customer({"name": name, "phone": phone, "address": address},
+                                         f"setup:{count(services, 'jb_customers')}")
 
 
 def count(services, table, where="1=1", args=()):
@@ -84,7 +85,7 @@ def client_for(services_for):
         add_user(services.db, "anke", "Anke Kühn", "admin", PASSWORD)
         add_user(services.db, "jonas", "Jonas Brandt", "staff", PASSWORD)
         app = create_app(services=services, start_worker=False)
-        return TestClient(app, base_url="http://127.0.0.1")
+        return TestClient(app, base_url=services.settings.public_url)
 
     return build
 

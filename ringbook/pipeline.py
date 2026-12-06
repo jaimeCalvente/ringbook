@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import prompts
+from . import language as detection, prompts
 from .destinations import CustomerConflict, DestinationError
 from .evidence import (
     CURRENCIES,
@@ -29,6 +29,7 @@ from .evidence import (
     parse_amount,
     parse_window,
 )
+from .geocode import NoGeocoder
 from .privacy import number_hash, to_e164
 from .router import HostRefused, ModelError, ModelUnavailable, ask
 from .store import FINAL_STATES, connect, now_iso
@@ -57,6 +58,7 @@ class Services:
     notifier: object
     policy: object
     twilio: object = None
+    geocoder: object = None
 
     @property
     def db(self):
@@ -235,6 +237,13 @@ class Pipeline:
         self.services.notifier.alert(call.id, f"Processing failed at the {meta['resume_state']} step")
 
     def to_staff(self, call, reasons, **columns):
+        if call.meta.get("missed"):
+            # A missed call stays a callback whatever the model said about the voicemail: only a booking that
+            # passes every check may change its type (found by kit-bench: a voicemail classified as a booking
+            # that then failed its checks lost the callback type).
+            columns["call_type"] = "callback"
+            if not reasons[0].startswith("Missed call"):
+                reasons = ["Missed call: nobody answered, a callback is needed", *reasons]
         self.advance(call, "needs_staff", reasons=json.dumps(reasons), **columns)
         summary = reasons[0] if len(reasons) == 1 else f"{reasons[0]} (and {len(reasons) - 1} more)"
         self.services.notifier.alert(call.id, summary)
@@ -247,6 +256,7 @@ class Pipeline:
                      audio_deleted_at=stamp if call.audio_file else None, transcript_enc=None,
                      transcript_deleted_at=stamp if call.transcript_enc else None, classification_enc=None,
                      summary_enc=None, **columns)
+        self.resolve_alert(call)
 
     # Steps -----------------------------------------------------------------
 
@@ -257,7 +267,8 @@ class Pipeline:
         spam_reason = None
         if caller and caller in blocked:
             spam_reason = "Blocked number"
-        elif call.duration_seconds < profile.spam.min_duration_seconds:
+        elif call.duration_seconds < profile.spam.min_duration_seconds and not call.meta.get("missed"):
+            # (a short voicemail still needs a callback, so the length rule does not apply to missed calls)
             spam_reason = f"Shorter than {profile.spam.min_duration_seconds} seconds"
         twilio = call.source == "twilio" and self.services.twilio
         if spam_reason:
@@ -296,7 +307,7 @@ class Pipeline:
         audio = None
         if call.audio_file:
             audio = self.services.vault.decrypt(audio_path(self.services, call.audio_file).read_bytes())
-        meta = call.meta
+        meta = {**call.meta, "caller_channel": self.services.profile.telephony.caller_channel}
         try:
             result = self.services.stt.transcribe(audio, dual_channel=bool(meta.get("dual_channel")),
                                                   languages=self.services.profile.languages, meta=meta)
@@ -305,11 +316,19 @@ class Pipeline:
         except (ModelError, HostRefused) as error:
             raise Stop(f"transcription failed: {error}") from None
         segments = [s for s in result.get("segments", []) if s.get("text", "").strip()]
-        transcript = {"language": result.get("language"), "segments": segments}
         if not segments:
             self.to_staff(call, ["No speech found in the recording"], transcript_enc=None)
             return
-        self.advance(call, "transcribed", transcript_enc=self.services.vault.encrypt_json(transcript))
+        # What was said decides the language, not only the speech model's guess; a call that switches is mixed.
+        found = detection.detect(segments, fallback=result.get("language"))
+        spoken = found["language"] or self.services.profile.language
+        transcript = {"language": spoken, "stt_language": result.get("language"), "segments": segments}
+        meta = {**call.meta, "languages_seen": found["languages"] or [spoken], "mixed_languages": found["mixed"]}
+        self.advance(call, "transcribed", transcript_enc=self.services.vault.encrypt_json(transcript),
+                     language=spoken, meta=json.dumps(meta))
+        if meta.get("voicemail"):
+            # A thank-you in the language the message was left in (the profile decides whether to send one).
+            self.services.notifier.sms_caller(call.id, call.caller, spoken, kind="voicemail_ack")
 
     def transcript(self, call):
         return Transcript(call.decrypt_json("transcript_enc")["segments"])
@@ -333,6 +352,15 @@ class Pipeline:
         call_type = answer.call_type
         spec = profile.call_types.get(call_type)
         verdict = {"answer": answer.model_dump(), "confirmation_problem": None}
+        if call.meta.get("missed") and call_type not in profile.book_on:
+            # A voicemail that is not a booking stays a callback for staff, with the summary for context. The
+            # model calling it spam is not enough to drop a missed call (only blocked numbers are dropped, in code).
+            reason = ("Voicemail left after a missed call: callback needed" if not (spec and spec.ignore) else
+                      "Voicemail left after a missed call: the model thinks it is spam, please check")
+            self.to_staff(call, [reason], call_type="callback",
+                          summary_enc=self.services.vault.encrypt_text(answer.summary),
+                          classification_enc=self.services.vault.encrypt_json(verdict))
+            return
         if call_type in profile.book_on:
             verdict["confirmation_problem"] = check_confirmation(
                 transcript, answer.confirmation.model_dump() if answer.confirmation else None)
@@ -373,6 +401,7 @@ class Pipeline:
         verdict = call.decrypt_json("classification_enc")
         results, reasons, notes = check_fields(profile, extraction["proposals"], self.transcript(call),
                                                call.started, call.caller)
+        self.check_addresses(call, results, reasons, notes)
         fields = {name: result.as_dict() for name, result in results.items()}
         extraction["fields"] = fields
         columns = {"extraction_enc": self.services.vault.encrypt_json(extraction), "check_notes": json.dumps(notes)}
@@ -389,6 +418,26 @@ class Pipeline:
             self.to_staff(call, reasons, **columns)
             return
         self.advance(call, "checked", **columns)
+
+    def check_addresses(self, call, results, reasons, notes):
+        """An address heard on the recording must exist as heard; otherwise staff check it (never corrected here)."""
+        profile = self.services.profile
+        geocoder = self.services.geocoder or NoGeocoder()
+        language = getattr(call, "language", None) or profile.language
+        for spec in profile.fields:
+            result = results.get(spec.name)
+            if spec.type != "address" or result is None or result.status != "accepted" or result.source != "transcript":
+                continue
+            problem = geocoder.verify(result.value, profile.address_country_codes, language)
+            if problem is None:
+                continue
+            log.info("Call %s: address not confirmed by the address service", call.id)
+            result.status, result.reason = "rejected", problem
+            if spec.required:
+                reasons.append(f"{field_label(spec)} rejected: {problem}")
+            else:
+                result.value = None
+                notes.append(f"{field_label(spec)} not verified, left blank ({problem})")
 
     def book(self, call, *, actor=None):
         """Create the customer and booking, add the note, then read the booking back."""
@@ -422,7 +471,15 @@ class Pipeline:
             self.to_staff(call, ["The booking could not be verified in the booking system"])
             return
         self.advance(call, "booked", actor=actor or "ringbook", booked_by=actor or "ringbook", last_error=None)
+        self.resolve_alert(call)
+        self.services.notifier.booking(call.id, booking["starts_at"])
         log.info("Call %s booked as %s", call.id, found["id"])
+
+    def resolve_alert(self, call):
+        """A call that reached a final state without staff (spam, a voicemail that booked) no longer needs the inbox."""
+        with connect(self.services.db, write=True) as conn:
+            conn.execute("UPDATE alerts SET resolved_at=? WHERE call_id=? AND resolved_at IS NULL",
+                         (now_iso(), call.id))
 
     def record(self, call, **columns):
         assignments = ", ".join(f"{name}=?" for name in columns)

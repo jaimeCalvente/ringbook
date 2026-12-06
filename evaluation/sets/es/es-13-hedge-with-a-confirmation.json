@@ -1,0 +1,121 @@
+{
+  "id": "es-13-hedge-with-a-confirmation",
+  "profile": "dental-clinic-valencia",
+  "title": "hedge with a confirmation",
+  "call": {
+    "caller": "+34 600 000 013",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-25T09:23:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Buenos días, soy María Soler. Quería una cita para dolor de muelas, por favor."
+      },
+      {
+        "start": 11.5,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 14.8,
+        "end": 17.1,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 17.7,
+        "end": 21.3,
+        "speaker": "staff",
+        "text": "Tengo el martes a las diez menos cuarto."
+      },
+      {
+        "start": 21.9,
+        "end": 28.2,
+        "speaker": "caller",
+        "text": "El martes a las diez menos cuarto, quizás. Lo consulto y la llamo luego."
+      },
+      {
+        "start": 28.8,
+        "end": 33.8,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes a las diez menos cuarto."
+      },
+      {
+        "start": 34.3,
+        "end": 36.1,
+        "speaker": "caller",
+        "text": "Ya les llamo yo."
+      },
+      {
+        "start": 36.7,
+        "end": 38.5,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "María Soler: el martes a las diez menos cuarto.",
+        "confirmation": {
+          "caller_quote": "El martes a las diez menos cuarto, quizás. Lo consulto y la llamo luego.",
+          "staff_quote": "Muy bien, le anoto el martes a las diez menos cuarto."
+        },
+        "summaries": {
+          "de": "María Soler will sich den Termin noch überlegen.",
+          "en": "María Soler wants to think the appointment over.",
+          "es": "María Soler quiere pensarse la cita."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "María Soler",
+          "quote": "María Soler"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "pain",
+          "quote": "Buenos días, soy María Soler. Quería una cita para dolor de muelas, por favor."
+        },
+        "appointment": {
+          "value": "2026-12-01 09:45",
+          "quote": "el martes a las diez menos cuarto"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

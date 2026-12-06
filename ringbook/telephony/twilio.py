@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from xml.sax.saxutils import escape, quoteattr
 
 import httpx
+import phonenumbers
 
 SAY_LANGUAGES = {"de": "de-DE", "es": "es-ES", "en": "en-GB"}
 
@@ -28,9 +29,29 @@ def valid_signature(auth_token, url, params, supplied):
     return hmac.compare_digest(expected_signature(auth_token, url, params), supplied)
 
 
-def say(profile, texts):
-    language = profile.language
-    text = texts.get(language, "").strip()
+ANSWERED = {"completed", "answered"}
+UNANSWERED = {"no-answer", "busy", "failed"}
+
+
+# Before anyone has spoken the caller's country code is the only hint about the language.
+COUNTRY_LANGUAGES = {49: "de", 43: "de", 41: "de", 34: "es", 44: "en", 353: "en"}
+
+
+def call_language(profile, caller=None):
+    """The language for a prompt played before the caller has said anything: the one for the caller's country
+    code (+49/+43/+41 German, +34 Spanish, +44/+353 English), if the profile offers it, else the profile's first."""
+    try:
+        code = phonenumbers.parse(caller, None).country_code if caller else None
+    except phonenumbers.NumberParseException:
+        code = None
+    language = COUNTRY_LANGUAGES.get(code)
+    return language if language in profile.languages else profile.language
+
+
+def say(profile, texts, language=None):
+    """A <Say> in the call's language, from the profile's text for that language."""
+    language = language if language in SAY_LANGUAGES else call_language(profile)
+    text = (texts.get(language) or texts.get(profile.language) or "").strip()
     if not text:
         return ""
     return f"<Say language={quoteattr(SAY_LANGUAGES[language])}>{escape(text)}</Say>"
@@ -38,7 +59,10 @@ def say(profile, texts):
 
 def dial(profile, public_url, *, record):
     numbers = "".join(f"<Number>{escape(n)}</Number>" for n in profile.telephony.staff_numbers)
-    attributes = f' timeout="{profile.telephony.dial_timeout_seconds}"'
+    # The action URL is called when the dialled leg ends, whatever the result; that is how a call nobody
+    # answered is noticed.
+    action = quoteattr(f"{public_url}/telephony/twilio/dial-status")
+    attributes = f' timeout="{profile.telephony.dial_timeout_seconds}" action={action}'
     if record:
         callback = quoteattr(f"{public_url}/telephony/twilio/recording")
         attributes += (f' record="record-from-answer-dual" recordingStatusCallback={callback}'
@@ -50,7 +74,7 @@ def twiml(body):
     return f'<?xml version="1.0" encoding="UTF-8"?><Response>{body}</Response>'
 
 
-def answer(profile, public_url):
+def answer(profile, public_url, language=None):
     """TwiML for an incoming call, following the profile's recording mode."""
     if not profile.telephony.staff_numbers:
         return twiml("<Hangup/>")
@@ -58,14 +82,39 @@ def answer(profile, public_url):
     if mode == "off":
         return twiml(dial(profile, public_url, record=False))
     if mode == "announce":
-        return twiml(say(profile, profile.recording.announcement) + dial(profile, public_url, record=True))
+        return twiml(say(profile, profile.recording.announcement, language) + dial(profile, public_url, record=True))
     action = quoteattr(f"{public_url}/telephony/twilio/consent")
-    gather = f'<Gather numDigits="1" timeout="6" action={action}>{say(profile, profile.recording.consent_prompt)}</Gather>'
+    prompt = say(profile, profile.recording.consent_prompt, language)
+    gather = f'<Gather numDigits="1" timeout="6" action={action}>{prompt}</Gather>'
     return twiml(gather + f"<Redirect>{escape(public_url)}/telephony/twilio/consent</Redirect>")
 
 
-def after_consent(profile, public_url, digits):
-    return twiml(dial(profile, public_url, record=digits == "1"))
+def consent_decision(profile, digits):
+    """Whether to record, and how the caller declined when not. Returns (record, detail); detail is None when
+    recording, otherwise "pressed 2" or "no key pressed"."""
+    digits = (digits or "").strip()
+    if profile.recording.consent_style == "press_to_decline":
+        return (False, "pressed 2") if digits == "2" else (True, None)
+    if digits == "1":
+        return True, None
+    return False, f"pressed {digits}" if digits else "no key pressed"
+
+
+def after_consent(profile, public_url, record, language=None):
+    notice = "" if record else say(profile, profile.recording.declined_notice, language)
+    return twiml(notice + dial(profile, public_url, record=record))
+
+
+def after_dial(profile, public_url, status, language=None):
+    """What the caller hears when the dialled leg ends. Unanswered calls go to voicemail."""
+    voicemail = profile.voicemail
+    if status not in UNANSWERED or not voicemail.enabled:
+        return twiml("<Hangup/>")
+    done = quoteattr(f"{public_url}/telephony/twilio/hangup")
+    callback = quoteattr(f"{public_url}/telephony/twilio/voicemail")
+    record = (f'<Record maxLength="{voicemail.max_seconds}" playBeep="true" trim="trim-silence" action={done}'
+              f' recordingStatusCallback={callback} recordingStatusCallbackEvent="completed"/>')
+    return twiml(say(profile, voicemail.prompt, language) + record + "<Hangup/>")
 
 
 class TwilioRecordings:

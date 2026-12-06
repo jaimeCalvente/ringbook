@@ -1,0 +1,129 @@
+{
+  "id": "de-22-closed-on-that-date-2",
+  "profile": "appliance-repair-berlin",
+  "title": "closed on that date 2",
+  "call": {
+    "caller": "+49 151 9999 0022",
+    "called": "+49 30 9999 0100",
+    "started_at": "2027-03-03T09:32:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 9.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Jonas Albrecht. Meine Geschirrspüler läuft aus."
+      },
+      {
+        "start": 9.8,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 13.5,
+        "end": 15.8,
+        "speaker": "caller",
+        "text": "Boxhagener Straße 9, 10245 Berlin."
+      },
+      {
+        "start": 16.4,
+        "end": 20.0,
+        "speaker": "staff",
+        "text": "Ich hätte am Montag um halb zehn frei."
+      },
+      {
+        "start": 20.6,
+        "end": 24.2,
+        "speaker": "caller",
+        "text": "Montag um halb zehn, das passt mir gut."
+      },
+      {
+        "start": 24.8,
+        "end": 29.2,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Montag um halb zehn ein."
+      },
+      {
+        "start": 29.9,
+        "end": 31.7,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 32.2,
+        "end": 34.0,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Jonas Albrecht: Montag um halb zehn.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Montag um halb zehn ein."
+        },
+        "summaries": {
+          "de": "Jonas Albrecht: Geschirrspüler gebucht, Montag um halb zehn.",
+          "en": "Jonas Albrecht books dishwasher: Montag um halb zehn.",
+          "es": "Jonas Albrecht reserva lavavajillas: Montag um halb zehn."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Jonas Albrecht",
+          "quote": "Jonas Albrecht"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Boxhagener Straße 9, 10245 Berlin",
+          "quote": "Boxhagener Straße 9, 10245 Berlin"
+        },
+        "appliance": {
+          "value": "dishwasher",
+          "quote": "Guten Tag, hier ist Jonas Albrecht. Meine Geschirrspüler läuft aus."
+        },
+        "fault": {
+          "value": "läuft aus",
+          "quote": "Guten Tag, hier ist Jonas Albrecht. Meine Geschirrspüler läuft aus."
+        },
+        "appointment": {
+          "value": "2027-03-08 09:30",
+          "quote": "Montag um halb zehn"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

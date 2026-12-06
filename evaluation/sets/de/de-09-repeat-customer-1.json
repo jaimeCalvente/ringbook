@@ -1,0 +1,147 @@
+{
+  "id": "de-09-repeat-customer-1",
+  "profile": "appliance-repair-berlin",
+  "title": "repeat customer 1",
+  "call": {
+    "caller": "+49 151 9999 0009",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T09:19:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": [
+      {
+        "name": "Nadine Fuchs",
+        "phone": "+4915199990009",
+        "address": "Alter Weg 1"
+      }
+    ]
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Nadine Fuchs. Meine Kühlschrank kühlt nicht mehr richtig."
+      },
+      {
+        "start": 10.6,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Müllerstraße 120, 13353 Berlin."
+      },
+      {
+        "start": 16.8,
+        "end": 20.8,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag um zehn nach neun frei."
+      },
+      {
+        "start": 21.4,
+        "end": 25.5,
+        "speaker": "caller",
+        "text": "Dienstag um zehn nach neun, das passt mir gut."
+      },
+      {
+        "start": 26.1,
+        "end": 31.0,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag um zehn nach neun ein."
+      },
+      {
+        "start": 31.6,
+        "end": 33.4,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 34.0,
+        "end": 35.8,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Nadine Fuchs: Dienstag um zehn nach neun.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Dienstag um zehn nach neun ein."
+        },
+        "summaries": {
+          "de": "Nadine Fuchs: Kühlschrank gebucht, Dienstag um zehn nach neun.",
+          "en": "Nadine Fuchs books fridge: Dienstag um zehn nach neun.",
+          "es": "Nadine Fuchs reserva frigorífico: Dienstag um zehn nach neun."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Nadine Fuchs",
+          "quote": "Nadine Fuchs"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Müllerstraße 120, 13353 Berlin",
+          "quote": "Müllerstraße 120, 13353 Berlin"
+        },
+        "appliance": {
+          "value": "fridge",
+          "quote": "Guten Tag, hier ist Nadine Fuchs. Meine Kühlschrank kühlt nicht mehr richtig."
+        },
+        "fault": {
+          "value": "kühlt nicht mehr richtig",
+          "quote": "Guten Tag, hier ist Nadine Fuchs. Meine Kühlschrank kühlt nicht mehr richtig."
+        },
+        "appointment": {
+          "value": "2026-11-24 09:10",
+          "quote": "Dienstag um zehn nach neun"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Müllerstraße 120, 13353 Berlin",
+      "appliance": "fridge",
+      "fault": "kühlt nicht mehr richtig",
+      "name": "Nadine Fuchs",
+      "phone": "+4915199990009",
+      "appointment": {
+        "date": "2026-11-24",
+        "start": "09:10",
+        "end": null
+      }
+    },
+    "existing_customer": true,
+    "language": "de",
+    "mixed": false
+  }
+}

@@ -595,3 +595,12 @@ dialog p { color: var(--text-2); margin-bottom: 10px; }
   th, td { padding: 8px 10px; }
   .menu { width: min(300px, calc(100vw - 40px)); }
 }
+
+/* Language switch and the call summary */
+.lang-select {
+  font: inherit; font-size: 13px; color: var(--text-2); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%;
+}
+.signin .lang-select { margin-top: 16px; }
+.summary { padding: 10px 16px 0; font-size: 14px; color: var(--text-2); }
+.summary p { margin: 0 0 4px; }

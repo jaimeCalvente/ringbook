@@ -1,0 +1,36 @@
+{
+  "id": "en-30-hang-up",
+  "profile": "hair-salon-manchester",
+  "title": "hang up",
+  "call": {
+    "caller": "+44 7700 900030",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-24T09:40:00+01:00",
+    "duration_seconds": 3
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": null,
+    "outcome": "ignored",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

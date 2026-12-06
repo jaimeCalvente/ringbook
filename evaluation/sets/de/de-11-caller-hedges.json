@@ -1,0 +1,129 @@
+{
+  "id": "de-11-caller-hedges",
+  "profile": "appliance-repair-berlin",
+  "title": "caller hedges",
+  "call": {
+    "caller": "+49 151 9999 0011",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T09:21:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Katrin Hoffmann. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+      },
+      {
+        "start": 11.5,
+        "end": 14.7,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 15.3,
+        "end": 17.1,
+        "speaker": "caller",
+        "text": "Hauptstraße 63, 10827 Berlin."
+      },
+      {
+        "start": 17.7,
+        "end": 21.3,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag um halb zehn frei."
+      },
+      {
+        "start": 21.9,
+        "end": 29.1,
+        "speaker": "caller",
+        "text": "Dienstag um halb zehn, hm. Ich muss erst mit meiner Frau absprechen, ich rufe Sie zurück."
+      },
+      {
+        "start": 29.7,
+        "end": 34.2,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag um halb zehn ein."
+      },
+      {
+        "start": 34.8,
+        "end": 36.6,
+        "speaker": "caller",
+        "text": "Ich melde mich dann."
+      },
+      {
+        "start": 37.2,
+        "end": 39.0,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Katrin Hoffmann: Dienstag um halb zehn.",
+        "confirmation": {
+          "caller_quote": "Dienstag um halb zehn, hm. Ich muss erst mit meiner Frau absprechen, ich rufe Sie zurück.",
+          "staff_quote": "Dann trage ich Sie am Dienstag um halb zehn ein."
+        },
+        "summaries": {
+          "de": "Katrin Hoffmann will sich den Termin noch überlegen.",
+          "en": "Katrin Hoffmann wants to think the appointment over.",
+          "es": "Katrin Hoffmann quiere pensarse la cita."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Katrin Hoffmann",
+          "quote": "Katrin Hoffmann"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Hauptstraße 63, 10827 Berlin",
+          "quote": "Hauptstraße 63, 10827 Berlin"
+        },
+        "appliance": {
+          "value": "washing_machine",
+          "quote": "Guten Tag, hier ist Katrin Hoffmann. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "fault": {
+          "value": "pumpt das Wasser nicht mehr ab",
+          "quote": "Guten Tag, hier ist Katrin Hoffmann. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "appointment": {
+          "value": "2026-11-24 09:30",
+          "quote": "Dienstag um halb zehn"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

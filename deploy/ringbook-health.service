@@ -1,0 +1,7 @@
+[Unit]
+Description=Ringbook detailed health check (fails when the report is not ok)
+After=ringbook.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/ringbook/deploy/healthcheck.sh

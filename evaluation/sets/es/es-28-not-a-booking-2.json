@@ -1,0 +1,65 @@
+{
+  "id": "es-28-not-a-booking-2",
+  "profile": "dental-clinic-valencia",
+  "title": "not a booking 2",
+  "call": {
+    "caller": "+34 600 000 028",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-24T09:38:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 6.9,
+        "speaker": "caller",
+        "text": "Quería preguntar por mi tratamiento."
+      },
+      {
+        "start": 7.5,
+        "end": 9.8,
+        "speaker": "staff",
+        "text": "Le paso con el doctor."
+      },
+      {
+        "start": 10.3,
+        "end": 12.2,
+        "speaker": "caller",
+        "text": "Gracias, eso era todo."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "treatment_question",
+        "summary": "Andrés Gil: treatment_question.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Andrés Gil fragt nach der Behandlung.",
+          "en": "Andrés Gil asks about their treatment.",
+          "es": "Andrés Gil pregunta por su tratamiento."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "treatment_question",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

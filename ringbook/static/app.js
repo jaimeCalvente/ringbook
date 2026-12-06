@@ -2,12 +2,15 @@ import { api, ApiError, setCsrf } from "./api.js";
 import { renderBookings } from "./bookings.js";
 import { append, clear, h, initials } from "./dom.js";
 import { icon } from "./icons.js";
+import { language, loadLanguage, storedLanguage, t } from "./i18n.js";
+import { languageSwitch } from "./langswitch.js";
 import { renderOverview } from "./overview.js";
 import { renderPrivacy } from "./privacy.js";
 import { renderSettings } from "./settings.js";
 import { renderSignIn } from "./signin.js";
 import { renderSplit } from "./split.js";
 
+const BRAND = "Ringbook";
 const root = document.getElementById("app");
 const state = { session: null, demo: null, overview: null };
 let cleanup = null;
@@ -34,9 +37,17 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// Signed in: the language kept on the account. Otherwise the one chosen here before, else the browser's.
+async function useLanguage() {
+  const session = state.session;
+  const wanted = session.signed_in ? session.language : (storedLanguage() || session.browser_language);
+  if (wanted !== language) await loadLanguage(wanted);
+}
+
 async function loadSession() {
   state.session = await api("/api/session");
   setCsrf(state.session.csrf_token);
+  await useLanguage();
   state.demo = state.session.signed_in && state.session.demo ? await api("/api/demo") : null;
 }
 
@@ -55,7 +66,7 @@ function workspaceBlock() {
   const session = state.session;
   const inner = [
     h("span", { class: "logo" }, icon("phone")),
-    h("span", {}, h("b", {}, "Ringbook"), h("small", {}, session.business_name)),
+    h("span", {}, h("b", {}, BRAND), h("small", {}, session.business_name)),
   ];
   if (!state.demo || session.role !== "admin") {
     return h("div", { class: "workspace" }, h("div", { class: "ws" }, inner));
@@ -71,7 +82,7 @@ function workspaceBlock() {
     const open = menu.classList.toggle("hidden") === false;
     button.setAttribute("aria-expanded", String(open));
   });
-  append(menu, h("p", {}, "Demo businesses, all invented"));
+  append(menu, h("p", {}, t("ui.demo.heading")));
   for (const profile of state.demo.profiles) {
     const item = h("button", { type: "button", role: "menuitem" },
       profile.business_name, h("small", {}, profile.business_kind),
@@ -85,8 +96,8 @@ function workspaceBlock() {
     menu.append(item);
   }
   menu.append(h("hr"));
-  const load = h("button", { type: "button", role: "menuitem" }, "Load sample calls",
-    h("small", {}, "Adds this business's labelled calls"));
+  const load = h("button", { type: "button", role: "menuitem" }, t("ui.demo.load"),
+    h("small", {}, t("ui.demo.load_hint")));
   load.addEventListener("click", async () => {
     close();
     await api("/api/demo/sample-calls", { method: "POST" });
@@ -102,27 +113,33 @@ function sidebar(path) {
   const totalCalls = Object.values(overview.all_time).reduce((a, b) => a + b, 0);
   const privacy = overview.models.privacy;
   const hosts = overview.models.hosts_in_use;
-  const badgeText = privacy.mode === "local_only" ? "Local models only"
-    : hosts.length ? `EU cloud: ${hosts.join(", ")}` : "Allow-listed hosts only";
-  const signOut = h("button", { type: "button", class: "sign-out", title: "Sign out", "aria-label": "Sign out" }, icon("out"));
+  const badgeText = privacy.mode === "local_only" ? t("ui.privacy.local")
+    : hosts.length ? t("ui.privacy.cloud", { hosts: hosts.join(", ") }) : t("ui.privacy.allowlist");
+  const signOut = h("button", {
+    type: "button", class: "sign-out", title: t("ui.nav.sign_out"), "aria-label": t("ui.nav.sign_out"),
+  }, icon("out"));
   signOut.addEventListener("click", async () => {
     await api("/api/logout", { method: "POST" });
     await loadSession();
     go("/sign-in");
   });
   const isAdmin = session.role === "admin";
-  return h("aside", { class: "sidebar", "aria-label": "Main" },
+  return h("aside", { class: "sidebar", "aria-label": t("ui.nav.aria") },
     workspaceBlock(),
-    navLink("/inbox", "Inbox", "inbox", path.startsWith("/inbox") || path === "/", overview.open_alerts, true),
-    navLink("/calls", "Calls", "phone", path.startsWith("/calls"), totalCalls),
-    navLink("/bookings", "Bookings", "calendar", path === "/bookings", overview.job_board_bookings),
-    navLink("/overview", "Overview", "chart", path === "/overview"),
-    isAdmin ? h("p", { class: "nav-group" }, "Admin") : null,
-    isAdmin ? navLink("/privacy", "Privacy", "shield", path === "/privacy") : null,
-    isAdmin ? navLink("/settings", "Settings", "settings", path === "/settings") : null,
+    navLink("/inbox", t("ui.nav.inbox"), "inbox", path.startsWith("/inbox") || path === "/", overview.open_alerts, true),
+    navLink("/calls", t("ui.nav.calls"), "phone", path.startsWith("/calls"), totalCalls),
+    navLink("/bookings", t("ui.nav.bookings"), "calendar", path === "/bookings", overview.job_board_bookings),
+    navLink("/overview", t("ui.nav.overview"), "chart", path === "/overview"),
+    isAdmin ? h("p", { class: "nav-group" }, t("ui.nav.admin")) : null,
+    isAdmin ? navLink("/privacy", t("ui.nav.privacy"), "shield", path === "/privacy") : null,
+    isAdmin ? navLink("/settings", t("ui.nav.settings"), "settings", path === "/settings") : null,
     h("div", { class: "side-foot" },
-      h("div", { class: `privacy-badge${privacy.mode === "local_only" ? "" : " cloud"}`, title: "Where call audio and text are processed" },
+      h("div", { class: `privacy-badge${privacy.mode === "local_only" ? "" : " cloud"}`, title: t("ui.privacy.title") },
         icon(privacy.mode === "local_only" ? "lock" : "globe"), badgeText),
+      languageSwitch(session, async (code) => {
+        if (session.signed_in) state.session = { ...state.session, language: code };
+        await route();
+      }),
       h("div", { class: "me" }, (() => {
         const face = h("span", { class: "avatar small" }, initials(session.display_name));
         face.style.background = "#52525b";
@@ -131,14 +148,16 @@ function sidebar(path) {
 }
 
 function topbar(shell) {
-  const toggle = h("button", { type: "button", class: "menu-button", "aria-label": "Menu", "aria-expanded": "false" }, icon("menu"));
+  const toggle = h("button", {
+    type: "button", class: "menu-button", "aria-label": t("ui.nav.menu"), "aria-expanded": "false",
+  }, icon("menu"));
   toggle.addEventListener("click", () => {
     const open = shell.classList.toggle("menu-open");
     toggle.setAttribute("aria-expanded", String(open));
   });
   return h("header", { class: "topbar" },
     h("span", { class: "logo" }, icon("phone")),
-    h("div", { class: "grow" }, h("b", {}, "Ringbook"), h("small", {}, state.session.business_name)),
+    h("div", { class: "grow" }, h("b", {}, BRAND), h("small", {}, state.session.business_name)),
     toggle);
 }
 
@@ -152,11 +171,11 @@ async function route() {
   if (!state.session.signed_in) {
     if (path !== "/sign-in") history.replaceState({}, "", "/sign-in");
     clear(root);
-    document.title = "Sign in - Ringbook";
+    document.title = `${t("ui.signin.title")} - ${BRAND}`;
     return renderSignIn(root, state.session, async () => {
       await loadSession();
       go("/inbox", { replace: true });
-    });
+    }, () => route());
   }
   if (path === "/" || path === "/sign-in") {
     history.replaceState({}, "", "/inbox");
@@ -191,7 +210,7 @@ async function route() {
     else if (section === "overview") await renderOverview(content, context);
     else if (section === "privacy" && isAdmin) await renderPrivacy(content, context);
     else if (section === "settings" && isAdmin) await renderSettings(content, context);
-    else append(content, h("div", { class: "page" }, h("div", { class: "page-inner" }, h("h1", {}, "Page not found"))));
+    else append(content, h("div", { class: "page" }, h("div", { class: "page-inner" }, h("h1", {}, t("ui.page.not_found")))));
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       state.session = null;
@@ -200,7 +219,7 @@ async function route() {
     append(content, h("p", { class: "notice", role: "alert" }, error.message));
   }
   const heading = content.querySelector("h1, h2");
-  document.title = `${heading ? heading.textContent : "Ringbook"} - Ringbook`;
+  document.title = `${heading ? heading.textContent : BRAND} - ${BRAND}`;
 }
 
 route();

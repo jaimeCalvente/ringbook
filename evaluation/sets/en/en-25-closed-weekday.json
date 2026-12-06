@@ -1,0 +1,125 @@
+{
+  "id": "en-25-closed-weekday",
+  "profile": "hair-salon-manchester",
+  "title": "closed weekday",
+  "call": {
+    "caller": "+44 7700 900025",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-25T09:35:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 9.6,
+        "speaker": "caller",
+        "text": "Hi, it's Aisha Khan. I'd like to book a blow dry, please."
+      },
+      {
+        "start": 10.2,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 13.5,
+        "end": 16.6,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 17.2,
+        "end": 19.9,
+        "speaker": "staff",
+        "text": "I could do Monday at 2pm."
+      },
+      {
+        "start": 20.6,
+        "end": 23.7,
+        "speaker": "caller",
+        "text": "Monday at 2pm, that works for me."
+      },
+      {
+        "start": 24.3,
+        "end": 28.4,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Monday at 2pm."
+      },
+      {
+        "start": 28.9,
+        "end": 30.8,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 31.3,
+        "end": 33.1,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Aisha Khan: Monday at 2pm.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Monday at 2pm."
+        },
+        "summaries": {
+          "de": "Aisha Khan: Föhnen gebucht, Monday at 2pm.",
+          "en": "Aisha Khan books blow dry: Monday at 2pm.",
+          "es": "Aisha Khan reserva secado: Monday at 2pm."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Aisha Khan",
+          "quote": "Aisha Khan"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "blow_dry",
+          "quote": "Hi, it's Aisha Khan. I'd like to book a blow dry, please."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-11-30 14:00",
+          "quote": "Monday at 2pm"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

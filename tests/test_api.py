@@ -125,7 +125,7 @@ def test_admin_privacy_actions_and_settings(client_for):
     login(client)
     load_samples(client)
     settings = client.get("/api/settings").json()
-    assert settings["profile"]["recording"]["mode"] == "announce"
+    assert settings["profile"]["recording"]["mode"] == "consent_first"
     assert settings["models"]["privacy"]["mode"] == "local_only"
     assert settings["staff_numbers"] == ["+49********01", "+49*********02"]
     export = client.post("/api/privacy/export", json={"phone": "0151 99990311"})
@@ -171,7 +171,7 @@ def test_the_transcript_marks_where_each_accepted_value_was_said(client_for):
                                                         "extracted", "checked", "booked"]
     booking = client.get("/api/bookings").json()["bookings"][0]
     assert booking["call_id"] == booked["id"]
-    assert booking["details"]["appliance"] == "Waschmaschine"
+    assert booking["details"]["appliance"] == "Washing machine"  # shown in the user's language (English here)
     assert booking["notes"][0]["body"].endswith(f"/calls/{booked['id']}")
 
 
@@ -193,7 +193,7 @@ def test_demo_mode_switches_profile_and_keeps_each_businesses_calls_apart(client
 
 
 def test_demo_endpoints_are_off_outside_demo_mode(client_for):
-    client = client_for(settings={})
+    client = client_for(settings={"public_url": "https://127.0.0.1"})  # outside demo mode cookies are Secure
     login(client)
     assert client.post("/api/demo/sample-calls").status_code == 404
     assert client.post("/api/demo/profile", json={"profile": "law-firm-hamburg"}).status_code == 404

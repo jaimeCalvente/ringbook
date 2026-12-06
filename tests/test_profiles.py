@@ -26,7 +26,7 @@ def test_split_opening_hours_are_read_in_order():
 @pytest.mark.parametrize(("change", "message"), [
     (lambda p: p.update(book_on=["walk_in"]), "not a call type"),
     (lambda p: p.update(fields=[f for f in p["fields"] if f["name"] != "phone"]), "field called 'phone'"),
-    (lambda p: p["recording"].update(announcement={}), "announcement needs text"),
+    (lambda p: p["recording"].update(mode="announce", announcement={}), "announcement needs text"),
     (lambda p: p["opening_hours"].update(tue=["17:30-09:00"]), "HH:MM-HH:MM"),
     (lambda p: p["opening_hours"].update(funday=["09:00-17:00"]), "unknown day"),
     (lambda p: p.update(languages=["fr"]), "unsupported language"),
@@ -47,5 +47,6 @@ def test_invalid_profiles_are_refused_with_a_clear_message(change, message):
 def test_a_profile_without_bookings_needs_no_booking_fields():
     data = base()
     data["book_on"] = []
-    data["fields"] = [{"name": "matter", "type": "text", "description": "What the call is about."}]
+    data["fields"] = [{"name": "matter", "type": "text", "description": "What the call is about.",
+                       "labels": {"de": "Anliegen", "en": "Matter", "es": "Asunto"}}]
     assert Profile.model_validate(data).book_on == []

@@ -3,7 +3,8 @@
 id: appliance-repair-berlin
 business_name: Kühn Hausgeräteservice
 business_kind: appliance repair
-languages: [de]
+business_kind_labels: {de: Hausgeräte-Reparaturservice, en: appliance repair, es: reparación de electrodomésticos}
+languages: [de, en, es]
 timezone: Europe/Berlin
 phone_region: DE
 opening_hours:
@@ -15,78 +16,148 @@ opening_hours:
   sat: ["09:00-13:00"]
 
 recording:
-  mode: announce
-  announcement:
+  # consent_first: the caller hears the prompt and presses 1 to be recorded. Anyone else is connected without
+  # recording and staff find a note in the inbox. Texts are drafts: the wording is fixed with a lawyer and lives here.
+  # Every text a caller hears says that it is an automated message.
+  mode: consent_first
+  consent_style: press_to_record
+  consent_prompt:
     de: >-
-      Willkommen bei Kühn Hausgeräteservice. Damit wir Ihren Auftrag richtig erfassen,
-      wird dieses Gespräch aufgezeichnet. Wenn Sie das nicht möchten, sagen Sie es bitte
-      gleich zu Beginn, dann beenden wir die Aufzeichnung.
+      Willkommen bei Kühn Hausgeräteservice. Dies ist eine automatische Ansage. Wir möchten dieses Gespräch aufzeichnen, damit wir
+      Ihr Anliegen richtig erfassen. Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. Wenn Sie nicht
+      aufgezeichnet werden möchten, bleiben Sie einfach dran, wir verbinden Sie dann ohne Aufzeichnung.
+    en: >-
+      Welcome to Kühn Hausgeräteservice. This is an automated message. We would like to record this call so that we note your
+      request correctly. If you agree, please press 1 now. If you do not want to be recorded, stay on the line
+      and we will connect you without recording.
+    es: >-
+      Le damos la bienvenida a Kühn Hausgeräteservice. Este es un mensaje automático. Nos gustaría grabar esta llamada para anotar
+      correctamente su solicitud. Si está de acuerdo, pulse 1 ahora. Si no desea que se grabe, no pulse nada y le
+      atenderemos sin grabar la llamada.
+  declined_notice:
+    de: "Automatische Ansage: Dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt."
+    en: >-
+      Automated message: this call will not be recorded. We are connecting you now.
+    es: >-
+      Mensaje automático: esta llamada no se grabará. Le pasamos ahora con Kühn Hausgeräteservice.
+
+voicemail:
+  # Played when nobody answers (no answer, busy or failed). The message is recorded, transcribed and checked
+  # like any other call, and staff get a callback item in the inbox either way.
+  enabled: true
+  max_seconds: 120
+  prompt:
+    de: >-
+      Dies ist eine automatische Ansage. Leider ist gerade niemand erreichbar. Bitte sprechen Sie nach dem
+      Signalton Ihren Namen, Ihre Telefonnummer und Ihr Anliegen auf. Ihre Nachricht wird gespeichert und an Kühn Hausgeräteservice
+      weitergegeben, wir rufen Sie zurück.
+    en: >-
+      This is an automated message. Sorry, nobody is available right now. After the tone, please say your name,
+      your phone number and what you need. Your message will be saved and passed on to Kühn Hausgeräteservice, and we will call
+      you back.
+    es: >-
+      Este es un mensaje automático. Lo sentimos, ahora mismo no hay nadie disponible. Después de la señal, diga
+      su nombre, su teléfono y el motivo de su llamada. Su mensaje se guardará y se lo haremos llegar a Kühn Hausgeräteservice, que
+      le devolverá la llamada.
+
+missed_call:
+  # Off by default. Texts a caller nobody answered (sms_booking_link) or who left a voicemail (sms_voicemail_ack).
+  # Needs a Twilio sender (RINGBOOK_TWILIO_SMS_FROM) and wording a lawyer has approved. Both identify themselves as automated.
+  sms_booking_link: false
+  booking_url: https://book.example.test/berlin
+  sms_text:
+    de: "Automatische Nachricht von Kühn Hausgeräteservice: Wir haben Ihren Anruf verpasst. Hier können Sie online einen Termin buchen:"
+    en: "Automated message from Kühn Hausgeräteservice: we missed your call. You can book an appointment online here:"
+    es: "Mensaje automático de Kühn Hausgeräteservice: hemos perdido su llamada. Puede reservar una cita en línea aquí:"
+  sms_voicemail_ack: false
+  voicemail_ack_text:
+    de: "Automatische Nachricht von Kühn Hausgeräteservice: Danke für Ihre Nachricht, wir rufen Sie zurück."
+    en: "Automated message from Kühn Hausgeräteservice: thank you for your message, we will call you back."
+    es: "Mensaje automático de Kühn Hausgeräteservice: gracias por su mensaje, le devolveremos la llamada."
 
 call_types:
   new_booking:
+    labels: {de: Neuer Auftrag, en: New booking, es: Nueva reserva}
     description: >-
       The caller wants a technician to visit for a repair or installation that is not yet booked,
       and a visit date is discussed.
     extract: true
   reschedule:
+    labels: {de: Terminverschiebung, en: Reschedule, es: Cambio de cita}
     description: The caller wants to move an appointment that already exists to another date or time.
   cancellation:
+    labels: {de: Stornierung, en: Cancellation, es: Cancelación}
     description: The caller wants to cancel an appointment that already exists.
   existing_job:
+    labels: {de: Laufender Auftrag, en: Existing job, es: Trabajo en curso}
     description: >-
       The caller asks about a repair that is already booked or under way, for example when the
       technician will arrive, whether a spare part has come in, or about an invoice.
   enquiry:
+    labels: {de: Anfrage, en: Enquiry, es: Consulta}
     description: >-
       A general question (prices, which brands are repaired, opening hours) without asking
       for a visit.
   spam:
+    labels: {de: Spam, en: Spam, es: Publicidad o spam}
     description: Sales calls, recorded advertising, wrong numbers and silent calls.
     ignore: true
 book_on: [new_booking]
 
 fields:
   - name: name
+    labels: {de: Name, en: Name, es: Nombre}
     type: text
     description: The customer's full name, or at least the surname.
     required: true
   - name: phone
+    labels: {de: Telefon, en: Phone, es: Teléfono}
     type: phone
     description: A phone number the customer wants to be reached on.
     required: true
     caller_id_fallback: true
   - name: address
+    labels: {de: Adresse, en: Address, es: Dirección}
     type: address
     description: Street, house number and postcode or district where the appliance is.
     required: true
   - name: appliance
+    labels: {de: Gerät, en: Appliance, es: Aparato}
     type: choice
     description: The kind of appliance that needs work.
     required: true
     options:
       - value: washing_machine
         label: Waschmaschine
-        keywords: [waschmaschine, waschvollautomat]
+        labels: {de: Waschmaschine, en: Washing machine, es: Lavadora}
+        keywords: [waschmaschine, waschvollautomat, washing machine, washer, lavadora, lavarropas]
       - value: dishwasher
         label: Geschirrspüler
-        keywords: [geschirrspüler, spülmaschine, geschirrspülmaschine]
+        labels: {de: Geschirrspüler, en: Dishwasher, es: Lavavajillas}
+        keywords: [geschirrspüler, spülmaschine, geschirrspülmaschine, dishwasher, lavavajillas, lavaplatos]
       - value: fridge
         label: Kühlschrank
-        keywords: [kühlschrank, kühl gefrier kombination, gefrierschrank]
+        labels: {de: Kühlschrank, en: Fridge, es: Frigorífico}
+        keywords: [kühlschrank, kühl gefrier kombination, gefrierschrank, fridge, refrigerator, freezer, frigorífico, frigorifico, nevera, congelador]
       - value: oven
         label: Backofen oder Herd
-        keywords: [backofen, herd, ofen, kochfeld]
+        labels: {de: Backofen oder Herd, en: Oven or cooker, es: Horno o cocina}
+        keywords: [backofen, herd, ofen, kochfeld, oven, cooker, hob, stove, horno, cocina, vitrocerámica, vitroceramica]
       - value: dryer
         label: Trockner
-        keywords: [trockner, wäschetrockner]
+        labels: {de: Trockner, en: Tumble dryer, es: Secadora}
+        keywords: [trockner, wäschetrockner, tumble dryer, dryer, secadora]
   - name: fault
+    labels: {de: Fehler, en: Fault, es: Avería}
     type: text
     description: What is wrong with the appliance, in the caller's words.
   - name: appointment
+    labels: {de: Termin, en: Appointment, es: Cita}
     type: date_window
     description: The agreed visit date and, if given, the time or time window.
     required: true
   - name: callout_fee
+    labels: {de: Anfahrtskosten, en: Call-out fee, es: Coste del desplazamiento}
     type: money
     description: The call-out charge quoted on the phone, if one was mentioned.
 
@@ -98,10 +169,23 @@ notifications:
   email_to: [disposition@kuehn-hausgeraete.test]
   chat_webhook: false
 
+public_holidays:
+  # Public holidays are computed for any year from this (the `holidays` package): country, and the state or region.
+  country: DE
+  subdiv: BE
+
+closures:
+  # Only what the package does not know: the business's own closed days. Check and extend this every year.
+  - {date: 2026-12-24, reason: Heiligabend}
+  - {date: 2026-12-31, reason: Silvester}
+  - {date: 2027-12-24, reason: Heiligabend}
+  - {date: 2027-12-31, reason: Silvester}
+
 retention:
   audio_hours: 72
   transcript_days: 30
   record_days: 180
+  jobboard_days: 365
 
 spam:
   min_duration_seconds: 8

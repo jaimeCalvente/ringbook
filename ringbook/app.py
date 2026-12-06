@@ -29,27 +29,38 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import staff as staff_actions, subjects
+from . import health as health_report, i18n, staff as staff_actions, subjects
 from .audit import audit, entries
+from .destinations.builtin import reveal_details, reveal_note
 from .evidence import Transcript
 from .fixtures import call_kwargs, recent_shift
 from .pipeline import Stop, audio_path, ingest
-from .privacy import install_log_masking, mask_number
+from .privacy import display_number, install_log_masking, mask_number, to_e164
 from .profiles import ROOT, all_profiles
 from .retention import purge
 from .services import Workspace
 from .signing import verify
 from .store import STATES, connect, now_iso
-from .telephony import twilio
+from .telephony import missed, twilio
 from .telephony.upload import ingest_folder, parse_start, upload_message
-from .users import DEMO_USERS, authenticate, seed_demo_users
+from .users import (
+    DEMO_USERS,
+    authenticate,
+    clear_failures,
+    lockout_remaining,
+    record_failure,
+    seed_demo_users,
+    set_language,
+)
 
 log = logging.getLogger("ringbook")
 STATIC = ROOT / "ringbook" / "static"
 COOKIE = "ringbook_session"
 SESSION_SECONDS = 10 * 3600
+LOGIN_ATTEMPTS, LOGIN_WINDOW = 10, 300  # per address
 JSON_LIMIT = 64 * 1024
 UPLOAD_LIMIT = 50 * 1024 * 1024
 DEMO_PASSWORD = "ringbook-demo"
@@ -86,6 +97,10 @@ class SubjectDeletion(Input):
     confirm: bool
 
 
+class LanguageChoice(Input):
+    language: str = Field(max_length=5)
+
+
 class ProfileChoice(Input):
     profile: str = Field(max_length=80)
 
@@ -106,20 +121,36 @@ def create_app(settings=None, *, services=None, start_worker=True):
     buckets: dict[tuple[str, str], deque] = {}
     rate_lock = Lock()
     stop = threading.Event()
+    runtime = {"worker": start_worker, "beat": None, "warm": "not needed"}
 
     if settings.seed:
         languages = DEMO_USERS if settings.demo else [workspace.active.profile.language]
         seed_demo_users(settings.db_path, languages, DEMO_PASSWORD)
-    if settings.key_file:
-        log.warning("No RINGBOOK_ENCRYPTION_KEYS set: using the key in %s. Keep it out of backups of the "
-                    "data folder, or set the variable.", settings.key_file)
+    if settings.demo_keys:
+        log.warning("Demo mode without RINGBOOK_ENCRYPTION_KEYS or RINGBOOK_HASH_KEY: using the published demo keys. "
+                    "Never put real data in this instance.")
+
+    def warm_up():
+        """Load the speech model's kernels before the first real call (only providers that need it)."""
+        speech = workspace.active.stt
+        if not hasattr(speech, "warm_up"):
+            return
+        runtime["warm"] = "loading"
+        try:
+            speech.warm_up()
+            runtime["warm"] = "ready"
+        except Exception:
+            log.exception("The speech model could not be warmed up")
+            runtime["warm"] = "failed"
 
     def worker():
         last_retention = 0.0
         while not stop.wait(WORK_INTERVAL if last_retention else 1):
+            runtime["beat"] = time.time()
             try:
                 if settings.watch_dir and settings.watch_dir.exists():
                     ingest_folder(workspace.active, settings.watch_dir)
+                missed.sweep(workspace.active, workspace.pipeline(workspace.active_id))
                 for profile_id in workspace.profiles_with_calls():
                     pipeline = workspace.pipeline(profile_id)
                     for call_id in pipeline.pending():
@@ -134,6 +165,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
     @asynccontextmanager
     async def lifespan(_app):
         thread = None
+        threading.Thread(target=warm_up, name="ringbook-warm-up", daemon=True).start()
         if start_worker:
             thread = threading.Thread(target=worker, name="ringbook-worker", daemon=True)
             thread.start()
@@ -152,18 +184,42 @@ def create_app(settings=None, *, services=None, start_worker=True):
         return hmac.new(secret, message.encode(), hashlib.sha256).hexdigest()
 
     def read_session(token):
-        parts = token.split(".")
+        # username.version.expiry.nonce.signature; usernames may contain dots, so split from the right.
+        message, _, signature = token.rpartition(".")
+        parts = message.rsplit(".", 3)
         if len(parts) != 4:
             return None
-        username, expiry, nonce, signature = parts
-        message = f"{username}.{expiry}.{nonce}"
-        if not (expiry.isdigit() and int(expiry) >= time.time() and nonce not in revoked
+        username, version, expiry, nonce = parts
+        if not (version.isdigit() and expiry.isdigit() and int(expiry) >= time.time() and nonce not in revoked
                 and hmac.compare_digest(signature, sign(message))):
             return None
         with connect(settings.db_path) as conn:
-            row = conn.execute("SELECT username, display_name, role FROM users WHERE username=?",
-                               (username,)).fetchone()
-        return {**dict(row), "nonce": nonce, "expiry": int(expiry)} if row else None
+            row = conn.execute("SELECT username, display_name, role, session_version, disabled, language FROM users"
+                               " WHERE username=?", (username,)).fetchone()
+        # A password change, disable or delete bumps session_version (or removes the row) and ends every session.
+        if not row or row["disabled"] or row["session_version"] != int(version):
+            return None
+        return {"username": row["username"], "display_name": row["display_name"], "role": row["role"],
+                "language": row["language"], "nonce": nonce, "expiry": int(expiry)}
+
+    def request_language(request):
+        """The signed-in user's language; for everyone else the browser's, else the business's."""
+        user = read_session(request.cookies.get(COOKIE, ""))
+        if user:
+            return user["language"]
+        return i18n.best_language(request.headers.get("accept-language"), workspace.active.profile.language)
+
+    def terms(lang):
+        return i18n.terms_for(workspace.active.profile, lang)
+
+    def loc(text, lang):
+        return i18n.localize(text, lang, terms(lang))
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, error: StarletteHTTPException):
+        detail = error.detail if isinstance(error.detail, str) else i18n.t("msg.http.generic", "en")
+        return JSONResponse({"detail": loc(detail, request_language(request))}, status_code=error.status_code,
+                            headers=getattr(error, "headers", None))
 
     def csrf_token(nonce):
         return sign(f"csrf.{nonce}")
@@ -205,16 +261,19 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 supplied = request.headers.get("origin")
                 if (supplied and supplied != settings.public_url and supplied != str(request.base_url).rstrip("/")) \
                         or request.headers.get("sec-fetch-site") == "cross-site":
-                    return JSONResponse({"detail": "Cross-site requests are blocked."}, status_code=403)
+                    return JSONResponse({"detail": loc("Cross-site requests are blocked.", request_language(request))},
+                                        status_code=403)
             ceiling = UPLOAD_LIMIT if path == "/telephony/upload" else JSON_LIMIT
             length = request.headers.get("content-length")
             if length and (not length.isdigit() or int(length) > ceiling):
-                return JSONResponse({"detail": "Request is too large."}, status_code=413)
+                return JSONResponse({"detail": loc("Request is too large.", request_language(request))},
+                                    status_code=413)
             body = bytearray()
             async for chunk in request.stream():
                 body.extend(chunk)
                 if len(body) > ceiling:
-                    return JSONResponse({"detail": "Request is too large."}, status_code=413)
+                    return JSONResponse({"detail": loc("Request is too large.", request_language(request))},
+                                        status_code=413)
             request._body = bytes(body)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -226,7 +285,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
         )
         if settings.secure_cookies:
-            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if path.startswith(("/api/", "/telephony/")):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -249,6 +308,18 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path) as conn:
             conn.execute("SELECT 1")
         return {"status": "ok"}
+
+    @app.get("/api/health")
+    def detailed_health(request: Request):
+        """For monitoring: signed-in admins, or this machine itself (not through the proxy)."""
+        user = read_session(request.cookies.get(COOKIE, ""))
+        host = request.client.host if request.client else None
+        if not ((user and user["role"] == "admin")
+                or health_report.is_local(host, request.headers.get("x-forwarded-for"))):
+            raise HTTPException(403, "Only an admin can do this.")
+        result = health_report.report(settings, runtime)
+        return JSONResponse(result, status_code=503 if result["status"] == "fail" else 200,
+                            headers={"Cache-Control": "no-store"})
 
     def page():
         return FileResponse(STATIC / "index.html")
@@ -279,18 +350,27 @@ def create_app(settings=None, *, services=None, start_worker=True):
 
     @app.post("/api/login")
     def login(payload: Login, request: Request, response: Response):
-        rate_limit(request, "login", 10, 300)
-        user = authenticate(settings.db_path, payload.username.strip().lower(), payload.password)
+        rate_limit(request, "login", LOGIN_ATTEMPTS, LOGIN_WINDOW)
+        username = payload.username.strip().lower()
+        wait = lockout_remaining(settings.db_path, username)
+        if wait:
+            raise HTTPException(429, "Too many wrong passwords. Try again in 15 minutes.",
+                                headers={"Retry-After": str(wait)})
+        user = authenticate(settings.db_path, username, payload.password)
         if not user:
+            if record_failure(settings.db_path, username):
+                with connect(settings.db_path, write=True) as conn:
+                    audit(conn, username[:32], "session.locked_out")
             raise HTTPException(401, "Wrong username or password.")
+        clear_failures(settings.db_path, username)
         nonce = secrets.token_hex(12)
-        message = f"{user['username']}.{int(time.time()) + SESSION_SECONDS}.{nonce}"
+        message = f"{user['username']}.{user['session_version']}.{int(time.time()) + SESSION_SECONDS}.{nonce}"
         response.set_cookie(COOKIE, f"{message}.{sign(message)}", httponly=True, samesite="strict",
                             secure=settings.secure_cookies, max_age=SESSION_SECONDS, path="/")
         with connect(settings.db_path, write=True) as conn:
             audit(conn, user["username"], "session.signed_in")
         return {"username": user["username"], "display_name": user["display_name"], "role": user["role"],
-                "csrf_token": csrf_token(nonce)}
+                "language": user["language"], "csrf_token": csrf_token(nonce)}
 
     @app.post("/api/logout")
     def logout(user: Staff, response: Response):
@@ -305,8 +385,11 @@ def create_app(settings=None, *, services=None, start_worker=True):
     def session(request: Request):
         user = read_session(request.cookies.get(COOKIE, ""))
         profile = workspace.active.profile
-        base = {"business_name": profile.business_name, "business_kind": profile.business_kind,
-                "demo": settings.demo}
+        browser = i18n.best_language(request.headers.get("accept-language"), profile.language)
+        base = {"business_name": profile.business_name,
+                "business_kind": profile.kind_label(user["language"] if user else browser),
+                "demo": settings.demo, "languages": list(i18n.LANGS), "default_language": profile.language,
+                "browser_language": browser}
         if not user:
             demo_users = None
             if settings.seed:
@@ -316,15 +399,36 @@ def create_app(settings=None, *, services=None, start_worker=True):
             return {**base, "signed_in": False, "demo_password": DEMO_PASSWORD if settings.seed else None,
                     "demo_users": demo_users}
         return {**base, "signed_in": True, "username": user["username"], "display_name": user["display_name"],
-                "role": user["role"], "csrf_token": csrf_token(user["nonce"])}
+                "role": user["role"], "language": user["language"], "csrf_token": csrf_token(user["nonce"])}
+
+    @app.get("/api/locale/{lang}")
+    def locale(lang: str):
+        if lang not in i18n.LANGS:
+            raise HTTPException(404)
+        return JSONResponse(i18n.ui_strings(lang), headers={"Cache-Control": "no-cache"})
+
+    @app.post("/api/me/language")
+    def change_language(payload: LanguageChoice, user: Staff):
+        if payload.language not in i18n.LANGS:
+            raise HTTPException(422, "Unknown language.")
+        set_language(settings.db_path, user["username"], payload.language, actor=user["username"])
+        return {"language": payload.language}
 
     # Overview, inbox, calls --------------------------------------------------
 
     def local_time(iso):
         return datetime.fromisoformat(iso).astimezone(workspace.active.profile.zone).isoformat(timespec="minutes")
 
-    def call_summary(row, *, reveal=False):
+    def type_label(name, lang):
+        if not name:
+            return None
+        return (workspace.active.profile.call_type_label(name, lang)
+                or i18n.catalog(lang).get(f"ui.call_type.{name}") or i18n.english_name(name))
+
+    def call_summary(row, *, reveal=False, lang="en"):
         vault = workspace.active.vault
+        lookup = terms(lang)
+        info = [i18n.describe(r, lang, lookup) for r in json.loads(row["reasons"])]
         caller = vault.decrypt_text(row["caller_enc"])
         fields = (vault.decrypt_json(row["extraction_enc"]) or {}).get("fields", {})
         accepted = {name: f["value"] for name, f in fields.items() if f.get("status") == "accepted"}
@@ -334,13 +438,16 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "id": row["id"],
             "state": row["state"],
             "call_type": row["call_type"],
+            "call_type_label": type_label(row["call_type"], lang),
             "source": row["source"],
             "started_at": local_time(row["started_at"]),
             "duration_seconds": row["duration_seconds"],
             "caller": caller if reveal else (mask_number(caller) if caller else None),
+            "caller_display": display_number(caller, workspace.active.profile.phone_region) if reveal else None,
             "caller_withheld": caller is None,
-            "reasons": json.loads(row["reasons"]),
-            "check_notes": json.loads(row["check_notes"]),
+            "reasons": [i["text"] for i in info],
+            "reason_info": info,
+            "check_notes": [i18n.localize(n, lang, lookup) for n in json.loads(row["check_notes"])],
             "resolution": row["resolution"],
             "booking_ref": row["booking_ref"],
             "booked_by": row["booked_by"],
@@ -355,6 +462,15 @@ def create_app(settings=None, *, services=None, start_worker=True):
         if not row:
             raise HTTPException(404, "Call not found.")
         return row
+
+    def summary_for(row, verdict, lang):
+        """The summary in the staff member's language when the model wrote one, else the original; and whether
+        it is a translation of what the call was in."""
+        original = workspace.active.vault.decrypt_text(row["summary_enc"])
+        translations = ((verdict.get("answer") or {}).get("summaries")) or {}
+        shown = translations.get(lang)
+        return {"summary": shown or original,
+                "summary_translated": bool(shown) and bool(row["language"]) and row["language"] != lang}
 
     def model_info():
         services = workspace.active
@@ -371,7 +487,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         now = datetime.now(UTC).astimezone(profile.zone)
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         windows = {"today": midnight, "last_7_days": midnight - timedelta(days=6)}
-        result = {"business_name": profile.business_name, "business_kind": profile.business_kind}
+        result = {"business_name": profile.business_name, "business_kind": profile.kind_label(user["language"])}
         with connect(settings.db_path) as conn:
             for name, since in windows.items():
                 rows = conn.execute("SELECT state, COUNT(*) n FROM calls WHERE profile_id=? AND started_at >= ?"
@@ -403,8 +519,8 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 "SELECT calls.*, alerts.reason AS alert_reason, alerts.created_at AS alerted_at FROM alerts"
                 " JOIN calls ON calls.id = alerts.call_id WHERE alerts.resolved_at IS NULL AND calls.profile_id=?"
                 " ORDER BY calls.started_at", (workspace.active_id,)).fetchall()
-        return {"items": [{**call_summary(r), "alert": r["alert_reason"], "alerted_at": r["alerted_at"]}
-                          for r in rows]}
+        return {"items": [{**call_summary(r, lang=user["language"]), "alert": loc(r["alert_reason"], user["language"]),
+                           "alerted_at": r["alerted_at"]} for r in rows]}
 
     @app.get("/api/calls")
     def calls(user: Staff, state: str | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 200,
@@ -419,7 +535,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             rows = conn.execute(query + " ORDER BY started_at DESC LIMIT ?", (*args, limit)).fetchall()
             if reveal:
                 audit(conn, user["username"], "numbers.revealed", count=len(rows))
-        return {"calls": [call_summary(r, reveal=reveal) for r in rows]}
+        return {"calls": [call_summary(r, reveal=reveal, lang=user["language"]) for r in rows]}
 
     @app.get("/api/calls/{call_id}")
     def call_detail(call_id: str, user: Staff):
@@ -431,16 +547,19 @@ def create_app(settings=None, *, services=None, start_worker=True):
             timeline = [dict(r) for r in conn.execute(
                 "SELECT state, at, actor FROM call_events WHERE call_id=? ORDER BY id", (call_id,))]
             history = [{**row, "at": local_time(row["at"])} for row in entries(conn, call_id=call_id)]
+        lang = user["language"]
+        lookup = terms(lang)
         extraction = vault.decrypt_json(row["extraction_enc"]) or {}
         verdict = vault.decrypt_json(row["classification_enc"]) or {}
         fields = []
         for spec in services.profile.fields:
             result = extraction.get("fields", {}).get(spec.name, {})
             fields.append({
-                "name": spec.name, "type": spec.type, "description": spec.description, "required": spec.required,
-                "options": [{"value": o.value, "label": o.label} for o in spec.options],
+                "name": spec.name, "label": spec.labels.get(lang), "type": spec.type,
+                "description": spec.description, "required": spec.required,
+                "options": [{"value": o.value, "label": o.labels.get(lang, o.label)} for o in spec.options],
                 "status": result.get("status", "not_extracted"), "value": result.get("value"),
-                "source": result.get("source"), "reason": result.get("reason"),
+                "source": result.get("source"), "reason": i18n.localize(result.get("reason"), lang, lookup),
             })
         booking = None
         if row["booking_ref"] and services.profile.destination.type == "builtin":
@@ -449,19 +568,21 @@ def create_app(settings=None, *, services=None, start_worker=True):
             event["at"] = local_time(event["at"])
         meta = json.loads(row["meta"])
         return {
-            **call_summary(row, reveal=True),
+            **call_summary(row, reveal=True, lang=lang),
             "called_number": row["called_number"],
-            "summary": vault.decrypt_text(row["summary_enc"]),
-            "confirmation_problem": verdict.get("confirmation_problem"),
+            **summary_for(row, verdict, lang),
+            "language": row["language"],
+            "languages_seen": json.loads(row["meta"]).get("languages_seen") or [],
+            "confirmation_problem": i18n.localize(verdict.get("confirmation_problem"), lang, lookup),
             "fields": fields,
             "field_history": extraction.get("history", []),
-            "alert": dict(alert) if alert else None,
+            "alert": {**dict(alert), "reason": loc(alert["reason"], lang)} if alert else None,
             "booking": booking,
             "timeline": timeline,
             "audio_deleted_at": row["audio_deleted_at"] and local_time(row["audio_deleted_at"]),
             "transcript_deleted_at": row["transcript_deleted_at"] and local_time(row["transcript_deleted_at"]),
-            "recording_basis": meta.get("recording_basis"),
-            "last_error": row["last_error"],
+            "recording_basis": i18n.localize(meta.get("recording_basis"), lang, lookup),
+            "last_error": i18n.localize(row["last_error"], lang, lookup),
             "resolved_by": row["resolved_by"],
             "resolved_at": row["resolved_at"] and local_time(row["resolved_at"]),
             "audit": history,
@@ -540,25 +661,38 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path) as conn:
             rows = conn.execute(
                 "SELECT b.*, c.name AS customer_name, c.phone AS customer_phone, c.address AS customer_address,"
-                " calls.id AS call_id, calls.booked_by AS booked_by FROM jb_bookings b"
+                " c.encrypted AS customer_encrypted, calls.id AS call_id, calls.booked_by AS booked_by"
+                " FROM jb_bookings b"
                 " JOIN jb_customers c ON c.id = b.customer_id JOIN calls ON calls.id = b.marker"
                 " WHERE calls.profile_id=? ORDER BY b.starts_at", (workspace.active_id,)).fetchall()
             notes = {}
             for row in rows:
                 notes[row["id"]] = [dict(n) for n in conn.execute(
-                    "SELECT body, created_at FROM jb_notes WHERE booking_id=? ORDER BY id", (row["id"],))]
+                    "SELECT body, created_at, encrypted FROM jb_notes WHERE booking_id=? ORDER BY id",
+                    (row["id"],))]
+        vault = workspace.active.vault
+        lang = user["language"]
+        home = workspace.active.profile.phone_region
         labels = {s.name: s for s in workspace.active.profile.fields}
         result = []
         for row in rows:
-            details = json.loads(row["details"])
+            details = reveal_details(vault, row)
             readable = {}
             for name, value in details.items():
                 spec = labels.get(name)
                 if spec and spec.type == "choice":
-                    value = next((o.label for o in spec.options if o.value == value), value)
+                    value = next((o.labels.get(lang, o.label) for o in spec.options if o.value == value), value)
                 readable[name] = value
-            result.append({**dict(row), "details": readable, "notes": notes[row["id"]]})
-        return {"destination": workspace.active.destination.label, "bookings": result}
+            person = {name: vault.decrypt_text(row[f"customer_{name}"]) if row["customer_encrypted"]
+                      else row[f"customer_{name}"] for name in ("name", "phone", "address")}
+            result.append({**{k: v for k, v in dict(row).items() if k not in {"encrypted", "customer_encrypted"}},
+                           **{f"customer_{k}": v for k, v in person.items()},
+                           "customer_phone_display": display_number(person["phone"], home), "details": readable,
+                           "notes": [{"body": reveal_note(vault, n), "created_at": n["created_at"]}
+                                     for n in notes[row["id"]]]})
+        return {"destination": workspace.active.destination.label,
+                "destination_kind": workspace.active.profile.destination.type, "bookings": result,
+                "field_labels": {s.name: s.labels.get(lang) for s in workspace.active.profile.fields}}
 
     # Admin -------------------------------------------------------------------
 
@@ -570,6 +704,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "profile": profile.model_dump(exclude={"telephony"}),
             "staff_numbers": [mask_number(n) for n in profile.telephony.staff_numbers],
             "destination": services.destination.label,
+            "destination_kind": profile.destination.type,
             "notification_channels": services.notifier.channels(),
             "models": model_info(),
             "telephony": {
@@ -578,7 +713,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 "watched_folder": bool(settings.watch_dir),
                 "delete_twilio_recordings": settings.twilio_delete_recordings,
             },
-            "encryption": {"keys": len(settings.encryption_keys), "key_from_file": bool(settings.key_file)},
+            "encryption": {"keys": len(settings.encryption_keys), "demo_keys": settings.demo_keys},
         }
 
     @app.get("/api/audit")
@@ -620,7 +755,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         demo_only()
         return {
             "active": workspace.active_id,
-            "profiles": [{"id": p.id, "business_name": p.business_name, "business_kind": p.business_kind,
+            "profiles": [{"id": p.id, "business_name": p.business_name, "business_kind": p.kind_label(user["language"]),
                           "language": p.language} for p in all_profiles().values()],
         }
 
@@ -675,7 +810,7 @@ def create_app(settings=None, *, services=None, start_worker=True):
         if pending is None:
             return "unknown (the call was not seen by the voice webhook)"
         if workspace.active.profile.recording.mode == "consent_first":
-            return "caller pressed 1 to agree" if pending["record"] else "unknown"
+            return "caller agreed by key press" if pending["record"] else "unknown"
         return "announced at the start of the call"
 
     @app.post("/telephony/twilio/voice")
@@ -690,16 +825,60 @@ def create_app(settings=None, *, services=None, start_worker=True):
                 (params.get("CallSid", ""), services.vault.encrypt_text(params.get("From")), params.get("To"),
                  now_iso(), int(record), now_iso()),
             )
-        return twiml(twilio.answer(services.profile, settings.public_url))
+        return twiml(twilio.answer(services.profile, settings.public_url,
+                                   twilio.call_language(services.profile, params.get("From"))))
 
     @app.post("/telephony/twilio/consent")
     async def twilio_consent(request: Request):
         params = await twilio_form(request)
         profile = workspace.active.profile
-        agreed = params.get("Digits") == "1" and profile.recording.mode == "consent_first"
+        record, detail = twilio.consent_decision(profile, params.get("Digits"))
+        record = record and profile.recording.mode == "consent_first"
         with connect(settings.db_path, write=True) as conn:
-            conn.execute("UPDATE twilio_pending SET record=? WHERE call_sid=?", (int(agreed), params.get("CallSid")))
-        return twiml(twilio.after_consent(profile, settings.public_url, "1" if agreed else ""))
+            conn.execute("UPDATE twilio_pending SET record=?, consent=? WHERE call_sid=?",
+                         (int(record), "agreed" if record else f"declined: {detail}", params.get("CallSid")))
+        return twiml(twilio.after_consent(profile, settings.public_url, record,
+                                          twilio.call_language(profile, params.get("From"))))
+
+    @app.post("/telephony/twilio/dial-status")
+    async def twilio_dial_status(request: Request, tasks: BackgroundTasks):
+        """The dialled leg ended. Unanswered calls get a callback item and the voicemail prompt; answered
+        calls the caller refused to have recorded get a note for staff."""
+        params = await twilio_form(request)
+        services = workspace.active
+        pipeline = workspace.pipeline(services.profile.id)
+        status = params.get("DialCallStatus", "")
+        call_sid = params.get("CallSid", "")
+        pending = missed.get_pending(services, call_sid)
+        if status in twilio.ANSWERED:
+            if pending and (pending["consent"] or "").startswith("declined"):
+                missed.declined_recording(services, pipeline, params, pending)
+            missed.set_outcome(services, call_sid, "answered")
+        else:
+            call_id, new = missed.missed_call(services, pipeline, params, status or "unreported", pending)
+            missed.set_outcome(services, call_sid, status or "unreported")
+            if new:
+                tasks.add_task(services.notifier.sms_caller, call_id, to_e164(params.get("From"),
+                                                                              services.profile.phone_region))
+        return twiml(twilio.after_dial(services.profile, settings.public_url, status,
+                                       twilio.call_language(services.profile, params.get("From"))))
+
+    @app.post("/telephony/twilio/voicemail", status_code=204)
+    async def twilio_voicemail(request: Request, tasks: BackgroundTasks):
+        params = await twilio_form(request)
+        if params.get("RecordingStatus") != "completed":
+            return Response(status_code=204)
+        services = workspace.active
+        pipeline = workspace.pipeline(services.profile.id)
+        call_id = missed.attach_voicemail(services, pipeline, params, missed.get_pending(services, params["CallSid"]))
+        if call_id:
+            run_in_background(tasks, services.profile.id, call_id)
+        return Response(status_code=204)
+
+    @app.post("/telephony/twilio/hangup")
+    async def twilio_hangup(request: Request):
+        await twilio_form(request)
+        return twiml(twilio.twiml("<Hangup/>"))
 
     @app.post("/telephony/twilio/recording", status_code=204)
     async def twilio_recording(request: Request, tasks: BackgroundTasks):

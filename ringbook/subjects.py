@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from .audit import audit, entries
+from .destinations.builtin import reveal_customer, reveal_details, reveal_note
 from .privacy import number_hash, to_e164
 from .store import connect, now_iso
 
@@ -26,13 +27,24 @@ def matching_calls(conn, digest):
                         (digest, digest)).fetchall()
 
 
+def customers_of(conn, digest, calls):
+    """Job-board customers for a number: the one stored under it, and the one the bookings of its calls went to
+    (a caller who gave another number for the booking has the customer under that other number)."""
+    ids = [row["id"] for row in calls]
+    marks = ",".join("?" * len(ids))
+    return conn.execute(
+        "SELECT * FROM jb_customers WHERE phone_hash=? OR id IN"
+        f" (SELECT customer_id FROM jb_bookings WHERE marker IN ({marks}))", (digest, *ids)).fetchall()
+
+
 def export(services, number, actor, *, include_audio=False):
     e164, digest = lookup(services, number)
     vault = services.vault
     audio_dir = Path(services.settings.audio_dir)
     with connect(services.db, write=True) as conn:
         calls = []
-        for row in matching_calls(conn, digest):
+        matched = matching_calls(conn, digest)
+        for row in matched:
             item = {
                 "id": row["id"],
                 "received_via": row["source"],
@@ -45,6 +57,15 @@ def export(services, number, actor, *, include_audio=False):
                 "transcript": vault.decrypt_json(row["transcript_enc"]),
                 "details": (vault.decrypt_json(row["extraction_enc"]) or {}).get("fields"),
                 "reasons": json.loads(row["reasons"]),
+                "check_notes": json.loads(row["check_notes"]),
+                "language": row["language"],
+                "recording_basis": json.loads(row["meta"]).get("recording_basis"),
+                "alerts": [dict(a) for a in conn.execute(
+                    "SELECT reason, created_at, resolved_at FROM alerts WHERE call_id=?", (row["id"],))],
+                "deliveries": [dict(d) for d in conn.execute(
+                    "SELECT channel, status, attempted_at FROM deliveries WHERE call_id=?", (row["id"],))],
+                "events": [dict(e) for e in conn.execute(
+                    "SELECT state, at, actor FROM call_events WHERE call_id=? ORDER BY id", (row["id"],))],
                 "booking_ref": row["booking_ref"],
                 "audio_held": bool(row["audio_file"]),
                 "history": entries(conn, call_id=row["id"]),
@@ -54,13 +75,15 @@ def export(services, number, actor, *, include_audio=False):
                 item["audio_base64"] = base64.b64encode(audio).decode()
             calls.append(item)
         customers = []
-        for customer in conn.execute("SELECT * FROM jb_customers WHERE phone=?", (e164,)).fetchall():
+        for row in customers_of(conn, digest, matched):
+            customer = reveal_customer(vault, row)
             bookings = []
             for booking in conn.execute("SELECT * FROM jb_bookings WHERE customer_id=?", (customer["id"],)):
-                notes = [dict(n) for n in conn.execute("SELECT body, created_at FROM jb_notes WHERE booking_id=?",
-                                                       (booking["id"],))]
-                bookings.append({**dict(booking), "details": json.loads(booking["details"]), "notes": notes})
-            customers.append({**dict(customer), "bookings": bookings})
+                notes = [{"body": reveal_note(vault, n), "created_at": n["created_at"]} for n in conn.execute(
+                    "SELECT body, created_at, encrypted FROM jb_notes WHERE booking_id=?", (booking["id"],))]
+                bookings.append({**dict(booking), "details": reveal_details(vault, booking), "notes": notes})
+            customers.append({k: v for k, v in customer.items() if k not in {"phone_hash", "encrypted"}}
+                             | {"bookings": bookings})
         audit(conn, actor, "privacy.exported", number_hash=digest, calls=len(calls), customers=len(customers))
     return {
         "phone_number": e164,
@@ -76,7 +99,9 @@ def delete(services, number, actor, *, include_bookings=False):
     audio_dir = Path(services.settings.audio_dir)
     counts = {"calls": 0, "audio_files": 0, "customers": 0, "bookings": 0}
     with connect(services.db, write=True) as conn:
-        for row in matching_calls(conn, digest):
+        matched = matching_calls(conn, digest)
+        customers = customers_of(conn, digest, matched)  # found before the calls (and their bookings' markers) go
+        for row in matched:
             if row["audio_file"]:
                 (audio_dir / row["audio_file"]).unlink(missing_ok=True)
                 counts["audio_files"] += 1
@@ -86,7 +111,7 @@ def delete(services, number, actor, *, include_bookings=False):
             if services.vault.decrypt_text(row["caller_enc"]) == e164:
                 conn.execute("DELETE FROM twilio_pending WHERE call_sid=?", (row["call_sid"],))
         if include_bookings:
-            for customer in conn.execute("SELECT id FROM jb_customers WHERE phone=?", (e164,)).fetchall():
+            for customer in customers:
                 counts["bookings"] += conn.execute("DELETE FROM jb_bookings WHERE customer_id=?",
                                                    (customer["id"],)).rowcount
                 conn.execute("DELETE FROM jb_customers WHERE id=?", (customer["id"],))

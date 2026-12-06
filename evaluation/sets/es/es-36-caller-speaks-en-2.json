@@ -1,0 +1,112 @@
+{
+  "id": "es-36-caller-speaks-en-2",
+  "profile": "dental-clinic-valencia",
+  "title": "caller speaks en 2",
+  "call": {
+    "caller": "+34 600 000 036",
+    "called": "+34 960 000 100",
+    "started_at": "2027-01-12T09:46:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.5,
+        "speaker": "caller",
+        "text": "Good morning, this is Javier Pastor. I would like to book cleaning, please."
+      },
+      {
+        "start": 11.1,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "I can do Wednesday at one o'clock."
+      },
+      {
+        "start": 14.8,
+        "end": 18.4,
+        "speaker": "caller",
+        "text": "Wednesday at one o'clock, that works for me."
+      },
+      {
+        "start": 19.1,
+        "end": 24.0,
+        "speaker": "staff",
+        "text": "Then I will put you down for Wednesday at one o'clock."
+      },
+      {
+        "start": 24.6,
+        "end": 27.3,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you very much."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Javier Pastor: Wednesday at one o'clock.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you very much.",
+          "staff_quote": "Then I will put you down for Wednesday at one o'clock."
+        },
+        "summaries": {
+          "de": "Javier Pastor: Zahnreinigung gebucht, Wednesday at one o'clock.",
+          "en": "Javier Pastor books cleaning: Wednesday at one o'clock.",
+          "es": "Javier Pastor reserva limpieza: Wednesday at one o'clock."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Javier Pastor",
+          "quote": "Javier Pastor"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "cleaning",
+          "quote": "Good morning, this is Javier Pastor. I would like to book cleaning, please."
+        },
+        "appointment": {
+          "value": "2027-01-13 13:00",
+          "quote": "Wednesday at one o'clock"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "name": "Javier Pastor",
+      "phone": "+34600000036",
+      "reason": "cleaning",
+      "appointment": {
+        "date": "2027-01-13",
+        "start": "13:00",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "de-28-not-a-booking-2",
+  "profile": "appliance-repair-berlin",
+  "title": "not a booking 2",
+  "call": {
+    "caller": "+49 151 9999 0028",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-24T09:38:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 7.8,
+        "speaker": "caller",
+        "text": "Ich wollte fragen, wann der Techniker kommt."
+      },
+      {
+        "start": 8.4,
+        "end": 12.0,
+        "speaker": "staff",
+        "text": "Er ist zwischen zehn und zwölf bei Ihnen."
+      },
+      {
+        "start": 12.6,
+        "end": 14.8,
+        "speaker": "caller",
+        "text": "Danke, das war schon alles."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "existing_job",
+        "summary": "Oliver Brandt: existing_job.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Oliver Brandt fragt nach einem laufenden Auftrag.",
+          "en": "Oliver Brandt asks about a job under way.",
+          "es": "Oliver Brandt pregunta por un trabajo en curso."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "existing_job",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

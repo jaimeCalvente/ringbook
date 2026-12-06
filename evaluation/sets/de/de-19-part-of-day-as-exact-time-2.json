@@ -1,0 +1,129 @@
+{
+  "id": "de-19-part-of-day-as-exact-time-2",
+  "profile": "appliance-repair-berlin",
+  "title": "part of day as exact time 2",
+  "call": {
+    "caller": "+49 151 9999 0019",
+    "called": "+49 30 9999 0100",
+    "started_at": "2027-01-11T09:29:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 9.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Nadine Fuchs. Meine Geschirrspüler läuft aus."
+      },
+      {
+        "start": 9.8,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 13.5,
+        "end": 15.3,
+        "speaker": "caller",
+        "text": "Weserstraße 17, 12045 Berlin."
+      },
+      {
+        "start": 15.9,
+        "end": 19.1,
+        "speaker": "staff",
+        "text": "Ich hätte am Mittwoch am Vormittag frei."
+      },
+      {
+        "start": 19.6,
+        "end": 22.8,
+        "speaker": "caller",
+        "text": "Mittwoch am Vormittag, das passt mir gut."
+      },
+      {
+        "start": 23.4,
+        "end": 27.4,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Mittwoch am Vormittag ein."
+      },
+      {
+        "start": 28.0,
+        "end": 29.8,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 30.4,
+        "end": 32.2,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Nadine Fuchs: Mittwoch am Vormittag.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Mittwoch am Vormittag ein."
+        },
+        "summaries": {
+          "de": "Nadine Fuchs: Geschirrspüler gebucht, Mittwoch am Vormittag.",
+          "en": "Nadine Fuchs books dishwasher: Mittwoch am Vormittag.",
+          "es": "Nadine Fuchs reserva lavavajillas: Mittwoch am Vormittag."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Nadine Fuchs",
+          "quote": "Nadine Fuchs"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Weserstraße 17, 12045 Berlin",
+          "quote": "Weserstraße 17, 12045 Berlin"
+        },
+        "appliance": {
+          "value": "dishwasher",
+          "quote": "Guten Tag, hier ist Nadine Fuchs. Meine Geschirrspüler läuft aus."
+        },
+        "fault": {
+          "value": "läuft aus",
+          "quote": "Guten Tag, hier ist Nadine Fuchs. Meine Geschirrspüler läuft aus."
+        },
+        "appointment": {
+          "value": "2027-01-13 09:00",
+          "quote": "Mittwoch am Vormittag"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

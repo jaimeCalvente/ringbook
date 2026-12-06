@@ -1,0 +1,133 @@
+{
+  "id": "de-35-caller-speaks-en-1",
+  "profile": "appliance-repair-berlin",
+  "title": "caller speaks en 1",
+  "call": {
+    "caller": "+49 151 9999 0035",
+    "called": "+49 30 9999 0100",
+    "started_at": "2027-01-11T09:45:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Good morning, this is Sabine Wolter. I would like to book washing machine, please."
+      },
+      {
+        "start": 11.5,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Of course. What is your address?"
+      },
+      {
+        "start": 14.8,
+        "end": 16.6,
+        "speaker": "caller",
+        "text": "Hauptstraße 63, 10827 Berlin."
+      },
+      {
+        "start": 17.2,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "I can do Tuesday at half eleven."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "Tuesday at half eleven, that works for me."
+      },
+      {
+        "start": 25.2,
+        "end": 30.1,
+        "speaker": "staff",
+        "text": "Then I will put you down for Tuesday at half eleven."
+      },
+      {
+        "start": 30.8,
+        "end": 33.5,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you very much."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Sabine Wolter: Tuesday at half eleven.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you very much.",
+          "staff_quote": "Then I will put you down for Tuesday at half eleven."
+        },
+        "summaries": {
+          "de": "Sabine Wolter: Waschmaschine gebucht, Tuesday at half eleven.",
+          "en": "Sabine Wolter books washing machine: Tuesday at half eleven.",
+          "es": "Sabine Wolter reserva lavadora: Tuesday at half eleven."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Sabine Wolter",
+          "quote": "Sabine Wolter"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Hauptstraße 63, 10827 Berlin",
+          "quote": "Hauptstraße 63, 10827 Berlin"
+        },
+        "appliance": {
+          "value": "washing_machine",
+          "quote": "Good morning, this is Sabine Wolter. I would like to book washing machine, please."
+        },
+        "fault": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2027-01-12 11:30",
+          "quote": "Tuesday at half eleven"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Hauptstraße 63, 10827 Berlin",
+      "name": "Sabine Wolter",
+      "phone": "+4915199990035",
+      "appliance": "washing_machine",
+      "appointment": {
+        "date": "2027-01-12",
+        "start": "11:30",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

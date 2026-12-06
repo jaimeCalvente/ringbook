@@ -1,0 +1,28 @@
+# TLS in front of Ringbook. Caddy gets and renews a Let's Encrypt certificate for RINGBOOK_DOMAIN by itself
+# (ports 80 and 443 must reach this machine) and forwards plain HTTP to the app on the private compose network.
+#
+# Caddy sets X-Forwarded-For and X-Forwarded-Proto itself and discards any copies a client sent, which is
+# what lets the app trust them from this one address only (RINGBOOK_FORWARDED_ALLOW_IPS).
+# RINGBOOK_DOMAIN must also be in RINGBOOK_ALLOWED_HOSTS and RINGBOOK_PUBLIC_URL must be https://RINGBOOK_DOMAIN,
+# because Twilio signatures are checked against the public URL.
+#
+# No access log is configured on purpose: request lines can hold personal data.
+{$RINGBOOK_DOMAIN} {
+	encode zstd gzip
+
+	# Recordings uploaded by an on-site phone system are up to 50 MB; the app enforces its own limits too.
+	request_body {
+		max_size 55MB
+	}
+
+	header {
+		-Server
+	}
+
+	reverse_proxy ringbook:8160 {
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 120s
+		}
+	}
+}

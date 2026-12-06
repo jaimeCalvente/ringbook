@@ -1,0 +1,140 @@
+{
+  "id": "de-03-complete-booking-3",
+  "profile": "appliance-repair-berlin",
+  "title": "complete booking 3",
+  "call": {
+    "caller": "+49 151 9999 0003",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-25T09:13:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Sabine Wolter. Meine Kühlschrank kühlt nicht mehr richtig."
+      },
+      {
+        "start": 10.6,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 14.4,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Müllerstraße 120, 13353 Berlin."
+      },
+      {
+        "start": 16.8,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "Ich hätte am Donnerstag um 14 Uhr frei."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "Donnerstag um 14 Uhr, das passt mir gut."
+      },
+      {
+        "start": 25.2,
+        "end": 29.7,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Donnerstag um 14 Uhr ein."
+      },
+      {
+        "start": 30.3,
+        "end": 32.1,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 32.7,
+        "end": 34.5,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Sabine Wolter: Donnerstag um 14 Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Donnerstag um 14 Uhr ein."
+        },
+        "summaries": {
+          "de": "Sabine Wolter: Kühlschrank gebucht, Donnerstag um 14 Uhr.",
+          "en": "Sabine Wolter books fridge: Donnerstag um 14 Uhr.",
+          "es": "Sabine Wolter reserva frigorífico: Donnerstag um 14 Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Sabine Wolter",
+          "quote": "Sabine Wolter"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Müllerstraße 120, 13353 Berlin",
+          "quote": "Müllerstraße 120, 13353 Berlin"
+        },
+        "appliance": {
+          "value": "fridge",
+          "quote": "Guten Tag, hier ist Sabine Wolter. Meine Kühlschrank kühlt nicht mehr richtig."
+        },
+        "fault": {
+          "value": "kühlt nicht mehr richtig",
+          "quote": "Guten Tag, hier ist Sabine Wolter. Meine Kühlschrank kühlt nicht mehr richtig."
+        },
+        "appointment": {
+          "value": "2026-11-26 14:00",
+          "quote": "Donnerstag um 14 Uhr"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Müllerstraße 120, 13353 Berlin",
+      "appliance": "fridge",
+      "fault": "kühlt nicht mehr richtig",
+      "name": "Sabine Wolter",
+      "phone": "+4915199990003",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "14:00",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

@@ -1,5 +1,7 @@
 // Small helpers for building the page without innerHTML, so text from calls is never parsed as markup.
 
+import { locale, t } from "./i18n.js";
+
 export function h(tag, attributes = {}, ...children) {
   const element = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes || {})) {
@@ -26,37 +28,52 @@ export function clear(element) {
   return element;
 }
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// Times arrive in the business's own time zone ("2026-11-23T09:14+01:00"). Show them as they are,
-// whatever the browser's time zone is.
+// Times arrive in the business's own time zone ("2026-11-23T09:14+01:00"). Show them as they are, whatever the
+// browser's time zone is: the date is formatted as a plain calendar date (UTC), the clock time is copied.
 export function parts(iso) {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(iso || "");
   if (!match) return null;
   const [, y, m, d, hh, mm] = match;
-  const weekday = WEEKDAYS[new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()];
-  return { y: +y, m: +m, d: +d, weekday, time: hh ? `${hh}:${mm}` : null, key: `${y}-${m}-${d}` };
+  const date = new Date(Date.UTC(+y, +m - 1, +d));
+  const weekday = new Intl.DateTimeFormat(locale(), { weekday: "short", timeZone: "UTC" }).format(date);
+  return { y: +y, m: +m, d: +d, date, weekday, time: hh ? `${hh}:${mm}` : null, key: `${y}-${m}-${d}` };
+}
+
+function dayText(p) {
+  return new Intl.DateTimeFormat(locale(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+    .format(p.date);
 }
 
 export function when(iso) {
   const p = parts(iso);
   if (!p) return "";
-  return `${p.weekday} ${p.d} ${MONTHS[p.m - 1]}${p.time ? `, ${p.time}` : ""}`;
+  return `${dayText(p)}${p.time ? `, ${p.time}` : ""}`;
 }
 
 export function day(iso) {
   const p = parts(iso);
-  return p ? `${p.weekday} ${p.d} ${MONTHS[p.m - 1]}` : "";
+  return p ? dayText(p) : "";
 }
 
-// "09:40" today, "Tue" within the last week, "23 Nov" before that.
+// "09:40" today, the weekday within the last week, "23 Nov" before that.
 export function shortWhen(iso, today) {
   const p = parts(iso);
   if (!p) return "";
-  if (p.key === today) return p.time || "Today";
+  if (p.key === today) return p.time || t("ui.date.today");
   const age = (Date.parse(today) - Date.UTC(p.y, p.m - 1, p.d)) / 86400000;
-  return age > 0 && age < 7 ? p.weekday : `${p.d} ${MONTHS[p.m - 1]}`;
+  return age > 0 && age < 7 ? p.weekday
+    : new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", timeZone: "UTC" }).format(p.date);
+}
+
+export function weekdayDay(iso) {
+  const p = parts(iso);
+  return p ? new Intl.DateTimeFormat(locale(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(p.date) : "";
+}
+
+export function weekdayName(code) {
+  const index = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(code);
+  return new Intl.DateTimeFormat(locale(), { weekday: "long", timeZone: "UTC" })
+    .format(new Date(Date.UTC(2024, 0, 1 + index)));
 }
 
 export function duration(seconds) {
@@ -64,25 +81,17 @@ export function duration(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function label(name) {
-  if (!name) return "";
-  const text = name.replace(/_/g, " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-export function lower(name) {
-  return (name || "").replace(/_/g, " ");
-}
-
 // "+49*********11" from the server becomes "+49 •••• 11".
 export function maskDisplay(masked) {
-  if (!masked) return "Withheld";
+  if (!masked) return t("ui.number.withheld");
   return masked.replace(/^(\+?\d{2})\*+(\d{2})$/, "$1 •••• $2");
 }
 
 export function windowText(value) {
   if (!value || typeof value !== "object") return "";
-  const span = value.start ? (value.end ? `${value.start} to ${value.end}` : value.start) : "any time";
+  const span = value.start
+    ? (value.end ? t("ui.window.range", { start: value.start, end: value.end }) : value.start)
+    : t("ui.window.any_time");
   return `${day(value.date)}, ${span}`;
 }
 

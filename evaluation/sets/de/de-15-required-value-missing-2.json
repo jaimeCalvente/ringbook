@@ -1,0 +1,129 @@
+{
+  "id": "de-15-required-value-missing-2",
+  "profile": "appliance-repair-berlin",
+  "title": "required value missing 2",
+  "call": {
+    "caller": "+49 151 9999 0015",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-30T09:25:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 9.6,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Petra Lindner. Meine Trockner trocknet nicht mehr."
+      },
+      {
+        "start": 10.2,
+        "end": 13.3,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 13.9,
+        "end": 19.4,
+        "speaker": "caller",
+        "text": "Das muss ich Ihnen noch schicken, ich habe die Nummer gerade nicht."
+      },
+      {
+        "start": 19.9,
+        "end": 24.0,
+        "speaker": "staff",
+        "text": "Ich hätte am Mittwoch um viertel vor elf frei."
+      },
+      {
+        "start": 24.6,
+        "end": 28.6,
+        "speaker": "caller",
+        "text": "Mittwoch um viertel vor elf, das passt mir gut."
+      },
+      {
+        "start": 29.2,
+        "end": 34.2,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Mittwoch um viertel vor elf ein."
+      },
+      {
+        "start": 34.8,
+        "end": 36.6,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 37.2,
+        "end": 39.0,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Petra Lindner: Mittwoch um viertel vor elf.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Mittwoch um viertel vor elf ein."
+        },
+        "summaries": {
+          "de": "Petra Lindner: Trockner gebucht, Mittwoch um viertel vor elf.",
+          "en": "Petra Lindner books dryer: Mittwoch um viertel vor elf.",
+          "es": "Petra Lindner reserva secadora: Mittwoch um viertel vor elf."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Petra Lindner",
+          "quote": "Petra Lindner"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": null,
+          "quote": null
+        },
+        "appliance": {
+          "value": "dryer",
+          "quote": "Guten Tag, hier ist Petra Lindner. Meine Trockner trocknet nicht mehr."
+        },
+        "fault": {
+          "value": "trocknet nicht mehr",
+          "quote": "Guten Tag, hier ist Petra Lindner. Meine Trockner trocknet nicht mehr."
+        },
+        "appointment": {
+          "value": "2026-12-02 10:45",
+          "quote": "Mittwoch um viertel vor elf"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

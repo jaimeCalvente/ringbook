@@ -1,0 +1,130 @@
+{
+  "id": "es-04-complete-booking-4",
+  "profile": "dental-clinic-valencia",
+  "title": "complete booking 4",
+  "call": {
+    "caller": "+34 600 000 004",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-26T09:14:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Buenos días, soy Javier Pastor. Quería una cita para ortodoncia, por favor."
+      },
+      {
+        "start": 10.6,
+        "end": 13.3,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 13.9,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 16.8,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "Tengo el martes a las cuatro y media."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "El martes a las cuatro y media, perfecto."
+      },
+      {
+        "start": 25.2,
+        "end": 30.1,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes a las cuatro y media."
+      },
+      {
+        "start": 30.8,
+        "end": 32.5,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 33.1,
+        "end": 34.9,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Javier Pastor: el martes a las cuatro y media.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el martes a las cuatro y media."
+        },
+        "summaries": {
+          "de": "Javier Pastor: Kieferorthopädie gebucht, el martes a las cuatro y media.",
+          "en": "Javier Pastor books orthodontics: el martes a las cuatro y media.",
+          "es": "Javier Pastor reserva ortodoncia: el martes a las cuatro y media."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Javier Pastor",
+          "quote": "Javier Pastor"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "orthodontics",
+          "quote": "Buenos días, soy Javier Pastor. Quería una cita para ortodoncia, por favor."
+        },
+        "appointment": {
+          "value": "2026-12-01 16:30",
+          "quote": "el martes a las cuatro y media"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "reason": "orthodontics",
+      "name": "Javier Pastor",
+      "phone": "+34600000004",
+      "appointment": {
+        "date": "2026-12-01",
+        "start": "16:30",
+        "end": null
+      }
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

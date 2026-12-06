@@ -14,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 
 import phonenumbers
 
+from .clock import times_said, to_clock
 from .privacy import to_e164
 
 WEEKDAYS = {
@@ -35,16 +36,6 @@ MONTHS = {
     "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12,
 }
 NEXT_WORDS = {"next", "nächsten", "nächste", "kommenden", "kommende", "próximo", "proximo", "viene"}
-HOUR_WORDS = {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-    "ten": 10, "eleven": 11, "twelve": 12, "noon": 12, "midday": 12,
-    "eins": 1, "ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8,
-    "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12,
-    "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
-    "nueve": 9, "diez": 10, "once": 11, "doce": 12, "mediodía": 12,
-}
-# Words that put the hour before the number that is said: "halb zehn" is 9:30, "quarter to ten" 9:45.
-HOUR_BEFORE = {"halb", "vor", "to", "menos"}
 PARTS_OF_DAY = {
     "morning": (time(6), time(13)),
     "afternoon": (time(12), time(18, 30)),
@@ -237,7 +228,8 @@ def keyword_in(keyword, quote_tokens, quote_text):
 
 def check_choice(value, quote, spec):
     wanted = normalise(str(value))
-    option = next((o for o in spec.options if wanted in {normalise(o.value), normalise(o.label)}), None)
+    option = next((o for o in spec.options
+                   if wanted in {normalise(o.value), normalise(o.label), *map(normalise, o.labels.values())}), None)
     if option is None:
         raise Rejected("not one of the allowed options")
     quote_text = normalise(quote)
@@ -281,26 +273,9 @@ def day_and_month(quote_text, raw_quote):
     if match:
         return int(match[2]), MONTHS[match[1]]
     match = re.search(r"\b(\d{1,2})\.(\d{1,2})\.", raw_quote)
-    if match:
+    if match and 1 <= int(match[1]) <= 31 and 1 <= int(match[2]) <= 12:  # not a time ending a sentence
         return int(match[1]), int(match[2])
     return None
-
-
-def hours_said(quote_tokens):
-    hours = set()
-    for token in quote_tokens:
-        if token.isdigit() and int(token) <= 24:
-            hours.add(int(token))
-        elif token in HOUR_WORDS:
-            hours.add(HOUR_WORDS[token])
-    return hours
-
-
-def hour_backed(hour, said, shifted):
-    candidates = {hour, hour - 12}
-    if shifted:
-        candidates |= {hour + 1, hour - 11}
-    return bool(candidates & said)
 
 
 def part_of_day(quote_tokens):
@@ -329,11 +304,62 @@ def parse_window(value):
     return day, start, end
 
 
+GERMAN_UNITS = {"ein": 1, "eins": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "funf": 5, "sechs": 6,
+                "sieben": 7, "acht": 8, "neun": 9}
+GERMAN_TENS = {"zwanzig": 20, "dreißig": 30, "dreissig": 30, "vierzig": 40, "fünfzig": 50, "funfzig": 50,
+               "sechzig": 60, "siebzig": 70, "achtzig": 80, "neunzig": 90}
+_UNIT = "|".join(sorted(GERMAN_UNITS, key=len, reverse=True))
+_TENS = "|".join(sorted(GERMAN_TENS, key=len, reverse=True))
+COMPOUND = re.compile(rf"(?<![\w])({_UNIT}|[1-9])\s*-?\s*und\s*-?\s*({_TENS}|[2-9]0)(?![\w])", re.IGNORECASE)
+
+
+def compound_numbers(quote):
+    """German numbers said unit first, as a speech recogniser may write them: "ein und 40", "einundvierzig",
+    "drei und zwanzig" -> 41, 41, 23."""
+    found = []
+    for unit, tens in COMPOUND.findall(quote or ""):
+        u = int(unit) if unit.isdigit() else GERMAN_UNITS[unit.casefold()]
+        t = int(tens) if tens.isdigit() else GERMAN_TENS[tens.casefold()]
+        found.append(t + u)
+    return found
+
+
 def check_address(value, quote):
     value = check_text(value, quote)
     if not re.search(r"\d", value):
         raise Rejected("no house number")
+    numbers = set(re.findall(r"\d+", value))
+    for number in compound_numbers(quote):
+        if str(number) not in numbers:
+            raise Rejected(f"the house number was said as {number} ('… und …'), but the address does not hold it")
     return value
+
+
+PART_WINDOW_MINIMUM = timedelta(hours=2)
+
+
+def check_time(start, end, quote):
+    """The clock time (or window) must be what the caller said, to the minute.
+
+    Only a part of the day ("morning", "Vormittag", "por la mañana") is never enough for an exact time. It can
+    back a window that lies inside that part of the day and is at least two hours long.
+    """
+    said, ambiguous = times_said(quote)
+    if to_clock(start.hour, start.minute) in said and (end is None or to_clock(end.hour, end.minute) in said):
+        return
+    window = PARTS_OF_DAY.get(part_of_day(tokens(quote)))
+    if window:
+        if end is None:
+            raise Rejected("only a part of the day was said, not a time; book a window or ask the caller")
+        length = datetime.combine(date.min, end) - datetime.combine(date.min, start)
+        if window[0] <= start and end <= window[1] and length >= PART_WINDOW_MINIMUM:
+            return
+        raise Rejected("only a part of the day was said; the time window must lie inside it and last two hours or more")
+    if ambiguous and not said:
+        raise Rejected("the time is ambiguous (for example 'viertel zehn' can mean two times); ask the caller")
+    if said:
+        raise Rejected("the time does not match the time said in the quote (minutes included)")
+    raise Rejected("the time is not stated in the quote")
 
 
 def check_date_window(value, quote, profile, call_time: datetime, context=""):
@@ -367,6 +393,9 @@ def check_date_window(value, quote, profile, call_time: datetime, context=""):
         raise Rejected("the date is in the past")
     if (day - today).days > 365:
         raise Rejected("the date is more than a year ahead")
+    closed = profile.closed_on(day)
+    if closed is not None:
+        raise Rejected(f"the business is closed on that date ({closed})" if closed else "the business is closed on that date")
     ranges = profile.hours_on(day.weekday())
     if not ranges:
         raise Rejected("the business is closed on that day")
@@ -374,14 +403,13 @@ def check_date_window(value, quote, profile, call_time: datetime, context=""):
         inside = [r for r in ranges if r[0] <= start < r[1]]
         if not inside or (end and end > inside[0][1]):
             raise Rejected("the time is outside opening hours")
-        said = hours_said(quote_tokens)
-        shifted = bool(HOUR_BEFORE & set(quote_tokens))
-        backed = hour_backed(start.hour, said, shifted) and (end is None or hour_backed(end.hour, said, shifted))
-        if not backed:
-            part = part_of_day(quote_tokens)
-            window = PARTS_OF_DAY.get(part)
-            if not window or not (window[0] <= start and (end or start) <= window[1]):
-                raise Rejected("the time is not stated in the quote")
+        check_time(start, end, quote)
+    else:
+        # A bare date must not drop a clock time the caller said (found by kit-bench: "Donnerstag zwischen 8 und
+        # 12 Uhr" was booked as Thursday with no time). A part of the day alone may still book the date alone.
+        said, ambiguous = times_said(quote)
+        if said or ambiguous:
+            raise Rejected("a time was said, but the appointment has only a date; book the time or ask the caller")
     return {
         "date": day.isoformat(),
         "start": start.strftime("%H:%M") if start else None,

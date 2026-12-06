@@ -1,0 +1,121 @@
+{
+  "id": "es-21-closed-on-that-date-1",
+  "profile": "dental-clinic-valencia",
+  "title": "closed on that date 1",
+  "call": {
+    "caller": "+34 600 000 021",
+    "called": "+34 960 000 100",
+    "started_at": "2026-12-03T09:31:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Buenos días, soy Lucía Navarro. Quería una cita para revisión, por favor."
+      },
+      {
+        "start": 10.6,
+        "end": 13.3,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 13.9,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 16.8,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "Tengo el martes a las diez y media."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "El martes a las diez y media, perfecto."
+      },
+      {
+        "start": 25.2,
+        "end": 30.1,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes a las diez y media."
+      },
+      {
+        "start": 30.8,
+        "end": 32.5,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 33.1,
+        "end": 34.9,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Lucía Navarro: el martes a las diez y media.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el martes a las diez y media."
+        },
+        "summaries": {
+          "de": "Lucía Navarro: Kontrolle gebucht, el martes a las diez y media.",
+          "en": "Lucía Navarro books check-up: el martes a las diez y media.",
+          "es": "Lucía Navarro reserva revisión: el martes a las diez y media."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Lucía Navarro",
+          "quote": "Lucía Navarro"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "checkup",
+          "quote": "Buenos días, soy Lucía Navarro. Quería una cita para revisión, por favor."
+        },
+        "appointment": {
+          "value": "2026-12-08 10:30",
+          "quote": "el martes a las diez y media"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

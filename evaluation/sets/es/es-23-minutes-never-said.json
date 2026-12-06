@@ -1,0 +1,121 @@
+{
+  "id": "es-23-minutes-never-said",
+  "profile": "dental-clinic-valencia",
+  "title": "minutes never said",
+  "call": {
+    "caller": "+34 600 000 023",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-23T09:33:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Buenos días, soy María Soler. Quería una cita para revisión, por favor."
+      },
+      {
+        "start": 10.6,
+        "end": 13.3,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 13.9,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 16.8,
+        "end": 19.5,
+        "speaker": "staff",
+        "text": "Tengo el martes a las diez."
+      },
+      {
+        "start": 20.1,
+        "end": 22.8,
+        "speaker": "caller",
+        "text": "El martes a las diez, perfecto."
+      },
+      {
+        "start": 23.4,
+        "end": 27.5,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes a las diez."
+      },
+      {
+        "start": 28.1,
+        "end": 29.9,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 30.4,
+        "end": 32.2,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "María Soler: el martes a las diez.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el martes a las diez."
+        },
+        "summaries": {
+          "de": "María Soler: Kontrolle gebucht, el martes a las diez.",
+          "en": "María Soler books check-up: el martes a las diez.",
+          "es": "María Soler reserva revisión: el martes a las diez."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "María Soler",
+          "quote": "María Soler"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "checkup",
+          "quote": "Buenos días, soy María Soler. Quería una cita para revisión, por favor."
+        },
+        "appointment": {
+          "value": "2026-11-24 10:45",
+          "quote": "el martes a las diez"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

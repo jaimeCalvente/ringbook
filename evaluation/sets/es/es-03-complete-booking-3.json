@@ -1,0 +1,130 @@
+{
+  "id": "es-03-complete-booking-3",
+  "profile": "dental-clinic-valencia",
+  "title": "complete booking 3",
+  "call": {
+    "caller": "+34 600 000 003",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-25T09:13:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Buenos días, soy María Soler. Quería una cita para dolor de muelas, por favor."
+      },
+      {
+        "start": 11.5,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 14.8,
+        "end": 17.1,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 17.7,
+        "end": 21.3,
+        "speaker": "staff",
+        "text": "Tengo el jueves a las diez menos cuarto."
+      },
+      {
+        "start": 21.9,
+        "end": 25.5,
+        "speaker": "caller",
+        "text": "El jueves a las diez menos cuarto, perfecto."
+      },
+      {
+        "start": 26.1,
+        "end": 31.0,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el jueves a las diez menos cuarto."
+      },
+      {
+        "start": 31.6,
+        "end": 33.4,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 34.0,
+        "end": 35.8,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "María Soler: el jueves a las diez menos cuarto.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el jueves a las diez menos cuarto."
+        },
+        "summaries": {
+          "de": "María Soler: Zahnschmerzen gebucht, el jueves a las diez menos cuarto.",
+          "en": "María Soler books toothache: el jueves a las diez menos cuarto.",
+          "es": "María Soler reserva dolor de muelas: el jueves a las diez menos cuarto."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "María Soler",
+          "quote": "María Soler"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "pain",
+          "quote": "Buenos días, soy María Soler. Quería una cita para dolor de muelas, por favor."
+        },
+        "appointment": {
+          "value": "2026-11-26 09:45",
+          "quote": "el jueves a las diez menos cuarto"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "reason": "pain",
+      "name": "María Soler",
+      "phone": "+34600000003",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "09:45",
+        "end": null
+      }
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

@@ -35,7 +35,7 @@ class CustomerConflict(Exception):
     """A customer with the same name but a different number exists. Staff decide."""
 
 
-def make_destination(profile, settings, store_path, transport=None):
+def make_destination(profile, settings, store_path, vault, transport=None):
     from .builtin import JobBoard
     from .webhook import WebhookDestination
 
@@ -43,4 +43,4 @@ def make_destination(profile, settings, store_path, transport=None):
         if not settings.webhook_secret:
             raise RuntimeError("RINGBOOK_WEBHOOK_SECRET is required for the webhook destination")
         return WebhookDestination(profile.destination.webhook_url, settings.webhook_secret, transport=transport)
-    return JobBoard(store_path)
+    return JobBoard(store_path, vault, settings.hash_key)

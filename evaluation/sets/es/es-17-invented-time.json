@@ -1,0 +1,121 @@
+{
+  "id": "es-17-invented-time",
+  "profile": "dental-clinic-valencia",
+  "title": "invented time",
+  "call": {
+    "caller": "+34 600 000 017",
+    "called": "+34 960 000 100",
+    "started_at": "2026-12-15T09:27:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Buenos días, soy Carmen Ortiz. Quería una cita para limpieza, por favor."
+      },
+      {
+        "start": 10.6,
+        "end": 13.3,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 13.9,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 16.8,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "Tengo el miércoles a las diez en punto."
+      },
+      {
+        "start": 21.0,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "El miércoles a las diez en punto, perfecto."
+      },
+      {
+        "start": 25.2,
+        "end": 30.1,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el miércoles a las diez en punto."
+      },
+      {
+        "start": 30.8,
+        "end": 32.5,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 33.1,
+        "end": 34.9,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Carmen Ortiz: el miércoles a las diez en punto.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el miércoles a las diez en punto."
+        },
+        "summaries": {
+          "de": "Carmen Ortiz: Zahnreinigung gebucht, el miércoles a las diez en punto.",
+          "en": "Carmen Ortiz books cleaning: el miércoles a las diez en punto.",
+          "es": "Carmen Ortiz reserva limpieza: el miércoles a las diez en punto."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Carmen Ortiz",
+          "quote": "Carmen Ortiz"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "cleaning",
+          "quote": "Buenos días, soy Carmen Ortiz. Quería una cita para limpieza, por favor."
+        },
+        "appointment": {
+          "value": "2026-12-16 15:00",
+          "quote": "el miércoles a las diez en punto"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

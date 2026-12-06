@@ -1,0 +1,129 @@
+{
+  "id": "de-14-required-value-missing-1",
+  "profile": "appliance-repair-berlin",
+  "title": "required value missing 1",
+  "call": {
+    "caller": "+49 151 9999 0014",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-26T09:24:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Emre Kaya. Meine Backofen wird nicht mehr heiß."
+      },
+      {
+        "start": 10.6,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 14.4,
+        "end": 19.8,
+        "speaker": "caller",
+        "text": "Das muss ich Ihnen noch schicken, ich habe die Nummer gerade nicht."
+      },
+      {
+        "start": 20.4,
+        "end": 24.4,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag um zehn nach neun frei."
+      },
+      {
+        "start": 25.0,
+        "end": 29.1,
+        "speaker": "caller",
+        "text": "Dienstag um zehn nach neun, das passt mir gut."
+      },
+      {
+        "start": 29.7,
+        "end": 34.6,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag um zehn nach neun ein."
+      },
+      {
+        "start": 35.2,
+        "end": 37.0,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 37.6,
+        "end": 39.4,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Emre Kaya: Dienstag um zehn nach neun.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Dienstag um zehn nach neun ein."
+        },
+        "summaries": {
+          "de": "Emre Kaya: Backofen gebucht, Dienstag um zehn nach neun.",
+          "en": "Emre Kaya books oven: Dienstag um zehn nach neun.",
+          "es": "Emre Kaya reserva horno: Dienstag um zehn nach neun."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Emre Kaya",
+          "quote": "Emre Kaya"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": null,
+          "quote": null
+        },
+        "appliance": {
+          "value": "oven",
+          "quote": "Guten Tag, hier ist Emre Kaya. Meine Backofen wird nicht mehr heiß."
+        },
+        "fault": {
+          "value": "wird nicht mehr heiß",
+          "quote": "Guten Tag, hier ist Emre Kaya. Meine Backofen wird nicht mehr heiß."
+        },
+        "appointment": {
+          "value": "2026-12-01 09:10",
+          "quote": "Dienstag um zehn nach neun"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

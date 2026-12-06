@@ -1,0 +1,129 @@
+{
+  "id": "de-17-invented-time",
+  "profile": "appliance-repair-berlin",
+  "title": "invented time",
+  "call": {
+    "caller": "+49 151 9999 0017",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-12-15T09:27:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 9.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Greta Sommer. Meine Geschirrspüler läuft aus."
+      },
+      {
+        "start": 9.8,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 13.5,
+        "end": 15.3,
+        "speaker": "caller",
+        "text": "Hauptstraße 63, 10827 Berlin."
+      },
+      {
+        "start": 15.9,
+        "end": 19.5,
+        "speaker": "staff",
+        "text": "Ich hätte am Mittwoch um zwölf Uhr frei."
+      },
+      {
+        "start": 20.1,
+        "end": 23.7,
+        "speaker": "caller",
+        "text": "Mittwoch um zwölf Uhr, das passt mir gut."
+      },
+      {
+        "start": 24.3,
+        "end": 28.8,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Mittwoch um zwölf Uhr ein."
+      },
+      {
+        "start": 29.4,
+        "end": 31.2,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 31.8,
+        "end": 33.6,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Greta Sommer: Mittwoch um zwölf Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Mittwoch um zwölf Uhr ein."
+        },
+        "summaries": {
+          "de": "Greta Sommer: Geschirrspüler gebucht, Mittwoch um zwölf Uhr.",
+          "en": "Greta Sommer books dishwasher: Mittwoch um zwölf Uhr.",
+          "es": "Greta Sommer reserva lavavajillas: Mittwoch um zwölf Uhr."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Greta Sommer",
+          "quote": "Greta Sommer"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Hauptstraße 63, 10827 Berlin",
+          "quote": "Hauptstraße 63, 10827 Berlin"
+        },
+        "appliance": {
+          "value": "dishwasher",
+          "quote": "Guten Tag, hier ist Greta Sommer. Meine Geschirrspüler läuft aus."
+        },
+        "fault": {
+          "value": "läuft aus",
+          "quote": "Guten Tag, hier ist Greta Sommer. Meine Geschirrspüler läuft aus."
+        },
+        "appointment": {
+          "value": "2026-12-16 15:00",
+          "quote": "Mittwoch um zwölf Uhr"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

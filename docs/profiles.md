@@ -11,6 +11,7 @@ business_kind: appliance repair    # shown to the model and in the desk
 languages: [de]                    # de, es or en; the first is used for notices
 timezone: Europe/Berlin            # dates are worked out in this zone
 phone_region: DE                   # how numbers without +49 are read
+address_countries: [DE]            # where caller addresses may be; default: phone_region
 opening_hours:
   mon: ["08:00-18:00"]
   fri: ["08:00-16:00"]             # days left out are closed
@@ -18,16 +19,47 @@ opening_hours:
 
 Opening hours take one or more ranges per day (`["09:30-14:00", "16:00-20:00"]` for a clinic with a lunch break). The date check refuses appointments on closed days and outside these hours, so keep them accurate.
 
+Public holidays are computed for any year by the [`holidays`](https://pypi.org/project/holidays/) package from `public_holidays` (country and state or region: `DE/BE`, `DE/HH`, `ES/VC`, `GB/ENG`). `closures` is only for what the package does not know: the business's own closed days and city-local holidays (for example San Vicente Mártir in Valencia, 22 January). A closure is either a single `date` or a `start` and `end` (both included), with an optional `reason` shown to staff, and it wins over the package's name. A booking on a closed date is not made; it goes to the inbox with the reason. Closures are fixed dates, so check and extend them every year.
+
+```yaml
+public_holidays: {country: DE, subdiv: BE}
+closures:
+  - {date: 2026-12-24, reason: Heiligabend}
+  - {start: 2027-03-18, end: 2027-03-19, reason: Fallas}
+```
+
+The check reads times to the minute in German, English and Spanish ("halb zehn", "quarter past ten", "a las diez y media" are 9:30, 10:15 and 10:30; "viertel zehn" is ambiguous and goes to staff). A part of the day on its own ("morgens", "in the morning", "por la mañana") never becomes an exact time: it can back a booking window of at least two hours inside that part of the day, or just the date, otherwise the call goes to staff.
+
 ### Recording
 
 ```yaml
 recording:
-  mode: announce                   # off, announce or consent_first
-  announcement:
-    de: "Damit wir Ihren Auftrag richtig erfassen, wird dieses Gespräch aufgezeichnet. ..."
+  mode: consent_first              # consent_first (default), announce or off
+  consent_style: press_to_record   # or press_to_decline (press 2 to refuse, otherwise record)
+  consent_prompt:
+    de: "Wir möchten dieses Gespräch aufzeichnen. Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. ..."
+    en: "..."
+    es: "..."
+  declined_notice:                 # said when the call goes on without recording
+    de: "In Ordnung, dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt."
+voicemail:                         # played when nobody answers; the message is processed like a call
+  enabled: true
+  max_seconds: 120
+  prompt:
+    de: "Leider ist gerade niemand erreichbar. Bitte sprechen Sie nach dem Signalton ..."
 ```
 
-`announce` needs an `announcement` in every language of the profile; `consent_first` needs a `consent_prompt` that asks the caller to press 1. See [telephony.md](telephony.md) for what each mode does and [gdpr.md](gdpr.md) for which to choose.
+`consent_first` needs a `consent_prompt` and a `declined_notice` in every language of the profile; `announce` needs an `announcement`; `voicemail.prompt` is needed in every language unless `voicemail.enabled` is false. Write each text in German, English and Spanish: they are played with `<Say language="...">` for the call's language, and the wording is for a lawyer to settle, which is why it lives here and not in code. `notifications.sms_to` (staff mobile numbers) adds SMS alerts, and `missed_call` configures the optional booking-link SMS to a caller nobody answered (off by default). See [telephony.md](telephony.md) for what each mode does and [gdpr.md](gdpr.md) for which to choose.
+
+### Languages
+
+Staff and callers use German, English and Spanish, so a profile is trilingual:
+
+- `languages` lists what the business hears on the phone, first the main one (`[de, en, es]`). With more than one language the speech model detects each call's language.
+- Every call type, field and choice option has `labels: {de: ..., en: ..., es: ...}`: the name staff see in their own language. A missing language fails at start-up.
+- Every caller-facing text an enabled feature uses (`recording.consent_prompt`, `declined_notice` or `announcement`, `voicemail.prompt`, `missed_call.sms_text` and `voicemail_ack_text`) is required in de, en and es.
+- A choice option's `keywords` hold the synonyms in all languages, so "Haarschnitt", "haircut" and "corte de pelo" all mean the same service. The option's `value` is language-independent and is what the booking stores.
+- Alert recipients: `notifications.email_to` and `sms_to` take an address or number (alerts in the profile's first language) or `{address: ..., language: de|en|es}`. `notifications.booking_alerts: true` also tells them about every booking made on its own.
 
 ### Call types and booking
 
@@ -81,7 +113,7 @@ fields:
 | Type | What the check requires |
 | --- | --- |
 | `text` | Every word of the value is in the quote. |
-| `address` | The same, and a house number. |
+| `address` | The same, and a house number; a German house number said unit first ("ein und 40") must appear as 41. Then the address service must find exactly this street, house number and (when said) postcode in one place, in `address_countries` (default: the `phone_region` country). Otherwise the call goes to staff with the closest match; Ringbook never corrects an address. |
 | `phone` | Parses as a phone number for `phone_region` and matches the digits in the quote. With `caller_id_fallback`, a number that was not said is taken from caller ID and marked so. |
 | `money` | The amount is a number in the quote. The currency follows the region. |
 | `choice` | One of the `options`, and the quote contains one of that option's `keywords` (a keyword also matches longer words that start with it, so `waschmaschine` matches `Waschmaschinen`). |
@@ -102,6 +134,7 @@ retention:
   audio_hours: 72
   transcript_days: 30
   record_days: 180
+  jobboard_days: 365               # built-in job board only; default 365
 spam:
   min_duration_seconds: 8
   blocked_numbers: ["+49 30 9999 0999"]

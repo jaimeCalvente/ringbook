@@ -1,0 +1,137 @@
+{
+  "id": "es-09-repeat-customer-1",
+  "profile": "dental-clinic-valencia",
+  "title": "repeat customer 1",
+  "call": {
+    "caller": "+34 600 000 009",
+    "called": "+34 960 000 100",
+    "started_at": "2026-11-23T09:19:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": [
+      {
+        "name": "Marta Serrano",
+        "phone": "+34600000009",
+        "address": "Alter Weg 1"
+      }
+    ]
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Clínica Dental Marqués Soler, buenos días, le atiende Marta."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Buenos días, soy Marta Serrano. Quería una cita para dolor de muelas, por favor."
+      },
+      {
+        "start": 11.5,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Claro. ¿Qué día le viene bien?"
+      },
+      {
+        "start": 14.8,
+        "end": 17.1,
+        "speaker": "caller",
+        "text": "Cuanto antes, si puede ser."
+      },
+      {
+        "start": 17.7,
+        "end": 21.3,
+        "speaker": "staff",
+        "text": "Tengo el martes a las cuatro y media."
+      },
+      {
+        "start": 21.9,
+        "end": 25.5,
+        "speaker": "caller",
+        "text": "El martes a las cuatro y media, perfecto."
+      },
+      {
+        "start": 26.1,
+        "end": 31.0,
+        "speaker": "staff",
+        "text": "Muy bien, le anoto el martes a las cuatro y media."
+      },
+      {
+        "start": 31.6,
+        "end": 33.4,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 34.0,
+        "end": 35.8,
+        "speaker": "staff",
+        "text": "A usted, hasta pronto."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_appointment",
+        "summary": "Marta Serrano: el martes a las cuatro y media.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le anoto el martes a las cuatro y media."
+        },
+        "summaries": {
+          "de": "Marta Serrano: Zahnschmerzen gebucht, el martes a las cuatro y media.",
+          "en": "Marta Serrano books toothache: el martes a las cuatro y media.",
+          "es": "Marta Serrano reserva dolor de muelas: el martes a las cuatro y media."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Marta Serrano",
+          "quote": "Marta Serrano"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "reason": {
+          "value": "pain",
+          "quote": "Buenos días, soy Marta Serrano. Quería una cita para dolor de muelas, por favor."
+        },
+        "appointment": {
+          "value": "2026-11-24 16:30",
+          "quote": "el martes a las cuatro y media"
+        },
+        "notes": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_appointment",
+    "outcome": "booked",
+    "fields": {
+      "reason": "pain",
+      "name": "Marta Serrano",
+      "phone": "+34600000009",
+      "appointment": {
+        "date": "2026-11-24",
+        "start": "16:30",
+        "end": null
+      }
+    },
+    "existing_customer": true,
+    "language": "es",
+    "mixed": false
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "en-01-complete-booking-1",
+  "profile": "hair-salon-manchester",
+  "title": "complete booking 1",
+  "call": {
+    "caller": "+44 7700 900001",
+    "called": "+44 161 496 0100",
+    "started_at": "2026-11-23T09:11:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 3.6,
+        "speaker": "staff",
+        "text": "Whitlock Hair, good morning, this is Sarah speaking."
+      },
+      {
+        "start": 4.2,
+        "end": 9.2,
+        "speaker": "caller",
+        "text": "Hi, it's Megan Holt. I'd like to book a haircut, please."
+      },
+      {
+        "start": 9.8,
+        "end": 12.4,
+        "speaker": "staff",
+        "text": "Lovely. Which day were you thinking?"
+      },
+      {
+        "start": 13.1,
+        "end": 16.2,
+        "speaker": "caller",
+        "text": "Later this week if you have anything."
+      },
+      {
+        "start": 16.8,
+        "end": 20.4,
+        "speaker": "staff",
+        "text": "I could do Thursday at half past ten."
+      },
+      {
+        "start": 21.0,
+        "end": 25.1,
+        "speaker": "caller",
+        "text": "Thursday at half past ten, that works for me."
+      },
+      {
+        "start": 25.6,
+        "end": 30.6,
+        "speaker": "staff",
+        "text": "Right, I'll put you down for Thursday at half past ten."
+      },
+      {
+        "start": 31.2,
+        "end": 33.0,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 33.6,
+        "end": 35.4,
+        "speaker": "staff",
+        "text": "Brilliant, see you then."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Megan Holt: Thursday at half past ten.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Right, I'll put you down for Thursday at half past ten."
+        },
+        "summaries": {
+          "de": "Megan Holt: Haarschnitt gebucht, Thursday at half past ten.",
+          "en": "Megan Holt books haircut: Thursday at half past ten.",
+          "es": "Megan Holt reserva corte de pelo: Thursday at half past ten."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Megan Holt",
+          "quote": "Megan Holt"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "service": {
+          "value": "cut",
+          "quote": "Hi, it's Megan Holt. I'd like to book a haircut, please."
+        },
+        "stylist": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": "2026-11-26 10:30",
+          "quote": "Thursday at half past ten"
+        },
+        "price": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "service": "cut",
+      "name": "Megan Holt",
+      "phone": "+447700900001",
+      "appointment": {
+        "date": "2026-11-26",
+        "start": "10:30",
+        "end": null
+      }
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

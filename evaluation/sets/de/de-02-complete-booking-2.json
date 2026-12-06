@@ -1,0 +1,140 @@
+{
+  "id": "de-02-complete-booking-2",
+  "profile": "appliance-repair-berlin",
+  "title": "complete booking 2",
+  "call": {
+    "caller": "+49 151 9999 0002",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-24T09:12:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 9.1,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Jonas Albrecht. Meine Geschirrspüler läuft aus."
+      },
+      {
+        "start": 9.8,
+        "end": 12.9,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 13.5,
+        "end": 15.3,
+        "speaker": "caller",
+        "text": "Gneisenaustraße 88, 10961 Berlin."
+      },
+      {
+        "start": 15.9,
+        "end": 19.9,
+        "speaker": "staff",
+        "text": "Ich hätte am Mittwoch um viertel nach zehn frei."
+      },
+      {
+        "start": 20.6,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "Mittwoch um viertel nach zehn, das passt mir gut."
+      },
+      {
+        "start": 25.2,
+        "end": 30.1,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Mittwoch um viertel nach zehn ein."
+      },
+      {
+        "start": 30.8,
+        "end": 32.5,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 33.1,
+        "end": 34.9,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Jonas Albrecht: Mittwoch um viertel nach zehn.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Mittwoch um viertel nach zehn ein."
+        },
+        "summaries": {
+          "de": "Jonas Albrecht: Geschirrspüler gebucht, Mittwoch um viertel nach zehn.",
+          "en": "Jonas Albrecht books dishwasher: Mittwoch um viertel nach zehn.",
+          "es": "Jonas Albrecht reserva lavavajillas: Mittwoch um viertel nach zehn."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Jonas Albrecht",
+          "quote": "Jonas Albrecht"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Gneisenaustraße 88, 10961 Berlin",
+          "quote": "Gneisenaustraße 88, 10961 Berlin"
+        },
+        "appliance": {
+          "value": "dishwasher",
+          "quote": "Guten Tag, hier ist Jonas Albrecht. Meine Geschirrspüler läuft aus."
+        },
+        "fault": {
+          "value": "läuft aus",
+          "quote": "Guten Tag, hier ist Jonas Albrecht. Meine Geschirrspüler läuft aus."
+        },
+        "appointment": {
+          "value": "2026-11-25 10:15",
+          "quote": "Mittwoch um viertel nach zehn"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "booked",
+    "fields": {
+      "address": "Gneisenaustraße 88, 10961 Berlin",
+      "appliance": "dishwasher",
+      "fault": "läuft aus",
+      "name": "Jonas Albrecht",
+      "phone": "+4915199990002",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "10:15",
+        "end": null
+      }
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

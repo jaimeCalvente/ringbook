@@ -1,0 +1,129 @@
+{
+  "id": "de-23-minutes-never-said",
+  "profile": "appliance-repair-berlin",
+  "title": "minutes never said",
+  "call": {
+    "caller": "+49 151 9999 0023",
+    "called": "+49 30 9999 0100",
+    "started_at": "2026-11-23T09:33:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Kühn Hausgeräteservice, guten Tag, Sie sprechen mit Jonas Brandt."
+      },
+      {
+        "start": 4.6,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Sabine Wolter. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+      },
+      {
+        "start": 11.5,
+        "end": 14.7,
+        "speaker": "staff",
+        "text": "Das ist ärgerlich. Wie lautet Ihre Adresse?"
+      },
+      {
+        "start": 15.3,
+        "end": 17.1,
+        "speaker": "caller",
+        "text": "Hauptstraße 63, 10827 Berlin."
+      },
+      {
+        "start": 17.7,
+        "end": 20.8,
+        "speaker": "staff",
+        "text": "Ich hätte am Dienstag um zehn frei."
+      },
+      {
+        "start": 21.4,
+        "end": 24.6,
+        "speaker": "caller",
+        "text": "Dienstag um zehn, das passt mir gut."
+      },
+      {
+        "start": 25.2,
+        "end": 29.2,
+        "speaker": "staff",
+        "text": "Dann trage ich Sie am Dienstag um zehn ein."
+      },
+      {
+        "start": 29.8,
+        "end": 31.6,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 32.2,
+        "end": 34.0,
+        "speaker": "staff",
+        "text": "Gern geschehen, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "new_booking",
+        "summary": "Sabine Wolter: Dienstag um zehn.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann trage ich Sie am Dienstag um zehn ein."
+        },
+        "summaries": {
+          "de": "Sabine Wolter: Waschmaschine gebucht, Dienstag um zehn.",
+          "en": "Sabine Wolter books washing machine: Dienstag um zehn.",
+          "es": "Sabine Wolter reserva lavadora: Dienstag um zehn."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Sabine Wolter",
+          "quote": "Sabine Wolter"
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "address": {
+          "value": "Hauptstraße 63, 10827 Berlin",
+          "quote": "Hauptstraße 63, 10827 Berlin"
+        },
+        "appliance": {
+          "value": "washing_machine",
+          "quote": "Guten Tag, hier ist Sabine Wolter. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "fault": {
+          "value": "pumpt das Wasser nicht mehr ab",
+          "quote": "Guten Tag, hier ist Sabine Wolter. Meine Waschmaschine pumpt das Wasser nicht mehr ab."
+        },
+        "appointment": {
+          "value": "2026-11-24 10:45",
+          "quote": "Dienstag um zehn"
+        },
+        "callout_fee": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "new_booking",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}
