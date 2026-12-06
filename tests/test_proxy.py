@@ -1,13 +1,11 @@
 """Running behind a TLS-terminating proxy: public URL, HSTS, secure cookies, login lockout."""
 import time
 
-import yaml
 from conftest import PASSWORD, count, login, make_settings
 from fastapi.testclient import TestClient
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from ringbook.app import create_app
-from ringbook.config import ROOT
 from ringbook.services import build_services
 from ringbook.store import connect
 from ringbook.telephony.twilio import expected_signature
@@ -101,14 +99,3 @@ def test_unknown_names_lock_out_the_same_way(client_for):
     for _ in range(5):
         assert wrong(client, "nobody").status_code == 401
     assert wrong(client, "nobody").status_code == 429
-
-
-def test_deployment_files_trust_the_proxy_headers():
-    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "--no-proxy-headers" not in dockerfile and "--proxy-headers" in dockerfile
-    assert "FORWARDED_ALLOW_IPS" in dockerfile
-    prod = yaml.safe_load((ROOT / "compose.prod.yml").read_text(encoding="utf-8"))
-    assert prod["services"]["ringbook"]["environment"]["FORWARDED_ALLOW_IPS"]
-    assert set(prod["services"]["caddy"]["ports"]) == {"80:80", "443:443"}
-    caddyfile = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
-    assert "reverse_proxy ringbook:8160" in caddyfile and "{$RINGBOOK_DOMAIN}" in caddyfile

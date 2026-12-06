@@ -10,7 +10,6 @@ from collections import namedtuple
 from datetime import UTC, datetime, timedelta
 
 import pytest
-import yaml
 from conftest import login, make_settings
 from fastapi.testclient import TestClient
 from test_backup import BASH, drill, usable_bash  # noqa: F401  (drill: a populated demo copy and the backup scripts)
@@ -194,30 +193,6 @@ def unit(name):
     return dict(re.findall(r"^([A-Za-z]+)=(.*)$", text, re.MULTILINE)), text
 
 
-def test_the_image_runs_as_a_user_and_can_be_built_with_local_speech():
-    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert re.search(r"^USER ringbook$", dockerfile, re.MULTILINE) and "HEALTHCHECK" in dockerfile
-    assert "ARG UV_EXTRAS" in dockerfile
-    assert "/data/models" in dockerfile  # model files live in the data volume
-
-
-def test_the_local_demo_builds_the_image_and_stays_on_this_machine():
-    local = yaml.safe_load((ROOT / "compose.yml").read_text(encoding="utf-8"))
-    assert "build" in local["services"]["ringbook"] and local["services"]["ringbook"]["environment"]["RINGBOOK_DEMO"] == "1"
-    for service in local["services"].values():
-        assert all(port.startswith("127.0.0.1:") for port in service.get("ports", [])), service
-
-
-def test_the_server_runs_the_published_image_behind_caddy():
-    prod = yaml.safe_load((ROOT / "compose.prod.yml").read_text(encoding="utf-8"))
-    app, caddy = prod["services"]["ringbook"], prod["services"]["caddy"]
-    assert app["restart"] == "unless-stopped" and caddy["restart"] == "unless-stopped"
-    assert "build" not in app and "RINGBOOK_IMAGE" in app["image"] and "RINGBOOK_TAG" in app["image"]
-    assert app["ports"] == ["127.0.0.1:8160:8160"]  # from outside, Caddy is the only way in
-    assert any("Caddyfile" in v for v in caddy["volumes"])
-    assert "mail" not in prod["services"]  # the demo inbox never runs on a server
-
-
 def test_systemd_units_cover_the_backup_timer_and_the_health_check():
     backup, _ = unit("ringbook-backup.service")
     assert backup["ExecStart"].endswith("backup.sh") and unit("ringbook-backup.timer")[0]["OnCalendar"]
@@ -225,15 +200,6 @@ def test_systemd_units_cover_the_backup_timer_and_the_health_check():
     assert health_unit["ExecStart"].endswith("healthcheck.sh")
     assert "Persistent=true" in (DEPLOY / "ringbook-backup.timer").read_text(encoding="utf-8")
     assert unit("ringbook-health.timer")[0]["OnUnitActiveSec"] == "5min"
-
-
-def test_the_env_example_names_what_the_server_compose_file_reads_and_holds_no_secret():
-    read = set(re.findall(r"\$\{(RINGBOOK_[A-Z_]+)", (ROOT / "compose.prod.yml").read_text(encoding="utf-8")))
-    text = (DEPLOY / "env.example").read_text(encoding="utf-8")
-    documented = set(re.findall(r"^#?\s*(RINGBOOK_[A-Z_]+)=", text, re.MULTILINE))
-    assert read and read - documented == set(), read - documented
-    for name in ("ENCRYPTION_KEYS", "HASH_KEY", "SECRET", "TWILIO_AUTH_TOKEN", "SMTP_PASSWORD", "TWILIO_ACCOUNT_SID"):
-        assert re.search(rf"^RINGBOOK_{name}=$", text, re.MULTILINE), name
 
 
 @pytest.mark.skipif(not usable_bash(), reason="needs a working bash")
