@@ -60,7 +60,7 @@ measured), GitHub CLI. Expected counts below were measured on 2026-12-06.
 
 ## 04 CI on every push
 - Files: `.github/workflows/ci.yml`.
-- Tests: 578
+- Tests: 583 with `uv run pytest -q` (the whole suite, deployment tests included, as in CI).
 - Commands: `git push -u origin ship-it-part1`, `gh run watch`.
 - Verified once on GitHub (needs the author's repository): not yet.
 - Gotchas: CI runs the whole suite including `tests/test_deploy_files.py`, so this chapter's push is the
@@ -69,13 +69,15 @@ measured), GitHub CLI. Expected counts below were measured on 2026-12-06.
 
 ## 05 Images in GHCR
 - Files: `.github/workflows/release.yml`.
-- Tests: 578
+- Tests: 583 with `uv run pytest -q`.
 - Commands: `git switch main`, `git merge --ff-only ship-it-part1`, `git push`, `gh run watch`,
   `docker pull ghcr.io/<owner>/ringbook:<commit>`.
 - Verified once on GitHub: not yet.
 - Gotchas: `workflow_run` triggers only from workflow files on the default branch, so Release does nothing
   until `release.yml` is on `main`. Registry names must be lower case (`${GITHUB_REPOSITORY_OWNER,,}`).
   The image is built from `workflow_run.head_sha`, the commit CI tested, not from the tip of `main`.
+  `concurrency: release` without cancelling keeps releases in order, so the `main` tag ends on the
+  newest commit.
   The package of a private repository is private: pulling it needs `docker login ghcr.io` with a token
   that has `read:packages` (`gh auth refresh -s read:packages`, then `gh auth token | docker login ghcr.io
   -u <user> --password-stdin`).
