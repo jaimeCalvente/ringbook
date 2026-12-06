@@ -1,0 +1,55 @@
+# The server: Ringbook's image from GitHub's container registry, behind Caddy with HTTPS.
+# On the server this file sits in /srv/ringbook next to Caddyfile and .env (mode 600, never committed).
+# .env holds the app's settings and keys, plus the four values this file reads:
+#   RINGBOOK_IMAGE   ghcr.io/<owner>/ringbook
+#   RINGBOOK_TAG     the commit to run; deploy.sh sets it
+#   RINGBOOK_DOMAIN  the name Caddy gets a certificate for
+#   ACME_CA          optional; Let's Encrypt staging for test servers
+name: ringbook
+services:
+  ringbook:
+    image: ${RINGBOOK_IMAGE:?set RINGBOOK_IMAGE in .env}:${RINGBOOK_TAG:?set RINGBOOK_TAG}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RINGBOOK_DATA_DIR: /data
+      # uvicorn trusts X-Forwarded-For/-Proto only from this network, where Caddy is the only other container.
+      FORWARDED_ALLOW_IPS: 172.30.0.0/24
+    # The outside world reaches the app only through Caddy. This port is for the server itself (health checks,
+    # curl while debugging) and is bound to 127.0.0.1, so the firewall never even sees it.
+    ports:
+      - "127.0.0.1:8160:8160"
+    volumes:
+      - ringbook-data:/data
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      RINGBOOK_DOMAIN: ${RINGBOOK_DOMAIN:?set RINGBOOK_DOMAIN in .env}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - ringbook
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+volumes:
+  ringbook-data:
+  caddy-data:
+  caddy-config:

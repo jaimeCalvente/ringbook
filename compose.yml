@@ -1,0 +1,33 @@
+# Local demo: Ringbook on http://127.0.0.1:8160 and the Mailpit test inbox for staff alerts on
+# http://127.0.0.1:8161. Run: docker compose up -d --build
+# Demo mode uses the fake model providers and fixed demo keys; never point real calls at it.
+# The server uses compose.prod.yml instead.
+name: ringbook
+services:
+  ringbook:
+    build: .
+    restart: unless-stopped
+    environment:
+      RINGBOOK_DEMO: "1"
+      RINGBOOK_SEED: "1"
+      RINGBOOK_SMTP_HOST: mail
+      RINGBOOK_SMTP_PORT: "1025"
+    ports:
+      # 127.0.0.1 only: without it Docker publishes the port on every network interface of the machine.
+      - "127.0.0.1:8160:8160"
+    volumes:
+      - ringbook-data:/data
+    security_opt:
+      - no-new-privileges:true
+  mail:
+    image: axllent/mailpit:v1.27.11
+    environment:
+      MP_MAX_MESSAGES: 250
+      MP_DATABASE: /mail/mailpit.db
+    ports:
+      - "127.0.0.1:8161:8025"
+    volumes:
+      - mail-data:/mail
+volumes:
+  ringbook-data:
+  mail-data:
