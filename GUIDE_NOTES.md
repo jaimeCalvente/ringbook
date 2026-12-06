@@ -30,8 +30,8 @@ measured), GitHub CLI. Expected counts below were measured on 2026-12-06.
   `docker run -d --name ringbook-try -p 127.0.0.1:8160:8160 -e RINGBOOK_DEMO=1 ringbook`,
   `curl.exe -s http://127.0.0.1:8160/health`, `docker ps --filter name=ringbook-try`, `docker rm -f ringbook-try`.
 - Measured: image 375 MB; `id` prints `uid=10001(ringbook) gid=10001(ringbook)`; `/health` answers
-  `{"status":"ok"}` about 3 seconds after `docker run`; the container shows `(healthy)` after the first
-  30-second health check.
+  `{"status":"ok"}` about 3 seconds after `docker run`; Docker marks it healthy after about 6 seconds
+  (it checks every 5 seconds during the start period, then every 30).
 - Shown, not replayed: `docker run --rm ringbook` without demo mode exits with "Ringbook cannot start" and
   the three missing settings (non-zero exit, so the replay cannot run it as a step).
 - Gotchas: the layer order is the point of the chapter: `pyproject.toml` and `uv.lock` are copied and
