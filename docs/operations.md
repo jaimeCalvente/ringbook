@@ -22,26 +22,26 @@ uv run python -m ringbook.crypto generate-keys
 # or: docker compose run --rm --no-deps ringbook python -m ringbook.crypto generate-keys
 ```
 
-Put the three values into the server's environment (for Compose: an `.env` file next to `compose.yml`, mode 600, never
+Put the three values into the server's environment (for Compose: the `.env` file next to `compose.prod.yml`, mode 600, never
 committed) and **into a password manager**. The encryption keys are not part of any backup. Lose them and every
 recording, transcript, job-board entry and backup is unreadable.
 
 ## TLS with Caddy
 
-`compose.yml` has a `caddy` service (profile `proxy`) using [`deploy/Caddyfile`](../deploy/Caddyfile). It obtains and renews a
-Let's Encrypt certificate for `RINGBOOK_DOMAIN`, so ports 80 and 443 must reach the server.
+`compose.prod.yml` runs Caddy in front of the app with [`deploy/Caddyfile`](../deploy/Caddyfile), copied to the server
+as `Caddyfile`. Caddy obtains and renews a Let's Encrypt certificate for `RINGBOOK_DOMAIN`, so ports 80 and 443 must reach
+the server. The settings it needs, in the server's `.env`:
 
 ```
 RINGBOOK_DEMO=0  RINGBOOK_SEED=0
 RINGBOOK_DOMAIN=calls.example.com
 RINGBOOK_PUBLIC_URL=https://calls.example.com
 RINGBOOK_ALLOWED_HOSTS=calls.example.com
-docker compose up -d --build ringbook caddy
 ```
 
 - The app container runs `uvicorn --proxy-headers` and trusts `X-Forwarded-For` and `X-Forwarded-Proto` only from
-  `FORWARDED_ALLOW_IPS` (compose sets the private network `172.30.0.0/24`, where Caddy is the only other client; override
-  with `RINGBOOK_FORWARDED_ALLOW_IPS`). Never use `*` when port 8160 is reachable by anyone else. Caddy overwrites any
+  `FORWARDED_ALLOW_IPS` (`compose.prod.yml` sets the private network `172.30.0.0/24`, where Caddy is the only other
+  client). Never use `*` when port 8160 is reachable by anyone else. Caddy overwrites any
   forwarded headers a client sends.
 - Twilio signatures are checked against `RINGBOOK_PUBLIC_URL`, not against the address the app sees, so the public URL
   must be exactly what is configured as the voice webhook in Twilio.
@@ -159,25 +159,31 @@ without recomputing every stored hash, so treat it like the encryption keys. The
 
 ## Setting up a server
 
-One small EU server (a CPU VPS is enough for `local_only` transcription with a small model; a GPU box later), Docker with the Compose plugin, a DNS name pointing at it, and an EU Storage Box for backups.
+One small EU server (Ubuntu 24.04 LTS), Docker Engine with the Compose plugin from Docker's own repository, a DNS name
+pointing at it, and off-server storage for backups. The server never builds the image: GitHub Actions builds it once per
+commit on `main` (after CI passed) and pushes it to the GitHub container registry, tagged with the commit.
 
-1. `git clone` the repository to `/opt/ringbook`.
-2. Copy [`deploy/env.example`](../deploy/env.example) to `/etc/ringbook/ringbook.env` (mode 600) and fill it in: keys from `generate-keys` (shown once, copy them into a password manager as well), domain and public URL, Twilio, SMTP, models. Nothing secret goes into the repository.
-3. `cp deploy/ringbook.service /etc/systemd/system/` (and `ringbook-backup.*`, `ringbook-health.*`), then `systemctl daemon-reload && systemctl enable --now ringbook.service ringbook-backup.timer ringbook-health.timer`. The service runs `docker compose up -d --build ringbook caddy` (the demo's Mailpit inbox is not started) and restarts the containers after a reboot. Without systemd: run that command by hand.
+1. Create `/srv/ringbook` owned by the deploy user, with `compose.prod.yml` and `deploy/Caddyfile` (as `Caddyfile`) in it.
+2. Copy [`deploy/env.example`](../deploy/env.example) to `/srv/ringbook/.env` (mode 600) and fill it in: the image name,
+   keys from `generate-keys` (shown once, copy them into a password manager as well), domain and public URL, Twilio, SMTP,
+   models. Nothing secret goes into the repository.
+3. `docker compose -f compose.prod.yml up -d`. The restart policy brings both containers back after a reboot; no systemd
+   unit is needed for the app.
 4. Set up the backup ([Backups](#backups)) and do a restore drill before the first real call.
 5. Add the staff accounts and run the profile check (below).
 
 ### Optional: transcription on the server (`local_only`)
 
+The released image has no local speech model. For `local_only`, build a variant with the extra and run that tag instead:
+
 ```
-RINGBOOK_UV_EXTRAS="--extra local-speech"   # build argument: adds faster-whisper to the image
+docker build --build-arg UV_EXTRAS="--extra local-speech" -t ghcr.io/<owner>/ringbook:<commit>-speech .
 RINGBOOK_STT_PROVIDER=faster_whisper
 RINGBOOK_STT_MODEL=small                    # tiny, base, small, medium, large-v3
 RINGBOOK_PRIVACY_MODE=local_only
-docker compose build ringbook && docker compose up -d ringbook caddy
 ```
 
-The model is downloaded once into the data volume (`/data/models`, so it survives rebuilds), loaded when the service starts and warmed up with a second of silence, so the first call does not wait. The health report shows `speech_model: loading` until it is ready. Allow time on a small server: the container's health check has a two-minute start period. Call audio never leaves the server in this mode; only the model files come from the internet, once.
+The model is downloaded once into the data volume (`/data/models`, so it survives image updates), loaded when the service starts and warmed up with a second of silence, so the first call does not wait. The health report shows `speech_model: loading` until it is ready. Allow time on a small server: the container's health check has a two-minute start period. Call audio never leaves the server in this mode; only the model files come from the internet, once.
 
 ## Monitoring
 
@@ -211,17 +217,18 @@ It prints OK, INFO, WARN or FAIL per check (settings and keys, profile validity,
 
 ## Deploy and roll back
 
+Every push to `main` that passes CI is built into an image tagged with its commit and deployed by GitHub Actions over
+SSH. By hand, on the server:
+
 ```
-cd /opt/ringbook
-git fetch && git log --oneline HEAD..origin/main                       # what is coming
-deploy/backup.sh                                                      # (with BACKUP_ENV_FILE) a backup right before
-git pull --ff-only && docker compose build ringbook
-docker compose run --rm --no-deps ringbook python -m ringbook.check
-docker compose up -d ringbook caddy
-deploy/healthcheck.sh && curl -fsS https://<domain>/health
+cd /srv/ringbook
+docker compose -f compose.prod.yml run --rm --no-deps ringbook python -m ringbook.check
+sed -i "s/^RINGBOOK_TAG=.*/RINGBOOK_TAG=<commit>/" .env
+docker compose -f compose.prod.yml pull ringbook && docker compose -f compose.prod.yml up -d
+curl -fsS https://<domain>/health
 ```
 
-The database migrates itself on start (new columns are added, never dropped), so **rolling back code does not undo a migration**: older code ignores the new columns. To roll back: `git checkout <previous tag or commit>`, `docker compose build ringbook`, `docker compose up -d ringbook caddy`, then the health check. If the data itself is damaged (not just the code), stop the app and restore from the backup (**Real recovery** above) and repeat the erasure requests received since. Keep the previous image tag until the new version has run a day: `docker image ls`, `docker tag`.
+The database migrates itself on start (new columns are added, never dropped), so **rolling back code does not undo a migration**: older code ignores the new columns. To roll back, set `RINGBOOK_TAG` back to the previous commit and run the last two commands again. If the data itself is damaged (not just the code), stop the app and restore from the backup (**Real recovery** above) and repeat the erasure requests received since.
 
 ## Pilot gate: what must be true before the first real customer call
 

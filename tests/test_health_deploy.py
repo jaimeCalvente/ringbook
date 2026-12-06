@@ -194,21 +194,31 @@ def unit(name):
     return dict(re.findall(r"^([A-Za-z]+)=(.*)$", text, re.MULTILINE)), text
 
 
-def test_compose_runs_the_app_and_caddy_and_can_build_with_local_speech():
-    compose = yaml.safe_load((ROOT / "compose.yml").read_text(encoding="utf-8"))
-    app, caddy = compose["services"]["ringbook"], compose["services"]["caddy"]
+def test_the_image_runs_as_a_user_and_can_be_built_with_local_speech():
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert re.search(r"^USER ringbook$", dockerfile, re.MULTILINE) and "HEALTHCHECK" in dockerfile
+    assert "ARG UV_EXTRAS" in dockerfile
+    assert "/data/models" in dockerfile  # model files live in the data volume
+
+
+def test_the_local_demo_builds_the_image_and_stays_on_this_machine():
+    local = yaml.safe_load((ROOT / "compose.yml").read_text(encoding="utf-8"))
+    assert "build" in local["services"]["ringbook"] and local["services"]["ringbook"]["environment"]["RINGBOOK_DEMO"] == "1"
+    for service in local["services"].values():
+        assert all(port.startswith("127.0.0.1:") for port in service.get("ports", [])), service
+
+
+def test_the_server_runs_the_published_image_behind_caddy():
+    prod = yaml.safe_load((ROOT / "compose.prod.yml").read_text(encoding="utf-8"))
+    app, caddy = prod["services"]["ringbook"], prod["services"]["caddy"]
     assert app["restart"] == "unless-stopped" and caddy["restart"] == "unless-stopped"
-    assert "depends_on" not in app  # the demo inbox is not needed (or started) on a real server
-    assert app["build"]["args"]["UV_EXTRAS"] and "ARG UV_EXTRAS" in (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert app["environment"]["RINGBOOK_STT_PROVIDER"] and app["environment"]["RINGBOOK_STUCK_HOURS"]
-    assert "/data/models" in (ROOT / "Dockerfile").read_text(encoding="utf-8")  # model files live in the data volume
+    assert "build" not in app and "RINGBOOK_IMAGE" in app["image"] and "RINGBOOK_TAG" in app["image"]
+    assert app["ports"] == ["127.0.0.1:8160:8160"]  # from outside, Caddy is the only way in
     assert any("Caddyfile" in v for v in caddy["volumes"])
+    assert "mail" not in prod["services"]  # the demo inbox never runs on a server
 
 
-def test_systemd_units_cover_the_app_caddy_the_backup_timer_and_the_health_check():
-    service, text = unit("ringbook.service")
-    assert "ringbook caddy" in service["ExecStart"] and service["Type"] == "oneshot" and "docker compose" in text
-    assert "Requires=docker.service" in text and "WantedBy=multi-user.target" in text
+def test_systemd_units_cover_the_backup_timer_and_the_health_check():
     backup, _ = unit("ringbook-backup.service")
     assert backup["ExecStart"].endswith("backup.sh") and unit("ringbook-backup.timer")[0]["OnCalendar"]
     health_unit, _ = unit("ringbook-health.service")
@@ -217,13 +227,11 @@ def test_systemd_units_cover_the_app_caddy_the_backup_timer_and_the_health_check
     assert unit("ringbook-health.timer")[0]["OnUnitActiveSec"] == "5min"
 
 
-def test_the_env_example_names_every_setting_compose_passes_and_holds_no_secret():
-    compose = yaml.safe_load((ROOT / "compose.yml").read_text(encoding="utf-8"))
-    passed = {k for k in compose["services"]["ringbook"]["environment"] if k.startswith("RINGBOOK_")}
+def test_the_env_example_names_what_the_server_compose_file_reads_and_holds_no_secret():
+    read = set(re.findall(r"\$\{(RINGBOOK_[A-Z_]+)", (ROOT / "compose.prod.yml").read_text(encoding="utf-8")))
     text = (DEPLOY / "env.example").read_text(encoding="utf-8")
-    documented = set(re.findall(r"^#?\s*(RINGBOOK_[A-Z_]+)=", text, re.MULTILINE)) | set(
-        re.findall(r"^#?\s*(RINGBOOK_[A-Z_]+)=", (ROOT / ".env.example").read_text(encoding="utf-8"), re.MULTILINE))
-    assert passed - documented == set(), passed - documented
+    documented = set(re.findall(r"^#?\s*(RINGBOOK_[A-Z_]+)=", text, re.MULTILINE))
+    assert read and read - documented == set(), read - documented
     for name in ("ENCRYPTION_KEYS", "HASH_KEY", "SECRET", "TWILIO_AUTH_TOKEN", "SMTP_PASSWORD", "TWILIO_ACCOUNT_SID"):
         assert re.search(rf"^RINGBOOK_{name}=$", text, re.MULTILINE), name
 

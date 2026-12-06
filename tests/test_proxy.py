@@ -107,8 +107,8 @@ def test_deployment_files_trust_the_proxy_headers():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "--no-proxy-headers" not in dockerfile and "--proxy-headers" in dockerfile
     assert "FORWARDED_ALLOW_IPS" in dockerfile
-    compose = yaml.safe_load((ROOT / "compose.yml").read_text(encoding="utf-8"))
-    assert compose["services"]["ringbook"]["environment"]["FORWARDED_ALLOW_IPS"]
-    assert compose["services"]["caddy"]["profiles"] == ["proxy"]
+    prod = yaml.safe_load((ROOT / "compose.prod.yml").read_text(encoding="utf-8"))
+    assert prod["services"]["ringbook"]["environment"]["FORWARDED_ALLOW_IPS"]
+    assert set(prod["services"]["caddy"]["ports"]) == {"80:80", "443:443"}
     caddyfile = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
     assert "reverse_proxy ringbook:8160" in caddyfile and "{$RINGBOOK_DOMAIN}" in caddyfile
