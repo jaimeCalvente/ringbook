@@ -270,7 +270,7 @@ The tests cover duplicate webhooks, a crash between creating a booking and recor
 - The n8n workflow's JavaScript was run outside n8n against the real webhook destination, but not inside n8n itself. The Docker image was not built on the development machine; CI builds it.
 - One process. SQLite with a single worker thread suits a small business's call volume; it is not built to scale out.
 - The staff desk is in English whatever the profile's language.
-- The service line escalates after the call ends, except through the urgent key. The urgent words cannot read negation ("nobody is hurt" escalates), and the identifier check does not read number words, so both err towards a person. Serial and customer numbers are not looked up in the customer's records. Alerts, tickets and the urgent key were tested against fakes only: no real SMS was sent and no Twilio call was made. The Compose file does not yet pass `RINGBOOK_TICKET_WEBHOOK_URL` and `_SECRET` to the container.
+- The service line escalates after the call ends, except through the urgent key. The urgent words cannot read negation ("nobody is hurt" escalates), and the identifier check does not read number words, so both err towards a person. Serial and customer numbers are not looked up in the customer's records. Alerts, tickets and the urgent key were tested against fakes only: no real SMS was sent and no Twilio call was made. The on-call contacts, ticket targets and after-hours numbers come from the environment (listed in [`.env.example`](.env.example) and in the design note's "Deployment" section); the local demo's `compose.yml` on this branch does not pass them, the server's `.env` does.
 
 ## Licence
 

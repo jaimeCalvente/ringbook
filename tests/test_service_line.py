@@ -431,6 +431,81 @@ def test_without_the_urgent_key_the_usual_numbers_ring(tmp_path, fixtures):
     assert not twilio.urgent_pressed(BERLIN, "9")  # no urgent key without a service line
 
 
+# Deployment: contacts from the environment ---------------------------------------------------------------------
+
+CONTACT_VARIABLES = ["ONCALL_SMS_TO", "ONCALL_EMAIL_TO", "ONCALL_BACKUP_SMS_TO", "ONCALL_BACKUP_EMAIL_TO",
+                     "TICKET_EMAIL_TO", "AFTER_HOURS_NUMBERS", "URGENT_NUMBERS"]
+
+
+def test_the_on_call_rota_comes_from_the_environment_and_replaces_the_profile(monkeypatch, tmp_path):
+    for name in CONTACT_VARIABLES:
+        monkeypatch.delenv(f"RINGBOOK_{name}", raising=False)
+    monkeypatch.setenv("RINGBOOK_DEMO", "1")
+    monkeypatch.setenv("RINGBOOK_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("RINGBOOK_ONCALL_SMS_TO", "+49 160 9999 0477:en, +49 160 9999 0478")
+    monkeypatch.setenv("RINGBOOK_ONCALL_EMAIL_TO", "nacht@kunde.test:es")
+    monkeypatch.setenv("RINGBOOK_AFTER_HOURS_NUMBERS", "+49 160 9999 0477")
+    from ringbook.config import Settings
+
+    settings = Settings.from_env()
+    assert set(settings.contacts) == {"on_call_sms", "on_call_email", "after_hours_numbers"}
+    profile = load_profile(PROFILE, settings.contacts)
+    assert profile.recipients("sms", profile.service_line.on_call) == [("+49 160 9999 0477", "en"),
+                                                                       ("+49 160 9999 0478", "de")]
+    assert profile.recipients("email", profile.service_line.on_call) == [("nacht@kunde.test", "es")]
+    assert profile.telephony.after_hours_numbers == ["+49 160 9999 0477"]
+    assert profile.recipients("sms", profile.service_line.backup) == [("+49 160 9999 0409", "de")]  # not set: kept
+    assert load_profile("appliance-repair-berlin", settings.contacts).service_line is None
+
+
+def test_a_profile_without_contacts_gets_them_from_the_environment_and_bad_ones_are_refused():
+    data = raw_profile()
+    data["service_line"]["on_call"] = {}
+    with pytest.raises(ValueError, match="on_call needs at least one recipient"):
+        Profile.model_validate(data)
+    from ringbook.profiles import with_contacts
+
+    filled = Profile.model_validate(with_contacts(data, {"on_call_email": ["oncall@kunde.test"]}))
+    assert filled.recipients("email", filled.service_line.on_call) == [("oncall@kunde.test", "de")]
+    with pytest.raises(ValueError):
+        Profile.model_validate(with_contacts(data, {"on_call_sms": ["not a number"]}))
+
+
+def test_the_profile_check_reports_what_the_service_line_still_needs(tmp_path):
+    from conftest import make_settings
+
+    from ringbook import check
+
+    ready = make_settings(tmp_path, smtp_host="mail.example.test", twilio_account_sid="AC1", twilio_auth_token="t",
+                          twilio_sms_from="+4952199990000", ticket_webhook_url=TICKETS, ticket_webhook_secret=SECRET)
+    found = {name: level for level, name, _ in check.check_service_line(ready, LINE)}
+    assert found == {"on call": "OK", "backup": "OK", "ticket webhook": "OK", "urgent key": "OK"}
+    bare = make_settings(tmp_path, ticket_webhook_url=TICKETS)  # no mail, no SMS, and the secret has no default
+    found = {name: level for level, name, _ in check.check_service_line(bare, LINE)}
+    assert found["on call email"] == found["on call sms"] == found["ticket email"] == "FAIL"
+    assert found["ticket webhook"] == "FAIL"
+    stray = make_settings(tmp_path, contacts={"on_call_sms": ["+49 160 9999 0477"]})
+    assert [level for level, _, _ in check.check_service_line(stray, BERLIN)] == ["WARN"]
+
+
+def test_a_customers_own_profile_can_live_in_the_data_volume(tmp_path):
+    from conftest import make_settings
+
+    from ringbook.services import Workspace
+
+    data = raw_profile()
+    data["id"] = "kunde-service"
+    path = tmp_path / "profile.yaml"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    settings = make_settings(tmp_path, profile=str(path),
+                             contacts={"on_call_email": ["nacht@kunde.test"]})
+    workspace = Workspace(settings)
+    assert workspace.active_id == "kunde-service"
+    assert workspace.get("kunde-service") is workspace.active  # the worker finds it by id, not by path
+    on_call = workspace.active.profile.service_line.on_call
+    assert workspace.active.profile.recipients("email", on_call) == [("nacht@kunde.test", "de")]
+
+
 def test_a_small_business_call_is_unchanged(services, fixtures):
     assert services.tickets is None
     call = run_fixture(services, fixtures["berlin-01-complete-booking"])

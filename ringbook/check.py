@@ -117,6 +117,41 @@ def check_settings(settings, profile):
                         + (f", hosts {', '.join(sorted(policy.allowed_hosts))}" if policy.mode == "allowlist" else "")))
     if settings.stt.provider == "fake" or settings.llm.provider == "fake":
         results.append(line("WARN", "providers", "a fake speech or language provider is set: it only knows the sample calls"))
+    return results + check_service_line(settings, profile)
+
+
+def check_service_line(settings, profile):
+    """The on-call alerts and the service ticket of a service line, against the mail, SMS and webhook settings."""
+    service = profile.service_line
+    if service is None:
+        extra = sorted(set(settings.contacts) - {"after_hours_numbers"})
+        if extra:
+            return [line("WARN", "service line", f"on-call settings are set ({', '.join(extra)}) but the profile has no "
+                         "service_line block, so they are ignored")]
+        return []
+    results = []
+    for name, group in (("on call", service.on_call), ("backup", service.backup)):
+        emails, texts = profile.recipients("email", group), profile.recipients("sms", group)
+        if emails and not settings.smtp_host:
+            results.append(line("FAIL", f"{name} email", "recipients are set but RINGBOOK_SMTP_HOST is not"))
+        if texts and not (settings.twilio_account_sid and settings.twilio_auth_token and settings.twilio_sms_from):
+            results.append(line("FAIL", f"{name} sms", "recipients are set but RINGBOOK_TWILIO_SMS_FROM / Twilio are not"))
+        if emails or texts:
+            results.append(line("OK", name, f"{len(texts)} SMS and {len(emails)} email recipient(s)"))
+    if service.backup.empty:
+        results.append(line("WARN", "backup", "no backup recipients: an escalation nobody takes is not sent on"))
+    ticket = service.ticket
+    if ticket.webhook and not settings.ticket_webhook_url:
+        results.append(line("WARN", "ticket webhook", "on in the profile but RINGBOOK_TICKET_WEBHOOK_URL is not set"))
+    elif ticket.webhook and not settings.ticket_webhook_secret:
+        results.append(line("FAIL", "ticket webhook", "RINGBOOK_TICKET_WEBHOOK_SECRET is not set: tickets are not sent"))
+    elif ticket.webhook:
+        results.append(line("OK", "ticket webhook", f"signed POST to {settings.ticket_webhook_url}"))
+    if ticket.email_to and not settings.smtp_host:
+        results.append(line("FAIL", "ticket email", "recipients are set but RINGBOOK_SMTP_HOST is not"))
+    if service.urgent_key:
+        numbers = service.urgent_numbers or profile.telephony.after_hours_numbers
+        results.append(line("OK", "urgent key", f"pressing 9 rings {len(numbers)} number(s)"))
     return results
 
 
@@ -161,14 +196,17 @@ def main(argv=None):
     source = names[0] if names else env("PROFILE", "appliance-repair-berlin")
     results = []
     try:
-        profile = load_profile(source)
+        settings, problems = Settings.from_env(), []
+    except ConfigError as error:
+        settings, problems = None, error.problems
+    try:
+        # The environment's on-call contacts go into the profile before it is checked, as the service does.
+        profile = load_profile(source, settings.contacts if settings else None)
     except (OSError, ValidationError, ValueError) as error:
         print(f"{'FAIL':<5} profile: {str(error).splitlines()[0]}")
         return 1
-    try:
-        settings = Settings.from_env()
-    except ConfigError as error:
-        results = [line("FAIL", "settings", problem) for problem in error.problems]
+    if settings is None:
+        results = [line("FAIL", "settings", problem) for problem in problems]
         results += check_profile(profile, date.today())
     else:
         results = run_checks(settings, profile)

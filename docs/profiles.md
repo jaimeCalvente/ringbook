@@ -178,6 +178,8 @@ service_line:
   urgent_numbers: []                         # default: telephony.after_hours_numbers
 ```
 
+The people and numbers in this block belong to one deployment and change with the on-call rota, so the environment can set them instead: `RINGBOOK_ONCALL_SMS_TO`, `RINGBOOK_ONCALL_EMAIL_TO`, `RINGBOOK_ONCALL_BACKUP_SMS_TO`, `RINGBOOK_ONCALL_BACKUP_EMAIL_TO`, `RINGBOOK_TICKET_EMAIL_TO`, `RINGBOOK_AFTER_HOURS_NUMBERS` and `RINGBOOK_URGENT_NUMBERS` (comma-separated, `address:de` for a language; see [`.env.example`](../.env.example)). Each one that is set replaces the profile's value and is validated like it.
+
 The keywords are checked in the caller's words right after transcription, before any model, so the first alert goes out even when the model is down. A single word matches whole words that start with it; several words match as a phrase. Keywords cannot read negation ("niemand ist verletzt" escalates too), and a lone word like "steht" would also match "steht nicht still", so prefer phrases. Escalation always wins over booking: an escalated call waits for staff with the reasons first, the on-call engineer gets an SMS and email with the accepted values and a link, and the service ticket (a signed `ticket.upsert` POST and/or an email) is written at each outcome and when someone takes the call. Validation refuses rules that name unknown call types, fields or options, an escalation type that is also bookable, an empty `on_call`, and an urgent key without prompts in all three languages or numbers to ring.
 
 ## Testing a new profile

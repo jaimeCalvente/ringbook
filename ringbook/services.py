@@ -42,7 +42,7 @@ def make_stt(endpoint, policy, fixtures, transport=None):
 def build_services(settings=None, profile=None, *, llm=None, stt=None, destination=None, geocoder=None,
                    transport=None):
     settings = settings or Settings.from_env()
-    profile = profile or load_profile(settings.profile)
+    profile = profile or load_profile(settings.profile, settings.contacts)
     migrate(settings.db_path)
     vault = Vault(settings.encryption_keys)
     encrypt_existing(settings.db_path, vault, settings.hash_key)
@@ -92,7 +92,11 @@ class Workspace:
                 row = conn.execute("SELECT value FROM demo_settings WHERE key='profile'").fetchone()
             if row and row["value"] in all_profiles():
                 self.active_id = row["value"]
-        self.get(self.active_id)
+        services = self.get(self.active_id)
+        # RINGBOOK_PROFILE may be a path (a customer's own profile in the data volume): from here on the services
+        # are found by the profile's id, which is what calls and pipelines use.
+        self.cache[services.profile.id] = services
+        self.active_id = services.profile.id
 
     def get(self, profile_id=None):
         profile_id = profile_id or self.active_id

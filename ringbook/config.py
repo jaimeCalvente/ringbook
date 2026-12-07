@@ -34,6 +34,19 @@ def env_list(name, default=""):
     return [item.strip() for item in env(name, default).split(",") if item.strip()]
 
 
+# Deployment contacts of a service line, by the profile part they replace and the variable (without RINGBOOK_) that
+# sets them. Comma-separated; "address:de" picks the recipient's language (default: the profile's first language).
+CONTACTS = {
+    "on_call_sms": "ONCALL_SMS_TO",
+    "on_call_email": "ONCALL_EMAIL_TO",
+    "backup_sms": "ONCALL_BACKUP_SMS_TO",
+    "backup_email": "ONCALL_BACKUP_EMAIL_TO",
+    "ticket_email": "TICKET_EMAIL_TO",
+    "after_hours_numbers": "AFTER_HOURS_NUMBERS",
+    "urgent_numbers": "URGENT_NUMBERS",
+}
+
+
 def env_flag(name, default="0"):
     return env(name, default).lower() in {"1", "true", "yes"}
 
@@ -111,6 +124,9 @@ class Settings:
     background: bool = True
     demo_keys: bool = False
     stuck_hours: int = 2
+    # Who is on call, and the numbers to ring, for this deployment (see CONTACTS): they change with the rota and
+    # belong to the customer, so they come from the environment and replace what the profile says.
+    contacts: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def db_path(self):
@@ -191,6 +207,7 @@ class Settings:
             "seed": env_flag("SEED"),
             "demo": demo,
             "stuck_hours": int(env("STUCK_HOURS", "2")),
+            "contacts": {key: env_list(name) for key, name in CONTACTS.items() if env_list(name)},
         }
         values.update(overrides)
         if not values["demo"] and values["geocoder"].provider == "fake":

@@ -178,3 +178,32 @@ Built on this branch in one go: escalation and the identifier type first, then a
 1. **Urgent key on the incoming call.** After the recording prompt: "If production is stopped or safety is at risk, press 9." Pressing 9 dials the on-call engineer straight away (and alerts them if they do not answer), with no model involved. Recommended: yes; it is one TwiML step and one endpoint, and the only way to reach someone while the caller is still on the line.
 2. **Unclassifiable calls to on-call.** As briefed, calls the model cannot place are escalated. That will wake an engineer for some wrong numbers. Recommended: keep it, measured by the over-escalation figure.
 3. **"I'm on it" and a backup.** A button on the call page (one tap from the alert link) records who took the escalation; if nobody has within a set time (default 15 minutes), the same alert goes to a backup list. Recommended: yes; it is small and closes the gap that an unread SMS at night would otherwise leave.
+
+## 11. Deployment
+
+The service line ships inside the normal Ringbook image and follows the agency's deployment flow (`briefs/deployment-flow.md`; reference: branch `guide/ship-it-part1`). It adds no second way to build or run Ringbook:
+
+- **Same image, same files.** No change to `Dockerfile`, `compose.yml`, `compose.prod.yml`, `deploy/`, `server/` or `.github/` on this branch. The feature is code and a profile; CI tests it like the rest, and a server runs it by pulling the image for a tested commit hash with `deploy.sh <hash>`. Going back is running the previous hash.
+- **Settings in the environment.** Everything that belongs to one deployment comes from `.env` next to `compose.prod.yml` (which reads it with `env_file: .env`, so no compose change is needed). The behaviour (call types, escalation rules, keywords, prompts) stays in the profile, chosen with `RINGBOOK_PROFILE`; a customer's own profile can live in the data volume (`RINGBOOK_PROFILE=/data/profile.yaml`) so it survives every update. `python -m ringbook.check` loads the profile with the environment's contacts and reports what is missing.
+- **State in the data directory.** Escalation records, alert deliveries, ticket revisions and unsent tickets (encrypted) are rows in the SQLite database in `RINGBOOK_DATA_DIR` (`/data`), so the existing backups and restore drill cover them. No new volume, no new published port; the backup alert and ticket retries run in the app's existing background worker. `/health` keeps its meaning; `/api/health` is unchanged.
+- **Nothing from the agency at runtime.** In the client-run mode the server, the Twilio account, the mail server and the ticket receiver are the customer's. SMS go through the customer's Twilio account, emails through their SMTP server, tickets to their own URL with their own secret, and models run locally. Nothing calls the agency and the agency needs no inbound access; the customer's IT updates with `deploy.sh <hash>`.
+
+### New environment variables
+
+To add to `deploy/env.example` and, where a first start needs them, to `server/first-start.sh` on the guide branch. All are optional: an unset contact keeps the profile's value, and an unset ticket URL turns the webhook off.
+
+| Variable | Secret | What it sets |
+| --- | --- | --- |
+| `RINGBOOK_TICKET_WEBHOOK_URL` | no | Where the signed `ticket.upsert` POST goes (the customer's ticketing, ERP or a small adapter). |
+| `RINGBOOK_TICKET_WEBHOOK_SECRET` | **yes** | HMAC key for the ticket signature. No default in code: without it no ticket is posted, and the check reports FAIL. Generate on the server, like the other keys. |
+| `RINGBOOK_ONCALL_SMS_TO` | no (personal data) | On-call engineer's mobile number(s), comma-separated, `number:de` for the language. |
+| `RINGBOOK_ONCALL_EMAIL_TO` | no (personal data) | On-call email address(es). |
+| `RINGBOOK_ONCALL_BACKUP_SMS_TO` | no (personal data) | Backup number(s), alerted when nobody presses "I'm on it" in time. |
+| `RINGBOOK_ONCALL_BACKUP_EMAIL_TO` | no (personal data) | Backup email address(es). |
+| `RINGBOOK_TICKET_EMAIL_TO` | no | Service desk mailbox for the ticket email. |
+| `RINGBOOK_AFTER_HOURS_NUMBERS` | no | Numbers rung instead of the staff numbers outside opening hours and on closed days. |
+| `RINGBOOK_URGENT_NUMBERS` | no | Numbers rung when a caller presses 9 (default: the after-hours numbers). |
+
+The alerts also use existing variables: `RINGBOOK_TWILIO_ACCOUNT_SID`, `RINGBOOK_TWILIO_AUTH_TOKEN` (secret) and `RINGBOOK_TWILIO_SMS_FROM` for SMS, and `RINGBOOK_SMTP_*` (`RINGBOOK_SMTP_PASSWORD` is a secret) for email.
+
+Not verified: no server has run this branch, no real SMS was sent and no real ticket receiver was called; everything ran against fakes and the example receiver.

@@ -478,14 +478,43 @@ class Profile(Strict):
         return [tuple(time.fromisoformat(t) for t in text.split("-")) for text in ranges]
 
 
-def load_profile(source):
-    """Load a profile from a path or from the name of a file in profiles/."""
+def load_profile(source, contacts=None):
+    """Load a profile from a path or from the name of a file in profiles/. contacts (Settings.contacts) replace the
+    deployment's own people and numbers before the profile is checked, so they are validated like the file."""
     path = Path(source)
     if not path.suffix:
         path = PROFILE_DIR / f"{source}.yaml"
     with path.open(encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
-    return Profile.model_validate(data)
+    return Profile.model_validate(with_contacts(data, contacts or {}))
+
+
+def recipient(entry):
+    """ "+49 160 9999 0401:de" or "oncall@example.test" as a recipient; without a language, the profile's first."""
+    address, _, lang = entry.rpartition(":")
+    return {"address": address.strip(), "language": lang} if address and lang in LANGUAGES else entry.strip()
+
+
+def with_contacts(data, contacts):
+    """The profile data with the environment's contacts in place of the file's: on-call and backup recipients, the
+    ticket email and the after-hours and urgent numbers. Contacts for a service line are ignored by a profile
+    without one (the profile check warns)."""
+    if not contacts:
+        return data
+    data = {**data, "telephony": dict(data.get("telephony") or {})}
+    if "after_hours_numbers" in contacts:
+        data["telephony"]["after_hours_numbers"] = contacts["after_hours_numbers"]
+    if data.get("service_line") is None:
+        return data
+    line = data["service_line"] = dict(data["service_line"])
+    for key, part, kind in (("on_call_sms", "on_call", "sms_to"), ("on_call_email", "on_call", "email_to"),
+                            ("backup_sms", "backup", "sms_to"), ("backup_email", "backup", "email_to"),
+                            ("ticket_email", "ticket", "email_to")):
+        if key in contacts:
+            line[part] = {**(line.get(part) or {}), kind: [recipient(e) for e in contacts[key]]}
+    if "urgent_numbers" in contacts:
+        line["urgent_numbers"] = contacts["urgent_numbers"]
+    return data
 
 
 def all_profiles():
