@@ -35,7 +35,9 @@ Let's Encrypt certificate for `RINGBOOK_DOMAIN`, so ports 80 and 443 must reach 
 RINGBOOK_DEMO=0  RINGBOOK_SEED=0
 RINGBOOK_DOMAIN=calls.example.com
 RINGBOOK_PUBLIC_URL=https://calls.example.com
-RINGBOOK_ALLOWED_HOSTS=calls.example.com
+# 127.0.0.1 stays in the list: Docker's health check and the health timer ask the app on 127.0.0.1,
+# and setting this variable replaces the default list.
+RINGBOOK_ALLOWED_HOSTS=calls.example.com,127.0.0.1
 docker compose up -d --build ringbook caddy
 ```
 
