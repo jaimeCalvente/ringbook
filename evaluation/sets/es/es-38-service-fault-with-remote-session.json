@@ -1,0 +1,169 @@
+{
+  "id": "es-38-service-fault-with-remote-session",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service fault with remote session",
+  "call": {
+    "caller": "+34 600 000 038",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:48:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 11.4,
+        "speaker": "caller",
+        "text": "Buenos días, soy Carlos Ferrer, de Quesos La Vega en Toledo, número de cliente 62240."
+      },
+      {
+        "start": 12.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "¿En qué puedo ayudarle?"
+      },
+      {
+        "start": 14.4,
+        "end": 25.6,
+        "speaker": "caller",
+        "text": "Nuestra termoselladora marca desde esta mañana el error E 214, a veces la soldadura no cierra bien. La línea sigue funcionando, pero tenemos más rechazo."
+      },
+      {
+        "start": 26.2,
+        "end": 31.6,
+        "speaker": "staff",
+        "text": "Entonces nos conectamos en remoto. Tengo hueco el miércoles a las doce."
+      },
+      {
+        "start": 32.2,
+        "end": 35.9,
+        "speaker": "caller",
+        "text": "El miércoles a las doce, nos va bien."
+      },
+      {
+        "start": 36.5,
+        "end": 41.9,
+        "speaker": "staff",
+        "text": "Muy bien, le apunto la conexión remota el miércoles a las doce."
+      },
+      {
+        "start": 42.5,
+        "end": 44.2,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 44.9,
+        "end": 46.4,
+        "speaker": "staff",
+        "text": "A usted, adiós."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Carlos Ferrer: el miércoles a las doce.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Muy bien, le apunto la conexión remota el miércoles a las doce."
+        },
+        "summaries": {
+          "de": "Carlos Ferrer meldet eine Störung, Fernwartung vereinbart.",
+          "en": "Carlos Ferrer reports a fault, remote session agreed.",
+          "es": "Carlos Ferrer avisa de una avería, conexión remota acordada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Carlos Ferrer",
+          "quote": "Buenos días, soy Carlos Ferrer, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Quesos La Vega",
+          "quote": "Buenos días, soy Carlos Ferrer, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "site": {
+          "value": "Toledo",
+          "quote": "Buenos días, soy Carlos Ferrer, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "customer_number": {
+          "value": "62240",
+          "quote": "Buenos días, soy Carlos Ferrer, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Nuestra termoselladora marca desde esta mañana el error E 214, a veces la soldadura no cierra bien. La línea sigue funcionando, pero tenemos más rechazo."
+        },
+        "fault_code": {
+          "value": "E214",
+          "quote": "Nuestra termoselladora marca desde esta mañana el error E 214, a veces la soldadura no cierra bien. La línea sigue funcionando, pero tenemos más rechazo."
+        },
+        "symptom": {
+          "value": "a veces la soldadura no cierra bien",
+          "quote": "Nuestra termoselladora marca desde esta mañana el error E 214, a veces la soldadura no cierra bien. La línea sigue funcionando, pero tenemos más rechazo."
+        },
+        "production_status": {
+          "value": "running",
+          "quote": "La línea sigue funcionando"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "remote",
+          "quote": "Muy bien, le apunto la conexión remota el miércoles a las doce."
+        },
+        "appointment": {
+          "value": "2026-11-25 12:00",
+          "quote": "el miércoles a las doce"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "booked",
+    "fields": {
+      "name": "Carlos Ferrer",
+      "phone": "+34600000038",
+      "company": "Quesos La Vega",
+      "site": "Toledo",
+      "customer_number": "62240",
+      "machine_type": "tray_sealer",
+      "visit_type": "remote",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "12:00",
+        "end": null
+      },
+      "fault_code": "E214",
+      "symptom": "a veces la soldadura no cierra bien",
+      "production_status": "running"
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

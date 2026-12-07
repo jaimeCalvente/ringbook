@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from . import escalation
 from .audit import audit
 from .pipeline import Retry, check_staff_value
 from .store import connect, now_iso
@@ -91,6 +92,25 @@ def resolve(pipeline, call_id, actor, resolution):
                      (resolution, actor, now_iso(), now_iso(), call_id))
         conn.execute("UPDATE alerts SET resolved_at=? WHERE call_id=?", (now_iso(), call_id))
         audit(conn, actor, f"call.{resolution}", call_id)
+
+
+def take(pipeline, call_id, actor):
+    """An engineer takes an escalated call ("I'm on it"): recorded once, which stops the backup alert, and sent to
+    the ticket. The call stays in the inbox until it is marked handled."""
+    services = pipeline.services
+    call = pipeline.load(call_id)
+    if call is None:
+        raise ActionRefused("call not found")
+    if not escalation.reasons_of(call.meta) or call.state != "needs_staff":
+        raise ActionRefused("only escalated calls waiting for staff can be taken")
+    if call.meta["escalation"].get("taken_by"):
+        raise ActionRefused("this call has already been taken")
+    with connect(services.db, write=True) as conn:
+        conn.execute("UPDATE calls SET meta=?, updated_at=? WHERE id=?",
+                     (json.dumps(escalation.take(call.meta, actor)), now_iso(), call_id))
+        audit(conn, actor, "escalation.taken", call_id)
+    if services.tickets is not None:
+        services.tickets.send(call_id, email=False)
 
 
 def retry(pipeline, call_id, actor):

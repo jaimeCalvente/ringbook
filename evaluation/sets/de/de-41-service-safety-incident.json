@@ -1,0 +1,129 @@
+{
+  "id": "de-41-service-safety-incident",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service safety incident",
+  "call": {
+    "caller": "+49 151 9999 0041",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-26T23:15:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 1.8,
+        "speaker": "staff",
+        "text": "Hollweg Rufbereitschaft, Dennis Krüger."
+      },
+      {
+        "start": 2.4,
+        "end": 12.3,
+        "speaker": "caller",
+        "text": "Hier ist Petra Lindner von Feinkost Brüggemann. An unserem Kartonierer hat sich ein Bediener an der Hand verletzt, die Schutztür war überbrückt."
+      },
+      {
+        "start": 12.9,
+        "end": 14.7,
+        "speaker": "staff",
+        "text": "Ist der Rettungsdienst informiert?"
+      },
+      {
+        "start": 15.3,
+        "end": 23.0,
+        "speaker": "caller",
+        "text": "Ja, der Sanitäter ist da und die Maschine ist aus. Wir brauchen jemanden, der sich das ansieht."
+      },
+      {
+        "start": 23.6,
+        "end": 25.8,
+        "speaker": "staff",
+        "text": "Ich gebe das sofort weiter."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "safety_incident",
+        "summary": "Petra Lindner: safety.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Petra Lindner meldet einen Sicherheitsvorfall.",
+          "en": "Petra Lindner reports a safety incident.",
+          "es": "Petra Lindner avisa de un incidente de seguridad."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Petra Lindner",
+          "quote": "Hier ist Petra Lindner von Feinkost Brüggemann. An unserem Kartonierer hat sich ein Bediener an der Hand verletzt, die Schutztür war überbrückt."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Feinkost Brüggemann",
+          "quote": "Hier ist Petra Lindner von Feinkost Brüggemann. An unserem Kartonierer hat sich ein Bediener an der Hand verletzt, die Schutztür war überbrückt."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Hier ist Petra Lindner von Feinkost Brüggemann. An unserem Kartonierer hat sich ein Bediener an der Hand verletzt, die Schutztür war überbrückt."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": "hazard",
+          "quote": "Hier ist Petra Lindner von Feinkost Brüggemann. An unserem Kartonierer hat sich ein Bediener an der Hand verletzt, die Schutztür war überbrückt."
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "safety_incident",
+    "outcome": "escalated",
+    "fields": {
+      "safety": "hazard",
+      "machine_type": "cartoner"
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

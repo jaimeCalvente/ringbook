@@ -1,0 +1,167 @@
+{
+  "id": "es-39-service-spare-parts-callback",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service spare parts callback",
+  "call": {
+    "caller": "+34 600 000 039",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:49:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 11.4,
+        "speaker": "caller",
+        "text": "Buenos días, soy María Soler, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+      },
+      {
+        "start": 12.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "¿En qué puedo ayudarle?"
+      },
+      {
+        "start": 14.4,
+        "end": 21.6,
+        "speaker": "caller",
+        "text": "Necesitamos cuchillas nuevas para nuestra termoselladora, número de serie HV 22 0931, y querríamos un presupuesto."
+      },
+      {
+        "start": 22.2,
+        "end": 28.9,
+        "speaker": "staff",
+        "text": "De eso se encarga el departamento de repuestos. Podrían llamarle el miércoles a las doce."
+      },
+      {
+        "start": 29.5,
+        "end": 33.1,
+        "speaker": "caller",
+        "text": "El miércoles a las doce, nos va bien."
+      },
+      {
+        "start": 33.8,
+        "end": 38.2,
+        "speaker": "staff",
+        "text": "Entonces le llamamos desde repuestos el miércoles a las doce."
+      },
+      {
+        "start": 38.9,
+        "end": 40.6,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 41.2,
+        "end": 42.8,
+        "speaker": "staff",
+        "text": "A usted, adiós."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spare_parts",
+        "summary": "María Soler: el miércoles a las doce.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Entonces le llamamos desde repuestos el miércoles a las doce."
+        },
+        "summaries": {
+          "de": "María Soler braucht Ersatzteile, Rückruf vereinbart.",
+          "en": "María Soler needs spare parts, callback agreed.",
+          "es": "María Soler necesita repuestos, llamada acordada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "María Soler",
+          "quote": "Buenos días, soy María Soler, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Embutidos Sierra Alta",
+          "quote": "Buenos días, soy María Soler, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "site": {
+          "value": "Murcia",
+          "quote": "Buenos días, soy María Soler, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "customer_number": {
+          "value": "62015",
+          "quote": "Buenos días, soy María Soler, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "machine_serial": {
+          "value": "HV220931",
+          "quote": "Necesitamos cuchillas nuevas para nuestra termoselladora, número de serie HV 22 0931, y querríamos un presupuesto."
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Necesitamos cuchillas nuevas para nuestra termoselladora, número de serie HV 22 0931, y querríamos un presupuesto."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "callback",
+          "quote": "Entonces le llamamos desde repuestos el miércoles a las doce."
+        },
+        "appointment": {
+          "value": "2026-11-25 12:00",
+          "quote": "el miércoles a las doce"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "spare_parts",
+    "outcome": "booked",
+    "fields": {
+      "name": "María Soler",
+      "phone": "+34600000039",
+      "company": "Embutidos Sierra Alta",
+      "site": "Murcia",
+      "customer_number": "62015",
+      "machine_type": "tray_sealer",
+      "visit_type": "callback",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "12:00",
+        "end": null
+      },
+      "machine_serial": "HV220931"
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

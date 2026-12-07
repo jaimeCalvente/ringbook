@@ -25,6 +25,7 @@
 | Clínica Dental Marqués Soler | 24 horas | 7 días | 90 días | 180 días |
 | Whitlock Hair | 48 horas | 14 días | 90 días | 365 días |
 | Kanzlei Albers Voss | 24 horas | 14 días | 60 días | 365 días |
+| Hollweg Verpackungsmaschinen | 72 horas | 30 días | 365 días | 730 días |
 <!-- /generated:retention -->
 
 Las copias de seguridad se conservan 30 días por defecto.

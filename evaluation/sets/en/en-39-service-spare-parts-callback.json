@@ -1,0 +1,167 @@
+{
+  "id": "en-39-service-spare-parts-callback",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service spare parts callback",
+  "call": {
+    "caller": "+44 7700 900039",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:49:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 11.4,
+        "speaker": "caller",
+        "text": "Hello, this is Priya Nair from Pennine Bakeries in Leeds, customer number 51204."
+      },
+      {
+        "start": 12.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "How can I help?"
+      },
+      {
+        "start": 14.4,
+        "end": 23.0,
+        "speaker": "caller",
+        "text": "We need new knives for our flow wrapper, serial number HV 22 0931, and we would like a quote."
+      },
+      {
+        "start": 23.6,
+        "end": 29.4,
+        "speaker": "staff",
+        "text": "Our spare parts team handles that. They could ring you Wednesday at 2pm."
+      },
+      {
+        "start": 30.0,
+        "end": 33.1,
+        "speaker": "caller",
+        "text": "Wednesday at 2pm, that works for us."
+      },
+      {
+        "start": 33.8,
+        "end": 39.6,
+        "speaker": "staff",
+        "text": "Then I'll note a callback from the parts team for Wednesday at 2pm."
+      },
+      {
+        "start": 40.2,
+        "end": 42.0,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 42.6,
+        "end": 44.1,
+        "speaker": "staff",
+        "text": "You're welcome, goodbye."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spare_parts",
+        "summary": "Priya Nair: Wednesday at 2pm.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Then I'll note a callback from the parts team for Wednesday at 2pm."
+        },
+        "summaries": {
+          "de": "Priya Nair braucht Ersatzteile, Rückruf vereinbart.",
+          "en": "Priya Nair needs spare parts, callback agreed.",
+          "es": "Priya Nair necesita repuestos, llamada acordada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Priya Nair",
+          "quote": "Hello, this is Priya Nair from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Pennine Bakeries",
+          "quote": "Hello, this is Priya Nair from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "site": {
+          "value": "Leeds",
+          "quote": "Hello, this is Priya Nair from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "customer_number": {
+          "value": "51204",
+          "quote": "Hello, this is Priya Nair from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "machine_serial": {
+          "value": "HV220931",
+          "quote": "We need new knives for our flow wrapper, serial number HV 22 0931, and we would like a quote."
+        },
+        "machine_type": {
+          "value": "flow_wrapper",
+          "quote": "We need new knives for our flow wrapper, serial number HV 22 0931, and we would like a quote."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "callback",
+          "quote": "Then I'll note a callback from the parts team for Wednesday at 2pm."
+        },
+        "appointment": {
+          "value": "2026-11-25 14:00",
+          "quote": "Wednesday at 2pm"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "spare_parts",
+    "outcome": "booked",
+    "fields": {
+      "name": "Priya Nair",
+      "phone": "+447700900039",
+      "company": "Pennine Bakeries",
+      "site": "Leeds",
+      "customer_number": "51204",
+      "machine_type": "flow_wrapper",
+      "visit_type": "callback",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "14:00",
+        "end": null
+      },
+      "machine_serial": "HV220931"
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

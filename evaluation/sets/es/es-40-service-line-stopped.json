@@ -1,0 +1,136 @@
+{
+  "id": "es-40-service-line-stopped",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service line stopped",
+  "call": {
+    "caller": "+34 600 000 040",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-25T02:40:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Servicio de guardia de Hollweg, le atiende Dennis Krüger."
+      },
+      {
+        "start": 4.6,
+        "end": 16.4,
+        "speaker": "caller",
+        "text": "Buenas noches, soy Javier Pastor, jefe de turno en Quesos La Vega. Tenemos la línea parada, la termoformadora marca el error E 312 y no arranca."
+      },
+      {
+        "start": 16.9,
+        "end": 20.1,
+        "speaker": "staff",
+        "text": "¿Qué número de serie tiene la máquina?"
+      },
+      {
+        "start": 20.7,
+        "end": 25.6,
+        "speaker": "caller",
+        "text": "HV 23 0458, y nuestro número de cliente es el 62240."
+      },
+      {
+        "start": 26.2,
+        "end": 28.1,
+        "speaker": "staff",
+        "text": "Me encargo ahora mismo."
+      },
+      {
+        "start": 28.6,
+        "end": 30.9,
+        "speaker": "caller",
+        "text": "Gracias, dense prisa, por favor."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Javier Pastor: stopped.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Javier Pastor meldet einen Stillstand der Linie.",
+          "en": "Javier Pastor reports that the line has stopped.",
+          "es": "Javier Pastor avisa de que la línea está parada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Javier Pastor",
+          "quote": "Buenas noches, soy Javier Pastor, jefe de turno en Quesos La Vega. Tenemos la línea parada, la termoformadora marca el error E 312 y no arranca."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Quesos La Vega",
+          "quote": "Buenas noches, soy Javier Pastor, jefe de turno en Quesos La Vega. Tenemos la línea parada, la termoformadora marca el error E 312 y no arranca."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": "HV230458",
+          "quote": "HV 23 0458, y nuestro número de cliente es el 62240."
+        },
+        "machine_type": {
+          "value": "thermoformer",
+          "quote": "Buenas noches, soy Javier Pastor, jefe de turno en Quesos La Vega. Tenemos la línea parada, la termoformadora marca el error E 312 y no arranca."
+        },
+        "fault_code": {
+          "value": "E312",
+          "quote": "Buenas noches, soy Javier Pastor, jefe de turno en Quesos La Vega. Tenemos la línea parada, la termoformadora marca el error E 312 y no arranca."
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "stopped",
+          "quote": "Tenemos la línea parada"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "stopped",
+      "fault_code": "E312",
+      "machine_serial": "HV230458"
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

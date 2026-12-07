@@ -1,7 +1,7 @@
 """Run the labelled sample calls through the real pipeline and score the result.
 
     uv run python -m ringbook.evaluate --provider fake
-    uv run python -m ringbook.evaluate --provider fake --lang de      # the 36 synthetic German calls (also en, es)
+    uv run python -m ringbook.evaluate --provider fake --lang de      # the 48 synthetic German calls (also en, es)
     uv run python -m ringbook.evaluate --provider ollama --model qwen3.5:4b --write
 
 Transcripts always come from the fixtures (there is no audio), so this measures
@@ -23,6 +23,7 @@ from cryptography.fernet import Fernet
 from .config import ModelEndpoint, Settings, env
 from .crypto import Vault
 from .destinations.builtin import JobBoard
+from .escalation import reasons_of
 from .evidence import normalise
 from .fixtures import call_kwargs, load_fixtures
 from .geocode import FakeGeocoder
@@ -77,10 +78,17 @@ def run_one(fixture, endpoint, folder: Path):
     with connect(settings.db_path) as conn:
         customers = conn.execute("SELECT COUNT(*) FROM jb_customers").fetchone()[0]
     meta = call.meta
-    return {"id": fixture["id"], "state": call.state, "call_type": call.call_type, "accepted": accepted,
+    return {"id": fixture["id"], "state": call.state, "outcome": outcome_of(call.state, meta),
+            "call_type": call.call_type, "accepted": accepted,
             "reasons": json.loads(call.reasons), "customers": customers, "seconds": seconds,
             "language": call.row["language"], "mixed": bool(meta.get("mixed_languages")),
             "languages_seen": meta.get("languages_seen") or []}
+
+
+def outcome_of(state, meta):
+    """The outcome a call is scored on: its state, except that a service-line call escalated to the on-call
+    engineer (it waits for staff, with an escalation record) counts as "escalated"."""
+    return "escalated" if state == "needs_staff" and reasons_of(meta) else state
 
 
 def score(fixtures, results):
@@ -88,14 +96,22 @@ def score(fixtures, results):
     type_total = type_right = outcome_right = field_total = field_right = 0
     wrong_bookings = missed = duplicates = staff = booked = booked_right = 0
     language_total = language_right = mixed_total = mixed_right = mixed_false = 0
+    escalations_expected = escalations_missed = escalations_unexpected = escalated = escalated_right = 0
     for fixture, result in zip(fixtures, results, strict=True):
         expected = fixture["expected"]
+        got = result.get("outcome", result["state"])
         type_ok = expected["call_type"] is None or result["call_type"] == expected["call_type"]
         if expected["call_type"] is not None:
             type_total += 1
             type_right += type_ok
-        outcome_ok = result["state"] == expected["outcome"]
+        outcome_ok = got == expected["outcome"]
         outcome_right += outcome_ok
+        escalations_expected += expected["outcome"] == "escalated"
+        escalations_missed += expected["outcome"] == "escalated" and got != "escalated"
+        escalations_unexpected += got == "escalated" and expected["outcome"] != "escalated"
+        if got == "escalated":
+            escalated += 1
+            escalated_right += expected["outcome"] == "escalated"
         fields_ok = 0
         for name, value in expected["fields"].items():
             field_total += 1
@@ -118,7 +134,7 @@ def score(fixtures, results):
             mixed_total += bool(expected.get("mixed"))
             mixed_right += bool(expected.get("mixed")) and result["mixed"]
             mixed_false += (not expected.get("mixed")) and result["mixed"]
-        rows.append((fixture["id"], expected["outcome"], result["state"], expected["call_type"] or "-",
+        rows.append((fixture["id"], expected["outcome"], got, expected["call_type"] or "-",
                      result["call_type"] or "-", f"{fields_ok}/{len(expected['fields'])}", f"{result['seconds']:.1f}",
                      "; ".join(result["reasons"]) or "-"))
     summary = {
@@ -134,6 +150,10 @@ def score(fixtures, results):
         "language_accuracy": (language_right, language_total),
         "mixed_found": (mixed_right, mixed_total),
         "mixed_false": mixed_false,
+        "escalations_expected": escalations_expected,
+        "escalations_missed": escalations_missed,
+        "escalations_unexpected": escalations_unexpected,
+        "escalation_precision": (escalated_right, escalated),
     }
     return summary, rows
 
@@ -151,6 +171,15 @@ def language_rows(summary):
             f"| Calls wrongly marked as mixed | {summary['mixed_false']} |"]
 
 
+def escalation_rows(summary):
+    """Shown when the run holds service-line calls: an urgent call that was not escalated is the worst miss."""
+    if not (summary["escalations_expected"] or summary["escalation_precision"][1]):
+        return []
+    return [f"| Escalations missed (urgent call not escalated) | {summary['escalations_missed']} |",
+            f"| Escalations not expected (over-escalation) | {summary['escalations_unexpected']} |",
+            f"| Escalation precision (escalations that were right) | {ratio(summary['escalation_precision'])} |"]
+
+
 def report(label, summary, rows):
     lines = [
         f"### {label}",
@@ -158,13 +187,14 @@ def report(label, summary, rows):
         "| Measure | Result |",
         "| --- | --- |",
         f"| Call type accuracy | {ratio(summary['call_type_accuracy'])} |",
-        f"| Outcome accuracy (booked, needs staff, ignored) | {ratio(summary['outcome_accuracy'])} |",
+        f"| Outcome accuracy (booked, needs staff, escalated, ignored) | {ratio(summary['outcome_accuracy'])} |",
         f"| Field accuracy (accepted value matches the label) | {ratio(summary['field_accuracy'])} |",
         f"| Bookings created that should not have been | {summary['wrong_bookings']} |",
         f"| Bookings missed (sent to staff instead) | {summary['missed_bookings']} |",
         f"| Duplicate customers created | {summary['duplicate_customers']} |",
         f"| Needs-staff rate | {ratio(summary['needs_staff_rate'])} |",
         f"| Booking precision (bookings made that were right) | {ratio(summary['booking_precision'])} |",
+        *escalation_rows(summary),
         *language_rows(summary),
         "",
         "| Sample call | Expected | Got | Expected type | Got type | Fields | Seconds | Reasons given to staff |",
@@ -190,7 +220,7 @@ def main(argv=None):
     parser.add_argument("--model", default=None)
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--lang", choices=["de", "en", "es"],
-                        help="run the 36 synthetic calls of one language instead of the sample calls")
+                        help="run the 48 synthetic calls of one language instead of the sample calls")
     parser.add_argument("--only", help="run only one profile's sample calls, or those whose id contains this text")
     parser.add_argument("--write", action="store_true", help="update evaluation/results.md")
     args = parser.parse_args(argv)
@@ -224,7 +254,9 @@ def main(argv=None):
     if args.write:
         key = args.provider if args.provider == "fake" else f"{args.provider}:{endpoint.model}"
         write_section(f"{key}:{args.lang}" if args.lang else key, text)
-    return 0 if args.provider != "fake" or summary["wrong_bookings"] == 0 else 1
+    # With recorded answers the checks must never book wrongly nor miss an escalation.
+    failed = summary["wrong_bookings"] or summary["escalations_missed"]
+    return 0 if args.provider != "fake" or not failed else 1
 
 
 if __name__ == "__main__":

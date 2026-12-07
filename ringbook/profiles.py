@@ -82,11 +82,14 @@ class Choice(Strict):
 class FieldSpec(Strict):
     name: str = Field(pattern=NAME)
     labels: dict[str, str] = {}  # the name as staff see it, in de, en and es
-    type: Literal["text", "phone", "address", "date_window", "money", "choice"]
+    type: Literal["text", "phone", "address", "date_window", "money", "choice", "identifier"]
     description: str = Field(min_length=3, max_length=300)
     required: bool = False
     caller_id_fallback: bool = False
     options: list[Choice] = []
+    # identifier fields only: a regular expression the value must match in full, written for the stored form
+    # (capital letters and digits, nothing else), for example "HV\d{6}" for a serial number.
+    pattern: str | None = None
 
     @model_validator(mode="after")
     def check_type_options(self):
@@ -96,6 +99,13 @@ class FieldSpec(Strict):
             raise ValueError(f"only choice fields take options ('{self.name}')")
         if self.caller_id_fallback and self.type != "phone":
             raise ValueError(f"caller_id_fallback only applies to phone fields ('{self.name}')")
+        if self.pattern is not None:
+            if self.type != "identifier":
+                raise ValueError(f"only identifier fields take a pattern ('{self.name}')")
+            try:
+                re.compile(self.pattern)
+            except re.error as error:
+                raise ValueError(f"the pattern of '{self.name}' is not a valid regular expression ({error})") from None
         return self
 
 
@@ -189,10 +199,58 @@ class Spam(Strict):
 
 class Telephony(Strict):
     staff_numbers: list[str] = []
+    # Dialled instead of staff_numbers outside opening hours and on closed days (an on-call phone), if set.
+    after_hours_numbers: list[str] = []
     dial_timeout_seconds: int = Field(default=25, ge=5, le=120)
     # Which channel of a two-channel recording holds the caller. Twilio documents the first (left); confirm it
     # with a real test call and switch to right if the transcript shows the sides swapped.
     caller_channel: Literal["left", "right"] = "left"
+
+
+class Alerting(Strict):
+    """Who gets an on-call alert: the same shapes as notifications (an address alone, or {address, language})."""
+
+    email_to: list[str | Recipient] = []
+    sms_to: list[str | Recipient] = []
+    chat_webhook: bool = False
+
+    @property
+    def empty(self):
+        return not (self.email_to or self.sms_to or self.chat_webhook)
+
+
+class Ticket(Strict):
+    """The service ticket written for every call on a service line: a signed webhook (URL and secret from the
+    environment) and/or an email with the machine details and a link."""
+
+    webhook: bool = False
+    email_to: list[str | Recipient] = []
+
+
+class ServiceLine(Strict):
+    """An industrial service line: urgent calls are escalated to the on-call engineer at once.
+
+    Escalation is decided in code (see ringbook/escalation.py): urgent words in the caller's turns, an escalation
+    call type, a call that fits no type, a field value such as production stopped, or a fault call on which a
+    must_establish field was never established. Escalation wins over booking.
+    """
+
+    escalate_types: list[str] = []
+    escalate_unclassified: bool = True
+    triage_types: list[str] = []
+    escalate_values: dict[str, list[str]] = {}
+    must_establish: list[str] = []
+    escalation_keywords: list[str] = []
+    on_call: Alerting
+    backup: Alerting = Alerting()
+    backup_after_minutes: int = Field(default=15, ge=1, le=240)
+    alert_details: bool = True
+    ticket: Ticket = Ticket()
+    # The urgent key on the incoming call: after the recording prompt the caller hears urgent_prompt; pressing
+    # 9 rings urgent_numbers (default: telephony.after_hours_numbers) at once, whatever the time of day.
+    urgent_key: bool = False
+    urgent_prompt: dict[str, str] = {}
+    urgent_numbers: list[str] = []
 
 
 class ModelPrivacy(Strict):
@@ -226,6 +284,7 @@ class Profile(Strict):
     spam: Spam = Spam()
     telephony: Telephony = Telephony()
     model_privacy: ModelPrivacy = ModelPrivacy()
+    service_line: ServiceLine | None = None
 
     @property
     def address_country_codes(self):
@@ -319,7 +378,14 @@ class Profile(Strict):
             if missing:
                 raise ValueError(f"missed_call.voicemail_ack_text needs text for: {', '.join(missing)}")
         sms_numbers = [r if isinstance(r, str) else r.address for r in self.notifications.sms_to]
-        for number in self.spam.blocked_numbers + self.telephony.staff_numbers + sms_numbers:
+        if self.service_line:
+            self.check_service_line()
+            line = self.service_line
+            sms_numbers += [r if isinstance(r, str) else r.address
+                            for r in line.on_call.sms_to + line.backup.sms_to]
+            sms_numbers += line.urgent_numbers
+        for number in (self.spam.blocked_numbers + self.telephony.staff_numbers + self.telephony.after_hours_numbers
+                       + sms_numbers):
             try:
                 parsed = phonenumbers.parse(number, self.phone_region)
             except phonenumbers.NumberParseException:
@@ -327,6 +393,39 @@ class Profile(Strict):
             if parsed is None or not phonenumbers.is_possible_number(parsed):
                 raise ValueError(f"'{number}' is not a usable phone number")
         return self
+
+    def check_service_line(self):
+        line, types = self.service_line, self.call_types
+        by_name = {f.name: f for f in self.fields}
+        for name in line.escalate_types + line.triage_types:
+            if name not in types:
+                raise ValueError(f"service_line names '{name}', which is not a call type")
+        for name in line.escalate_types:
+            if name in self.book_on:
+                raise ValueError(f"'{name}' cannot both escalate and book")
+            if types[name].ignore:
+                raise ValueError(f"'{name}' cannot both escalate and be ignored")
+        for name, values in line.escalate_values.items():
+            spec = by_name.get(name)
+            if spec is None or spec.type != "choice":
+                raise ValueError(f"service_line.escalate_values names '{name}', which is not a choice field")
+            unknown = set(values) - {o.value for o in spec.options}
+            if unknown:
+                raise ValueError(f"service_line.escalate_values for '{name}' has unknown option(s): "
+                                 f"{', '.join(sorted(unknown))}")
+        for name in line.must_establish:
+            if name not in by_name:
+                raise ValueError(f"service_line.must_establish names '{name}', which is not a field")
+        if line.on_call.empty:
+            raise ValueError("service_line.on_call needs at least one recipient")
+        if any(not keyword.strip() for keyword in line.escalation_keywords):
+            raise ValueError("service_line.escalation_keywords cannot contain empty words")
+        if line.urgent_key:
+            missing = [lang for lang in sorted(LANGUAGES) if not line.urgent_prompt.get(lang, "").strip()]
+            if missing:
+                raise ValueError(f"service_line.urgent_prompt needs text for: {', '.join(missing)}")
+            if not (line.urgent_numbers or self.telephony.after_hours_numbers):
+                raise ValueError("service_line.urgent_key needs urgent_numbers or telephony.after_hours_numbers")
 
     @property
     def zone(self):
@@ -350,10 +449,20 @@ class Profile(Strict):
         spec = self.field(name)
         return spec.labels.get(lang) if spec else None
 
-    def recipients(self, kind):
-        """(address, language) for each staff member who gets email or SMS alerts."""
-        entries = self.notifications.email_to if kind == "email" else self.notifications.sms_to
+    def recipients(self, kind, group=None):
+        """(address, language) for each staff member who gets email or SMS alerts. group is another list holder
+        with email_to and sms_to (a service line's on_call, backup or ticket); the default is notifications."""
+        group = group or self.notifications
+        entries = group.email_to if kind == "email" else getattr(group, "sms_to", [])
         return [(r, self.language) if isinstance(r, str) else (r.address, r.language) for r in entries]
+
+    def is_open(self, moment):
+        """Whether the business is open at a moment (any time zone): an open day, inside opening hours."""
+        local = moment.astimezone(self.zone)
+        if self.closed_on(local.date()) is not None:
+            return False
+        now = local.time()
+        return any(start <= now < end for start, end in self.hours_on(local.weekday()))
 
     def closed_on(self, day):
         """Why the business is closed on a date: a closure's reason (an empty string if none was given) or the

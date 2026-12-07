@@ -20,6 +20,7 @@
 | Clínica Dental Marqués Soler | local only (loopback and private addresses) | none |
 | Whitlock Hair | list of named hosts | `api.mistral.ai` |
 | Kanzlei Albers Voss | local only (loopback and private addresses) | none |
+| Hollweg Verpackungsmaschinen | local only (loopback and private addresses) | none |
 <!-- /generated:routing -->
 
 A host in the table receives call data only if the environment also allows it (`RINGBOOK_PRIVACY_MODE`, `RINGBOOK_ALLOWED_MODEL_HOSTS`); the stricter of profile and environment wins. The settings page lists every host that receives call data. For each host named above: [OPEN: company, country, agreement, transfer basis, whether the provider uses data for training].

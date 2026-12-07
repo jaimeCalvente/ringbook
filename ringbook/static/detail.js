@@ -53,6 +53,16 @@ function banner(call) {
     kind = "quiet";
     title = t("ui.banner.resolved", { resolution: t(`ui.resolution.${call.resolution}`), name: call.resolved_by });
     text = first.text;
+  } else if (call.escalation) {
+    // Escalated to the on-call engineer: every reason is listed, the escalation ones first.
+    kind = "bad";
+    title = t("ui.banner.escalation_title");
+    text = call.escalation.taken_by
+      ? t("ui.banner.escalation_taken", { name: call.escalation.taken_by, when: when(call.escalation.taken_at) })
+      : t("ui.banner.escalation_text");
+    return h("div", { class: "banner bad escalation", role: "alert" },
+      icon("alert"),
+      h("div", {}, h("b", {}, title), h("span", {}, text), h("ul", {}, (call.reasons || []).map((r) => h("li", {}, r)))));
   } else if (first.kind === "missing") {
     title = t("ui.banner.missing_title", { field: p.field });
     text = t("ui.banner.missing_text");
@@ -302,6 +312,12 @@ function processing(call) {
     step("check", t("ui.processing.transcript_deleted", { day: day(call.transcript_deleted_at) }));
   }
   if (call.recording_basis) step("check", t("ui.processing.basis", { basis: call.recording_basis }));
+  for (const alert of call.on_call_alerts || []) {
+    const sent = alert.status === "sent";
+    const values = { kind: t(`ui.on_call.${alert.kind}`), channel: t(`ui.channel.${alert.channel}`), when: when(alert.at) };
+    step(sent ? "check" : "alert", sent ? t("ui.processing.on_call_sent", values) : t("ui.processing.on_call_failed", values),
+      sent ? "" : "warn");
+  }
   return h("div", { class: "card" }, h("div", { class: "card-head" }, t("ui.processing.title")), h("div", { class: "steps" }, lines));
 }
 
@@ -376,6 +392,11 @@ export async function renderDetail(pane, context, id, { back, changed }) {
     const handled = h("button", { type: "button", class: "button" }, t("ui.detail.mark_handled"));
     handled.addEventListener("click", () => act("resolve", { resolution: "handled" }));
     actions.append(dismiss, handled);
+  }
+  if (call.can_take) {
+    const take = h("button", { type: "button", class: "button primary" }, icon("check"), t("ui.detail.take"));
+    take.addEventListener("click", () => act("take"));
+    actions.append(take);
   }
   if (call.can_book) {
     const book = h("button", { type: "button", class: "button primary" }, icon("calendar"), t("ui.detail.create_booking"));

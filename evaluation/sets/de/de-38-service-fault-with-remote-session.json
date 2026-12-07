@@ -1,0 +1,169 @@
+{
+  "id": "de-38-service-fault-with-remote-session",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service fault with remote session",
+  "call": {
+    "caller": "+49 151 9999 0038",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:48:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Jonas Albrecht von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+      },
+      {
+        "start": 11.6,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Was kann ich für Sie tun?"
+      },
+      {
+        "start": 14.9,
+        "end": 25.7,
+        "speaker": "caller",
+        "text": "Unser Traysealer zeigt seit heute früh den Fehler E 214, die Siegelnaht ist manchmal undicht. Die Linie läuft noch, aber wir haben mehr Ausschuss."
+      },
+      {
+        "start": 26.2,
+        "end": 33.5,
+        "speaker": "staff",
+        "text": "Dann schalten wir uns per Fernwartung auf. Ich hätte am Mittwoch um 14 Uhr einen Termin."
+      },
+      {
+        "start": 34.0,
+        "end": 37.6,
+        "speaker": "caller",
+        "text": "Mittwoch um 14 Uhr, das passt uns gut."
+      },
+      {
+        "start": 38.2,
+        "end": 43.6,
+        "speaker": "staff",
+        "text": "Gut, dann trage ich die Fernwartung am Mittwoch um 14 Uhr ein."
+      },
+      {
+        "start": 44.2,
+        "end": 46.0,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 46.6,
+        "end": 48.1,
+        "speaker": "staff",
+        "text": "Gern, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Jonas Albrecht: Mittwoch um 14 Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Gut, dann trage ich die Fernwartung am Mittwoch um 14 Uhr ein."
+        },
+        "summaries": {
+          "de": "Jonas Albrecht meldet eine Störung, Fernwartung vereinbart.",
+          "en": "Jonas Albrecht reports a fault, remote session agreed.",
+          "es": "Jonas Albrecht avisa de una avería, conexión remota acordada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Jonas Albrecht",
+          "quote": "Guten Tag, hier ist Jonas Albrecht von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Molkerei Lindenhof",
+          "quote": "Guten Tag, hier ist Jonas Albrecht von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "site": {
+          "value": "Paderborn",
+          "quote": "Guten Tag, hier ist Jonas Albrecht von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "customer_number": {
+          "value": "40388",
+          "quote": "Guten Tag, hier ist Jonas Albrecht von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Unser Traysealer zeigt seit heute früh den Fehler E 214, die Siegelnaht ist manchmal undicht. Die Linie läuft noch, aber wir haben mehr Ausschuss."
+        },
+        "fault_code": {
+          "value": "E214",
+          "quote": "Unser Traysealer zeigt seit heute früh den Fehler E 214, die Siegelnaht ist manchmal undicht. Die Linie läuft noch, aber wir haben mehr Ausschuss."
+        },
+        "symptom": {
+          "value": "die Siegelnaht ist manchmal undicht",
+          "quote": "Unser Traysealer zeigt seit heute früh den Fehler E 214, die Siegelnaht ist manchmal undicht. Die Linie läuft noch, aber wir haben mehr Ausschuss."
+        },
+        "production_status": {
+          "value": "running",
+          "quote": "Die Linie läuft noch"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "remote",
+          "quote": "Gut, dann trage ich die Fernwartung am Mittwoch um 14 Uhr ein."
+        },
+        "appointment": {
+          "value": "2026-11-25 14:00",
+          "quote": "Mittwoch um 14 Uhr"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "booked",
+    "fields": {
+      "name": "Jonas Albrecht",
+      "phone": "+4915199990038",
+      "company": "Molkerei Lindenhof",
+      "site": "Paderborn",
+      "customer_number": "40388",
+      "machine_type": "tray_sealer",
+      "visit_type": "remote",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "14:00",
+        "end": null
+      },
+      "fault_code": "E214",
+      "symptom": "die Siegelnaht ist manchmal undicht",
+      "production_status": "running"
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

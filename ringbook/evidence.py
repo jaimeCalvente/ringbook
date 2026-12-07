@@ -238,6 +238,29 @@ def check_choice(value, quote, spec):
     return option.value
 
 
+def identifier_form(text):
+    """The stored form of an identifier: capital letters and digits only ("hv-24 0117" is "HV240117")."""
+    return re.sub(r"[^0-9A-Z]", "", unicodedata.normalize("NFKC", str(text or "")).upper())
+
+
+def check_identifier(value, quote, spec):
+    """A serial number, customer number or fault code. Its letters and digits must be exactly those of a run of
+    whole words in the quote ("H V 24 0117" backs HV-24-0117), it must hold a digit, and it must match the
+    field's pattern if it has one. Number words ("zwei eins vier") are not read as digits."""
+    wanted = identifier_form(value)
+    if not wanted or not re.search(r"\d", wanted):
+        raise Rejected("an identifier needs at least one digit")
+    tokens = [identifier_form(token) for token in normalise(quote).split()]
+    found = any("".join(tokens[start:end]) == wanted
+                for start in range(len(tokens)) if tokens[start]
+                for end in range(start + 1, len(tokens) + 1))
+    if not found:
+        raise Rejected("the quote does not contain this identifier")
+    if spec.pattern and not re.fullmatch(spec.pattern, wanted):
+        raise Rejected("the identifier does not have the expected form")
+    return wanted
+
+
 def weekdays_named(quote_tokens):
     found = set()
     for token in quote_tokens:
@@ -443,6 +466,8 @@ def check_field(spec, proposal, transcript, profile, call_time, caller_number):
                 accepted = check_money(value, quote, profile)
             case "choice":
                 accepted = check_choice(value, quote, spec)
+            case "identifier":
+                accepted = check_identifier(value, quote, spec)
             case "date_window":
                 context = " ".join(transcript.context(part) for part in parts)
                 accepted = check_date_window(value, quote, profile, call_time, context)

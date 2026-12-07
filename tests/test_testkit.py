@@ -26,8 +26,7 @@ def test_every_script_covers_all_twelve_scenarios_and_names_the_businesss_own_fa
         assert f"`{scenario}`" in text
     assert len(testkit.SCENARIOS) == 12 and profile.business_name in text
     assert f"consent-form-{lang}.md" in text
-    for _, option in [(f.name, o) for f in profile.fields if f.type == "choice" for o in f.options[:1]]:
-        assert option.labels[lang] in text
+    assert testkit.item_text(profile, lang) in text  # the first option of the profile's first choice field
     first_hours = profile.hours_on(testkit.first_open_day(profile))[0]
     assert f"{first_hours[0].hour + 1}" in text
 

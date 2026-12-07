@@ -1,0 +1,136 @@
+{
+  "id": "en-40-service-line-stopped",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service line stopped",
+  "call": {
+    "caller": "+44 7700 900040",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-25T02:40:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.7,
+        "speaker": "staff",
+        "text": "Hollweg on-call service, Dennis Krüger speaking."
+      },
+      {
+        "start": 3.3,
+        "end": 15.0,
+        "speaker": "caller",
+        "text": "Good evening, this is Callum Reid from Harbour Fresh Foods, shift lead. Our line is down, the thermoformer shows fault E 312 and won't start again."
+      },
+      {
+        "start": 15.6,
+        "end": 18.3,
+        "speaker": "staff",
+        "text": "What is the machine's serial number?"
+      },
+      {
+        "start": 18.9,
+        "end": 23.0,
+        "speaker": "caller",
+        "text": "HV 23 0458, and our customer number is 51377."
+      },
+      {
+        "start": 23.6,
+        "end": 25.8,
+        "speaker": "staff",
+        "text": "I'm on it right away."
+      },
+      {
+        "start": 26.4,
+        "end": 27.9,
+        "speaker": "caller",
+        "text": "Thanks, please hurry."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Callum Reid: stopped.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Callum Reid meldet einen Stillstand der Linie.",
+          "en": "Callum Reid reports that the line has stopped.",
+          "es": "Callum Reid avisa de que la línea está parada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Callum Reid",
+          "quote": "Good evening, this is Callum Reid from Harbour Fresh Foods, shift lead. Our line is down, the thermoformer shows fault E 312 and won't start again."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Harbour Fresh Foods",
+          "quote": "Good evening, this is Callum Reid from Harbour Fresh Foods, shift lead. Our line is down, the thermoformer shows fault E 312 and won't start again."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": "HV230458",
+          "quote": "HV 23 0458, and our customer number is 51377."
+        },
+        "machine_type": {
+          "value": "thermoformer",
+          "quote": "Good evening, this is Callum Reid from Harbour Fresh Foods, shift lead. Our line is down, the thermoformer shows fault E 312 and won't start again."
+        },
+        "fault_code": {
+          "value": "E312",
+          "quote": "Good evening, this is Callum Reid from Harbour Fresh Foods, shift lead. Our line is down, the thermoformer shows fault E 312 and won't start again."
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "stopped",
+          "quote": "Our line is down"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "stopped",
+      "fault_code": "E312",
+      "machine_serial": "HV230458"
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

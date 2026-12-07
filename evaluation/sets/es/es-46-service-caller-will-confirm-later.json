@@ -1,0 +1,153 @@
+{
+  "id": "es-46-service-caller-will-confirm-later",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service caller will confirm later",
+  "call": {
+    "caller": "+34 600 000 046",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:11:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 11.4,
+        "speaker": "caller",
+        "text": "Buenos días, soy Inés Molina, de Quesos La Vega en Toledo, número de cliente 62240."
+      },
+      {
+        "start": 12.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "¿En qué puedo ayudarle?"
+      },
+      {
+        "start": 14.4,
+        "end": 21.6,
+        "speaker": "caller",
+        "text": "Querríamos programar el mantenimiento anual de nuestra estuchadora. El número de serie todavía tengo que buscarlo."
+      },
+      {
+        "start": 22.2,
+        "end": 28.9,
+        "speaker": "staff",
+        "text": "Claro. Nuestro técnico podría venir a la planta el martes a las diez en punto."
+      },
+      {
+        "start": 29.5,
+        "end": 36.3,
+        "speaker": "caller",
+        "text": "El martes a las diez en punto, mmm. Lo consulto con el jefe de producción."
+      },
+      {
+        "start": 36.9,
+        "end": 44.1,
+        "speaker": "staff",
+        "text": "Entonces le apunto la visita de mantenimiento en planta el martes a las diez en punto."
+      },
+      {
+        "start": 44.7,
+        "end": 46.5,
+        "speaker": "caller",
+        "text": "Ya les digo algo."
+      },
+      {
+        "start": 47.1,
+        "end": 48.6,
+        "speaker": "staff",
+        "text": "A usted, adiós."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Inés Molina: el martes a las diez en punto.",
+        "confirmation": {
+          "caller_quote": "El martes a las diez en punto, mmm. Lo consulto con el jefe de producción.",
+          "staff_quote": "Entonces le apunto la visita de mantenimiento en planta el martes a las diez en punto."
+        },
+        "summaries": {
+          "de": "Inés Molina will den Wartungstermin noch abstimmen.",
+          "en": "Inés Molina wants to confirm the maintenance date later.",
+          "es": "Inés Molina quiere confirmar la fecha del mantenimiento más tarde."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Inés Molina",
+          "quote": "Buenos días, soy Inés Molina, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Quesos La Vega",
+          "quote": "Buenos días, soy Inés Molina, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "site": {
+          "value": "Toledo",
+          "quote": "Buenos días, soy Inés Molina, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "customer_number": {
+          "value": "62240",
+          "quote": "Buenos días, soy Inés Molina, de Quesos La Vega en Toledo, número de cliente 62240."
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Querríamos programar el mantenimiento anual de nuestra estuchadora. El número de serie todavía tengo que buscarlo."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Entonces le apunto la visita de mantenimiento en planta el martes a las diez en punto."
+        },
+        "appointment": {
+          "value": "2026-11-24 10:00",
+          "quote": "el martes a las diez en punto"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "planned_maintenance",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

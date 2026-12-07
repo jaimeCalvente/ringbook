@@ -1,0 +1,167 @@
+{
+  "id": "es-37-service-planned-maintenance",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service planned maintenance",
+  "call": {
+    "caller": "+34 600 000 037",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:47:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 11.4,
+        "speaker": "caller",
+        "text": "Buenos días, soy Lucía Navarro, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+      },
+      {
+        "start": 12.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "¿En qué puedo ayudarle?"
+      },
+      {
+        "start": 14.4,
+        "end": 21.6,
+        "speaker": "caller",
+        "text": "Querríamos programar el mantenimiento anual de nuestra termoformadora. El número de serie es HV 24 0117."
+      },
+      {
+        "start": 22.2,
+        "end": 28.9,
+        "speaker": "staff",
+        "text": "Claro. Nuestro técnico podría venir a la planta el martes a las diez y media."
+      },
+      {
+        "start": 29.5,
+        "end": 34.0,
+        "speaker": "caller",
+        "text": "El martes a las diez y media, nos va bien."
+      },
+      {
+        "start": 34.6,
+        "end": 41.9,
+        "speaker": "staff",
+        "text": "Entonces le apunto la visita de mantenimiento en planta el martes a las diez y media."
+      },
+      {
+        "start": 42.4,
+        "end": 44.2,
+        "speaker": "caller",
+        "text": "Sí, perfecto, muchas gracias."
+      },
+      {
+        "start": 44.8,
+        "end": 46.3,
+        "speaker": "staff",
+        "text": "A usted, adiós."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Lucía Navarro: el martes a las diez y media.",
+        "confirmation": {
+          "caller_quote": "Sí, perfecto, muchas gracias.",
+          "staff_quote": "Entonces le apunto la visita de mantenimiento en planta el martes a las diez y media."
+        },
+        "summaries": {
+          "de": "Lucía Navarro plant eine Wartung.",
+          "en": "Lucía Navarro plans a maintenance visit.",
+          "es": "Lucía Navarro planifica un mantenimiento."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Lucía Navarro",
+          "quote": "Buenos días, soy Lucía Navarro, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Embutidos Sierra Alta",
+          "quote": "Buenos días, soy Lucía Navarro, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "site": {
+          "value": "Murcia",
+          "quote": "Buenos días, soy Lucía Navarro, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "customer_number": {
+          "value": "62015",
+          "quote": "Buenos días, soy Lucía Navarro, de Embutidos Sierra Alta en Murcia, número de cliente 62015."
+        },
+        "machine_serial": {
+          "value": "HV240117",
+          "quote": "Querríamos programar el mantenimiento anual de nuestra termoformadora. El número de serie es HV 24 0117."
+        },
+        "machine_type": {
+          "value": "thermoformer",
+          "quote": "Querríamos programar el mantenimiento anual de nuestra termoformadora. El número de serie es HV 24 0117."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Entonces le apunto la visita de mantenimiento en planta el martes a las diez y media."
+        },
+        "appointment": {
+          "value": "2026-11-24 10:30",
+          "quote": "el martes a las diez y media"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "planned_maintenance",
+    "outcome": "booked",
+    "fields": {
+      "name": "Lucía Navarro",
+      "phone": "+34600000037",
+      "company": "Embutidos Sierra Alta",
+      "site": "Murcia",
+      "customer_number": "62015",
+      "machine_type": "thermoformer",
+      "visit_type": "onsite",
+      "appointment": {
+        "date": "2026-11-24",
+        "start": "10:30",
+        "end": null
+      },
+      "machine_serial": "HV240117"
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

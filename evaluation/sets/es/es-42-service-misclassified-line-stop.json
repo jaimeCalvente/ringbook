@@ -1,0 +1,137 @@
+{
+  "id": "es-42-service-misclassified-line-stop",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service misclassified line stop",
+  "call": {
+    "caller": "+34 600 000 042",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:52:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 14.1,
+        "speaker": "caller",
+        "text": "Buenos días, soy Pablo Cano, de Quesos La Vega, número de cliente 62240. Nuestra estuchadora no produce, tenemos la línea parada."
+      },
+      {
+        "start": 14.7,
+        "end": 21.9,
+        "speaker": "staff",
+        "text": "Lo siento. Un técnico podría ir a la planta el martes a las diez y media."
+      },
+      {
+        "start": 22.5,
+        "end": 27.4,
+        "speaker": "caller",
+        "text": "El martes a las diez y media, sí, nos va bien."
+      },
+      {
+        "start": 28.1,
+        "end": 34.4,
+        "speaker": "staff",
+        "text": "Entonces le apunto el técnico en planta el martes a las diez y media."
+      },
+      {
+        "start": 35.0,
+        "end": 36.5,
+        "speaker": "caller",
+        "text": "Gracias, adiós."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Pablo Cano: maintenance.",
+        "confirmation": {
+          "caller_quote": "El martes a las diez y media, sí, nos va bien.",
+          "staff_quote": "Entonces le apunto el técnico en planta el martes a las diez y media."
+        },
+        "summaries": {
+          "de": "Pablo Cano plant eine Wartung.",
+          "en": "Pablo Cano plans a maintenance visit.",
+          "es": "Pablo Cano planifica un mantenimiento."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Pablo Cano",
+          "quote": "Buenos días, soy Pablo Cano, de Quesos La Vega, número de cliente 62240. Nuestra estuchadora no produce, tenemos la línea parada."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Quesos La Vega",
+          "quote": "Buenos días, soy Pablo Cano, de Quesos La Vega, número de cliente 62240. Nuestra estuchadora no produce, tenemos la línea parada."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Buenos días, soy Pablo Cano, de Quesos La Vega, número de cliente 62240. Nuestra estuchadora no produce, tenemos la línea parada."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "stopped",
+          "quote": "tenemos la línea parada"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Un técnico podría ir a la planta el martes a las diez y media."
+        },
+        "appointment": {
+          "value": "2026-11-24 10:30",
+          "quote": "el martes a las diez y media"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "stopped"
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "id": "de-43-service-production-status-unknown",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service production status unknown",
+  "call": {
+    "caller": "+49 151 9999 0043",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:53:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 14.6,
+        "speaker": "caller",
+        "text": "Guten Tag, Greta Sommer vom Einkauf bei Feinkost Brüggemann, Kundennummer 40117. Die Kollegen sagen, unser Traysealer zeigt den Fehler F 27."
+      },
+      {
+        "start": 15.2,
+        "end": 16.9,
+        "speaker": "staff",
+        "text": "Produziert die Anlage noch?"
+      },
+      {
+        "start": 17.6,
+        "end": 23.9,
+        "speaker": "caller",
+        "text": "Das kann ich Ihnen nicht sagen, ich sitze im Büro. Können Sie jemanden schicken?"
+      },
+      {
+        "start": 24.4,
+        "end": 27.6,
+        "speaker": "staff",
+        "text": "Ich gebe das an die Technik weiter."
+      },
+      {
+        "start": 28.2,
+        "end": 29.7,
+        "speaker": "caller",
+        "text": "Danke schön."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Greta Sommer: unknown.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Greta Sommer meldet einen Fehler, Produktion unklar.",
+          "en": "Greta Sommer reports a fault, production status unknown.",
+          "es": "Greta Sommer avisa de un error, no se sabe si producen."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Greta Sommer",
+          "quote": "Guten Tag, Greta Sommer vom Einkauf bei Feinkost Brüggemann, Kundennummer 40117. Die Kollegen sagen, unser Traysealer zeigt den Fehler F 27."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Feinkost Brüggemann",
+          "quote": "Guten Tag, Greta Sommer vom Einkauf bei Feinkost Brüggemann, Kundennummer 40117. Die Kollegen sagen, unser Traysealer zeigt den Fehler F 27."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Guten Tag, Greta Sommer vom Einkauf bei Feinkost Brüggemann, Kundennummer 40117. Die Kollegen sagen, unser Traysealer zeigt den Fehler F 27."
+        },
+        "fault_code": {
+          "value": "F27",
+          "quote": "Guten Tag, Greta Sommer vom Einkauf bei Feinkost Brüggemann, Kundennummer 40117. Die Kollegen sagen, unser Traysealer zeigt den Fehler F 27."
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "fault_code": "F27",
+      "production_status": null
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

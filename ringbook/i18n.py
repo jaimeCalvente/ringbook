@@ -124,6 +124,11 @@ def terms_for(profile, lang):
         terms[english_name(spec.name)] = spec.labels.get(lang) or english_name(spec.name)
     for name, spec in profile.call_types.items():
         terms[english_name(name)] = spec.labels.get(lang) or english_name(name)
+    if profile.service_line:
+        # Option values written into escalation reasons ("Production status is Stopped").
+        for name in profile.service_line.escalate_values:
+            for option in profile.field(name).options:
+                terms.setdefault(english_name(option.value), option.labels.get(lang) or option.label)
     for state in ("received", "stored", "transcribed", "classified", "extracted", "checked", "booked",
                   "needs_staff", "ignored", "failed"):
         terms[state.replace("_", " ")] = t(f"state.{state}", lang)

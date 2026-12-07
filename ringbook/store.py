@@ -93,7 +93,8 @@ CREATE TABLE IF NOT EXISTS twilio_pending (
     record INTEGER NOT NULL,
     created_at TEXT NOT NULL,
     consent TEXT,
-    outcome TEXT
+    outcome TEXT,
+    urgent INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS upload_signatures (
@@ -174,6 +175,7 @@ ADDED_COLUMNS = [
     ("calls", "language", "TEXT"),
     ("twilio_pending", "consent", "TEXT"),
     ("twilio_pending", "outcome", "TEXT"),
+    ("twilio_pending", "urgent", "INTEGER NOT NULL DEFAULT 0"),
 ]
 
 

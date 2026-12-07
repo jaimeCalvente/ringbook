@@ -1,0 +1,65 @@
+{
+  "id": "de-44-service-model-answers-other",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service model answers other",
+  "call": {
+    "caller": "+49 151 9999 0044",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-25T09:54:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 15.9,
+        "speaker": "caller",
+        "text": "Hallo, hier ist Nadine Fuchs von Molkerei Lindenhof. Seit dem Software-Update gestern macht unsere Maschine beim Siegeln ein komisches Geräusch. Können wir so weiterarbeiten?"
+      },
+      {
+        "start": 16.5,
+        "end": 21.4,
+        "speaker": "staff",
+        "text": "Das kann ich nicht beurteilen, ich gebe es an die Technik."
+      },
+      {
+        "start": 22.1,
+        "end": 23.6,
+        "speaker": "caller",
+        "text": "Gut, danke."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "other",
+        "summary": "Nadine Fuchs: noise.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Nadine Fuchs fragt nach einem Geräusch nach einem Update.",
+          "en": "Nadine Fuchs asks about a noise after an update.",
+          "es": "Nadine Fuchs pregunta por un ruido tras una actualización."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": null,
+    "outcome": "escalated",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

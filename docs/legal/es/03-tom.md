@@ -43,7 +43,7 @@ _Generado con `python -m ringbook.tom --write` a partir del código y de los per
 ## 6. Instrucciones y pruebas
 
 - Las instrucciones del responsable son el perfil (modo de grabación, plazos, enrutado de modelos, destino de las reservas) y las variables de entorno; la página de ajustes muestra lo que está vigente.
-- Pruebas automáticas y una evaluación con 108 llamadas sintéticas en tres idiomas se ejecutan en cada cambio; la evaluación simulada no puede hacer ninguna reserva falsa.
+- Pruebas automáticas y una evaluación con 144 llamadas sintéticas en tres idiomas se ejecutan en cada cambio; la evaluación simulada no puede hacer ninguna reserva falsa.
 - Formación del personal, compromisos de confidencialidad, acuerdo con los representantes de los trabajadores: [ABIERTO]
 
 ## 7. Configuración de los perfiles incluidos
@@ -56,6 +56,7 @@ _Generado con `python -m ringbook.tom --write` a partir del código y de los per
 | Clínica Dental Marqués Soler | 24 horas | 7 días | 90 días | 180 días |
 | Whitlock Hair | 48 horas | 14 días | 90 días | 365 días |
 | Kanzlei Albers Voss | 24 horas | 14 días | 60 días | 365 días |
+| Hollweg Verpackungsmaschinen | 72 horas | 30 días | 365 días | 730 días |
 
 ### Procesamiento por modelos de voz y de lenguaje
 
@@ -65,3 +66,4 @@ _Generado con `python -m ringbook.tom --write` a partir del código y de los per
 | Clínica Dental Marqués Soler | solo local (loopback y direcciones privadas) | ninguno |
 | Whitlock Hair | lista de servidores | `api.mistral.ai` |
 | Kanzlei Albers Voss | solo local (loopback y direcciones privadas) | ninguno |
+| Hollweg Verpackungsmaschinen | solo local (loopback y direcciones privadas) | ninguno |

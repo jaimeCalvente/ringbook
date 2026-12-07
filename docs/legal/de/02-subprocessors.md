@@ -20,6 +20,7 @@
 | Clínica Dental Marqués Soler | nur lokal (Loopback und private Adressen) | keine |
 | Whitlock Hair | Liste benannter Server | `api.mistral.ai` |
 | Kanzlei Albers Voss | nur lokal (Loopback und private Adressen) | keine |
+| Hollweg Verpackungsmaschinen | nur lokal (Loopback und private Adressen) | keine |
 <!-- /generated:routing -->
 
 Ein Server in der Tabelle erhält Anrufdaten nur, wenn auch die Umgebung ihn erlaubt (`RINGBOOK_PRIVACY_MODE`, `RINGBOOK_ALLOWED_MODEL_HOSTS`); es gilt jeweils die strengere Einstellung. Die Einstellungsseite listet jeden Server, der Anrufdaten erhält. Für jeden oben genannten Server: [OFFEN: Firma, Land, Vertrag, Übermittlungsgrundlage, ob der Anbieter Daten zum Training nutzt].

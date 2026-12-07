@@ -11,6 +11,7 @@ FORMATS = {
     "phone": "digits as said, for example 0151 9999 0311",
     "money": "the number only, for example 85 or 49.50",
     "choice": "one of: {options}",
+    "identifier": "the letters and digits as said, for example HV 24 0117",
     "date_window": "YYYY-MM-DD, or YYYY-MM-DD HH:MM for a start time, or YYYY-MM-DD HH:MM-HH:MM only if a "
                    "window was said; quote the words where the appointment was agreed, not where options were "
                    "offered",

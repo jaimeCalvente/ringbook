@@ -118,4 +118,32 @@ Diese Blöcke werden aus den Profilen erzeugt (`python -m ringbook.legal --write
 **SMS nach Mailbox-Nachricht (aus)**
 
 > Automatische Nachricht von Kanzlei Albers Voss: Danke für Ihre Nachricht, wir rufen Sie zurück.
+
+#### Hollweg Verpackungsmaschinen
+
+- **Aufzeichnung:** erst nach Einwilligung (Taste 1)
+
+**Einwilligungsansage**
+
+> Willkommen beim Service von Hollweg Verpackungsmaschinen. Dies ist eine automatische Ansage. Wenn Menschen verletzt sind oder es brennt, legen Sie bitte auf und rufen Sie zuerst den Notruf 112. Wir möchten dieses Gespräch aufzeichnen, damit wir Ihre Störungsmeldung richtig erfassen. Wenn Sie einverstanden sind, drücken Sie bitte jetzt die 1. Wenn nicht, bleiben Sie einfach dran.
+
+**Ansage bei Ablehnung**
+
+> Automatische Ansage: Dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt.
+
+**Ansage der Mailbox**
+
+> Dies ist eine automatische Ansage. Leider ist gerade niemand erreichbar. Wenn Menschen verletzt sind oder es brennt, rufen Sie bitte zuerst den Notruf 112. Bitte nennen Sie nach dem Signalton Ihren Namen, Ihre Firma, Ihre Kundennummer, die Seriennummer der Maschine, den Fehlercode und ob die Produktion steht. Ihre Nachricht wird gespeichert und an die Rufbereitschaft weitergegeben.
+
+**SMS mit Buchungslink (aus)**
+
+> Automatische Nachricht von Hollweg Service: Wir haben Ihren Anruf verpasst. Hier können Sie eine Meldung aufgeben:
+
+**SMS nach Mailbox-Nachricht (aus)**
+
+> Automatische Nachricht von Hollweg Service: Danke für Ihre Meldung, sie ist an die Rufbereitschaft gegangen.
+
+**Notfalltaste (Servicelinie)**
+
+> Wenn die Produktion steht oder die Sicherheit gefährdet ist, drücken Sie jetzt die 9. Sonst bleiben Sie dran.
 <!-- /generated:notice -->

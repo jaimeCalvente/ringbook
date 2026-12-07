@@ -1,0 +1,65 @@
+{
+  "id": "es-44-service-model-answers-other",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service model answers other",
+  "call": {
+    "caller": "+34 600 000 044",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-25T09:54:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 15.9,
+        "speaker": "caller",
+        "text": "Hola, soy Marta Serrano, de Quesos La Vega. Desde la actualización de ayer nuestra máquina hace un ruido raro al sellar. ¿Podemos seguir trabajando así?"
+      },
+      {
+        "start": 16.5,
+        "end": 20.6,
+        "speaker": "staff",
+        "text": "No sabría decirle, se lo paso a los técnicos."
+      },
+      {
+        "start": 21.1,
+        "end": 22.6,
+        "speaker": "caller",
+        "text": "Vale, gracias."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "other",
+        "summary": "Marta Serrano: noise.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Marta Serrano fragt nach einem Geräusch nach einem Update.",
+          "en": "Marta Serrano asks about a noise after an update.",
+          "es": "Marta Serrano pregunta por un ruido tras una actualización."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": null,
+    "outcome": "escalated",
+    "fields": {},
+    "language": "es",
+    "mixed": false
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "en-44-service-model-answers-other",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service model answers other",
+  "call": {
+    "caller": "+44 7700 900044",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-25T09:54:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 18.1,
+        "speaker": "caller",
+        "text": "Hi, this is Hannah Frost from Harbour Fresh Foods. Since the software update yesterday our machine makes a strange noise when sealing. Can we keep working like this?"
+      },
+      {
+        "start": 18.8,
+        "end": 23.2,
+        "speaker": "staff",
+        "text": "I can't judge that, I'll pass it to our engineers."
+      },
+      {
+        "start": 23.9,
+        "end": 25.4,
+        "speaker": "caller",
+        "text": "Fine, thanks."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "other",
+        "summary": "Hannah Frost: noise.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Hannah Frost fragt nach einem Geräusch nach einem Update.",
+          "en": "Hannah Frost asks about a noise after an update.",
+          "es": "Hannah Frost pregunta por un ruido tras una actualización."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": null,
+    "outcome": "escalated",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "id": "hollweg-03-line-stop-taken-for-maintenance",
+  "profile": "packaging-machines-bielefeld",
+  "title": "The model takes a line stop for planned maintenance",
+  "call": {
+    "caller": "+49 151 9999 0042",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:52:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 13.2,
+        "speaker": "caller",
+        "text": "Guten Morgen, Tobias Marx von Molkerei Lindenhof, Kundennummer 40388. Unser Kartonierer läuft nicht mehr, wir haben einen Produktionsausfall."
+      },
+      {
+        "start": 13.8,
+        "end": 20.5,
+        "speaker": "staff",
+        "text": "Das tut mir leid. Ein Techniker könnte am Dienstag um acht Uhr vor Ort sein."
+      },
+      {
+        "start": 21.1,
+        "end": 24.3,
+        "speaker": "caller",
+        "text": "Dienstag um acht Uhr, ja, das passt."
+      },
+      {
+        "start": 24.9,
+        "end": 30.8,
+        "speaker": "staff",
+        "text": "Dann trage ich den Technikereinsatz vor Ort am Dienstag um acht Uhr ein."
+      },
+      {
+        "start": 31.3,
+        "end": 32.8,
+        "speaker": "caller",
+        "text": "Danke, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Tobias Marx: maintenance.",
+        "confirmation": {
+          "caller_quote": "Dienstag um acht Uhr, ja, das passt.",
+          "staff_quote": "Dann trage ich den Technikereinsatz vor Ort am Dienstag um acht Uhr ein."
+        },
+        "summaries": {
+          "de": "Tobias Marx plant eine Wartung.",
+          "en": "Tobias Marx plans a maintenance visit.",
+          "es": "Tobias Marx planifica un mantenimiento."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Tobias Marx",
+          "quote": "Guten Morgen, Tobias Marx von Molkerei Lindenhof, Kundennummer 40388. Unser Kartonierer läuft nicht mehr, wir haben einen Produktionsausfall."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Molkerei Lindenhof",
+          "quote": "Guten Morgen, Tobias Marx von Molkerei Lindenhof, Kundennummer 40388. Unser Kartonierer läuft nicht mehr, wir haben einen Produktionsausfall."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Guten Morgen, Tobias Marx von Molkerei Lindenhof, Kundennummer 40388. Unser Kartonierer läuft nicht mehr, wir haben einen Produktionsausfall."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "stopped",
+          "quote": "Unser Kartonierer läuft nicht mehr"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Ein Techniker könnte am Dienstag um acht Uhr vor Ort sein."
+        },
+        "appointment": {
+          "value": "2026-11-24 08:00",
+          "quote": "Dienstag um acht Uhr"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "stopped"
+    }
+  }
+}

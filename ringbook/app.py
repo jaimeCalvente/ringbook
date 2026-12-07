@@ -32,7 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import health as health_report, i18n, staff as staff_actions, subjects
+from . import escalation, health as health_report, i18n, staff as staff_actions, subjects
 from .audit import audit, entries
 from .destinations.builtin import reveal_details, reveal_note
 from .evidence import Transcript
@@ -155,6 +155,11 @@ def create_app(settings=None, *, services=None, start_worker=True):
                     pipeline = workspace.pipeline(profile_id)
                     for call_id in pipeline.pending():
                         pipeline.run(call_id)
+                    services = workspace.get(profile_id)
+                    if services.profile.service_line:
+                        escalation.send_backups(services)
+                        if services.tickets:
+                            services.tickets.retry_failed()
                 if time.time() - last_retention >= RETENTION_INTERVAL:
                     for profile_id in workspace.profiles_with_calls():
                         purge(workspace.get(profile_id))
@@ -454,7 +459,18 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "has_audio": bool(row["audio_file"]),
             "has_transcript": bool(row["transcript_enc"]),
             "attempts": row["attempts"],
+            "escalation": escalation_info(row, lang),
         }
+
+    def escalation_info(row, lang):
+        """An escalated call's record for the desk: why, since when, and who took it."""
+        record = json.loads(row["meta"]).get("escalation")
+        if not record:
+            return None
+        lookup = terms(lang)
+        return {"reasons": [i18n.localize(r, lang, lookup) for r in record.get("reasons", [])],
+                "at": record.get("at") and local_time(record["at"]), "taken_by": record.get("taken_by"),
+                "taken_at": record.get("taken_at") and local_time(record["taken_at"])}
 
     def load_row(conn, call_id):
         row = conn.execute("SELECT * FROM calls WHERE id=? AND profile_id=?",
@@ -518,7 +534,9 @@ def create_app(settings=None, *, services=None, start_worker=True):
             rows = conn.execute(
                 "SELECT calls.*, alerts.reason AS alert_reason, alerts.created_at AS alerted_at FROM alerts"
                 " JOIN calls ON calls.id = alerts.call_id WHERE alerts.resolved_at IS NULL AND calls.profile_id=?"
-                " ORDER BY calls.started_at", (workspace.active_id,)).fetchall()
+                # Escalated calls first: they are the ones an on-call engineer has to act on now.
+                " ORDER BY json_extract(calls.meta, '$.escalation') IS NULL, calls.started_at",
+                (workspace.active_id,)).fetchall()
         return {"items": [{**call_summary(r, lang=user["language"]), "alert": loc(r["alert_reason"], user["language"]),
                            "alerted_at": r["alerted_at"]} for r in rows]}
 
@@ -544,6 +562,9 @@ def create_app(settings=None, *, services=None, start_worker=True):
         with connect(settings.db_path) as conn:
             row = load_row(conn, call_id)
             alert = conn.execute("SELECT * FROM alerts WHERE call_id=?", (call_id,)).fetchone()
+            on_call = [dict(r) for r in conn.execute(
+                "SELECT channel, status, detail, attempted_at FROM deliveries WHERE call_id=? AND channel LIKE"
+                " 'escalation%' ORDER BY attempted_at", (call_id,))]
             timeline = [dict(r) for r in conn.execute(
                 "SELECT state, at, actor FROM call_events WHERE call_id=? ORDER BY id", (call_id,))]
             history = [{**row, "at": local_time(row["at"])} for row in entries(conn, call_id=call_id)]
@@ -587,6 +608,11 @@ def create_app(settings=None, *, services=None, start_worker=True):
             "resolved_at": row["resolved_at"] and local_time(row["resolved_at"]),
             "audit": history,
             "can_book": bool(services.profile.book_on) and row["state"] == "needs_staff",
+            "can_take": (row["state"] == "needs_staff" and bool(escalation.reasons_of(meta))
+                         and not meta["escalation"].get("taken_by")),
+            # Who was alerted about an escalation, on which channel, and whether it went out (no addresses).
+            "on_call_alerts": [{"kind": d["channel"].split(":")[0], "channel": d["channel"].split(":")[1],
+                                "status": d["status"], "at": local_time(d["attempted_at"])} for d in on_call],
             "can_edit": row["state"] in {"needs_staff", "failed"},
             "retention": services.profile.retention.model_dump(),
             "models": model_info(),
@@ -651,6 +677,11 @@ def create_app(settings=None, *, services=None, start_worker=True):
     def resolve(call_id: str, payload: Resolution, user: Staff):
         guarded(staff_actions.resolve, own_call(call_id), call_id, user["username"], payload.resolution)
         return {"resolution": payload.resolution}
+
+    @app.post("/api/calls/{call_id}/take")
+    def take(call_id: str, user: Staff):
+        guarded(staff_actions.take, own_call(call_id), call_id, user["username"])
+        return {"taken_by": user["username"]}
 
     @app.post("/api/calls/{call_id}/retry")
     def retry(call_id: str, user: Staff):
@@ -840,6 +871,20 @@ def create_app(settings=None, *, services=None, start_worker=True):
         return twiml(twilio.after_consent(profile, settings.public_url, record,
                                           twilio.call_language(profile, params.get("From"))))
 
+    @app.post("/telephony/twilio/urgent")
+    async def twilio_urgent(request: Request):
+        """The answer to the urgent prompt of a service line: 9 rings the on-call engineer at once."""
+        params = await twilio_form(request)
+        profile = workspace.active.profile
+        call_sid = params.get("CallSid", "")
+        urgent = twilio.urgent_pressed(profile, params.get("Digits"))
+        with connect(settings.db_path, write=True) as conn:
+            pending = conn.execute("SELECT record FROM twilio_pending WHERE call_sid=?", (call_sid,)).fetchone()
+            if urgent:
+                conn.execute("UPDATE twilio_pending SET urgent=1 WHERE call_sid=?", (call_sid,))
+        return twiml(twilio.after_urgent(profile, settings.public_url, record=bool(pending and pending["record"]),
+                                         urgent=urgent))
+
     @app.post("/telephony/twilio/dial-status")
     async def twilio_dial_status(request: Request, tasks: BackgroundTasks):
         """The dialled leg ended. Unanswered calls get a callback item and the voicemail prompt; answered
@@ -897,9 +942,10 @@ def create_app(settings=None, *, services=None, start_worker=True):
             caller=services.vault.decrypt_text(pending["caller_enc"]) if pending else None,
             called=pending["called_number"] if pending else None, started_at=started,
             duration=int(params.get("RecordingDuration") or 0),
-            meta={"recording_sid": params.get("RecordingSid"), "recording_url": params.get("RecordingUrl"),
-                  "dual_channel": params.get("RecordingChannels") == "2",
-                  "recording_basis": recording_basis(pending)},
+            meta=missed.urgent_meta({"recording_sid": params.get("RecordingSid"),
+                                     "recording_url": params.get("RecordingUrl"),
+                                     "dual_channel": params.get("RecordingChannels") == "2",
+                                     "recording_basis": recording_basis(pending)}, pending),
         )
         if pending:
             with connect(settings.db_path, write=True) as conn:

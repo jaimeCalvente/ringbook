@@ -7,6 +7,11 @@ Each recipient gets the alert in their own language (profile notifications.email
 {address, language}); the chat webhook uses the profile's first language. The kinds are: a call that needs
 attention, a callback to make, a caller who declined recording, a voicemail, a call that failed and (when the
 profile asks for it) every booking made on its own.
+
+On a service line, escalated calls also go to the on-call engineer (escalation alerts): a short one straight after
+transcription when urgent words were heard, the full one with the machine and fault details once they are checked,
+and one to the backup list when nobody has taken the call in time. They never carry the caller's name, number or
+words; only values the checks accepted, and only when the profile allows details.
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ from email.message import EmailMessage
 import httpx
 
 from . import i18n
+from .escalation import reasons_of
 from .store import connect, now_iso
 
 log = logging.getLogger("ringbook.notify")
@@ -38,10 +44,16 @@ def alert_kind(row):
     return "attention"
 
 
+ESCALATION_KINDS = ("escalation_early", "escalation", "escalation_backup")
+# Never in an alert, whatever the profile says: who called and how to reach them, and where they live.
+PRIVATE_TYPES = {"phone", "address", "date_window"}
+
+
 class Notifier:
-    def __init__(self, settings, profile, *, transport=None):
+    def __init__(self, settings, profile, *, transport=None, vault=None):
         self.settings = settings
         self.profile = profile
+        self.vault = vault
         self.client = httpx.Client(timeout=10, transport=transport, follow_redirects=False)
 
     def channels(self):
@@ -134,6 +146,83 @@ class Notifier:
                     " attempted_at=excluded.attempted_at",
                     (call_id, prefix + channel, status, detail, now_iso()),
                 )
+
+    # On-call escalation ---------------------------------------------------------------------------------------
+
+    def escalation(self, call_id, kind="escalation"):
+        """Alert the on-call engineer (or the backup list) about an escalated call, once per recipient."""
+        line = self.profile.service_line
+        if not line or kind not in ESCALATION_KINDS:
+            return
+        group = line.backup if kind == "escalation_backup" else line.on_call
+        with connect(self.settings.db_path) as conn:
+            row = conn.execute("SELECT meta, started_at, extraction_enc FROM calls WHERE id=?", (call_id,)).fetchone()
+            sent = {r["channel"] for r in conn.execute(
+                "SELECT channel FROM deliveries WHERE call_id=? AND status='sent' AND channel LIKE ?",
+                (call_id, f"{kind}:%"))}
+        if row is None:
+            return
+        reasons = reasons_of(json.loads(row["meta"]))
+        details = self.alert_details(row) if kind != "escalation_early" and line.alert_details else {}
+        targets = []
+        if self.settings.smtp_host:
+            targets += [("email", n, address, lang)
+                        for n, (address, lang) in enumerate(self.profile.recipients("email", group))]
+        if self.sms_ready():
+            targets += [("sms", n, address, lang)
+                        for n, (address, lang) in enumerate(self.profile.recipients("sms", group))]
+        if group.chat_webhook and self.settings.chat_webhook_url:
+            targets.append(("chat", 0, None, self.profile.language))
+        for channel, number, address, lang in targets:
+            name = f"{kind}:{channel}:{number}"
+            if name in sent:
+                continue
+            subject, body, link = self.escalation_text(kind, call_id, reasons, details, row["started_at"], lang)
+            try:
+                if channel == "email":
+                    self._email(address, subject, body)
+                elif channel == "sms":
+                    self._sms(address, body)
+                else:
+                    self._chat(body, link)
+                status, detail = "sent", ""
+            except (OSError, smtplib.SMTPException, httpx.HTTPError) as error:
+                status, detail = "failed", type(error).__name__
+                log.warning("Escalation for call %s on %s failed: %s", call_id, channel, detail)
+            with connect(self.settings.db_path, write=True) as conn:
+                conn.execute(
+                    "INSERT INTO deliveries (call_id, channel, status, detail, attempted_at) VALUES (?, ?, ?, ?, ?)"
+                    " ON CONFLICT(call_id, channel) DO UPDATE SET status=excluded.status, detail=excluded.detail,"
+                    " attempted_at=excluded.attempted_at", (call_id, name, status, detail, now_iso()))
+
+    def alert_details(self, row):
+        """The accepted values an alert may show, by field name (never names, numbers, addresses or dates)."""
+        if self.vault is None:
+            return {}
+        fields = (self.vault.decrypt_json(row["extraction_enc"]) or {}).get("fields", {})
+        return {spec.name: fields[spec.name]["value"] for spec in self.profile.fields
+                if spec.name != "name" and spec.type not in PRIVATE_TYPES
+                and fields.get(spec.name, {}).get("status") == "accepted"}
+
+    def escalation_text(self, kind, call_id, reasons, details, started_at, lang):
+        """(subject, body, link) of an escalation alert in one language."""
+        link = f"{self.settings.public_url}/calls/{call_id}"
+        terms = i18n.terms_for(self.profile, lang)
+        headline = i18n.t(f"mail.headline.{kind}", lang)
+        name = self.profile.business_name
+        reason = "; ".join(i18n.localize(r, lang, terms) for r in reasons) or i18n.t("mail.headline.attention", lang)
+        lines = [i18n.t("mail.escalation_line", lang, business=name, headline=headline, reason=reason)]
+        for spec in self.profile.fields:
+            if spec.name not in details:
+                continue
+            value = details[spec.name]
+            option = next((o for o in spec.options if o.value == value), None)
+            shown = (option.labels.get(lang) or option.label) if option else value
+            lines.append(f"{spec.labels.get(lang) or spec.name}: {shown}")
+        when = datetime.fromisoformat(started_at).astimezone(self.profile.zone)
+        lines.append(i18n.t("mail.call_time", lang, time=f"{when:%Y-%m-%d %H:%M}"))
+        lines.append(i18n.t("mail.open_call", lang, link=link))
+        return i18n.t("mail.subject", lang, headline=headline, business=name), "\n".join(lines), link
 
     def _sms(self, to, body):
         """One text message through the Twilio Messages API (the account that carries the calls)."""

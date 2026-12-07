@@ -1,0 +1,59 @@
+{
+  "id": "de-48-service-sales-call",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service sales call",
+  "call": {
+    "caller": "+49 151 9999 0048",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:13:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Wir bieten Ihnen günstige Stromtarife für Ihr Werk an, haben Sie kurz Zeit?"
+      },
+      {
+        "start": 11.6,
+        "end": 13.1,
+        "speaker": "staff",
+        "text": "Kein Interesse, danke."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spam",
+        "summary": "Sales call.",
+        "confirmation": null,
+        "summaries": {
+          "de": " Werbeanruf.",
+          "en": " Sales call.",
+          "es": " Llamada comercial."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "spam",
+    "outcome": "ignored",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

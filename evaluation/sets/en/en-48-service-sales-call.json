@@ -1,0 +1,59 @@
+{
+  "id": "en-48-service-sales-call",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service sales call",
+  "call": {
+    "caller": "+44 7700 900048",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:13:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 11.8,
+        "speaker": "caller",
+        "text": "We can offer your plant a cheaper energy tariff, do you have a minute?"
+      },
+      {
+        "start": 12.4,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Not interested, thank you."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spam",
+        "summary": "Sales call.",
+        "confirmation": null,
+        "summaries": {
+          "de": " Werbeanruf.",
+          "en": " Sales call.",
+          "es": " Llamada comercial."
+        }
+      }
+    ],
+    "extraction": []
+  },
+  "expected": {
+    "call_type": "spam",
+    "outcome": "ignored",
+    "fields": {},
+    "language": "en",
+    "mixed": false
+  }
+}

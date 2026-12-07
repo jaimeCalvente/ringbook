@@ -1,0 +1,153 @@
+{
+  "id": "de-46-service-caller-will-confirm-later",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service caller will confirm later",
+  "call": {
+    "caller": "+49 151 9999 0046",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:11:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Ayla Demir von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+      },
+      {
+        "start": 11.6,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Was kann ich für Sie tun?"
+      },
+      {
+        "start": 14.9,
+        "end": 22.1,
+        "speaker": "caller",
+        "text": "Wir möchten die jährliche Wartung für unseren Kartonierer planen. Die Seriennummer suche ich Ihnen noch heraus."
+      },
+      {
+        "start": 22.7,
+        "end": 28.1,
+        "speaker": "staff",
+        "text": "Gern. Unser Techniker könnte am Dienstag um halb zehn vor Ort sein."
+      },
+      {
+        "start": 28.7,
+        "end": 34.5,
+        "speaker": "caller",
+        "text": "Dienstag um halb zehn, hm. Das muss ich erst mit unserer Produktionsleitung absprechen."
+      },
+      {
+        "start": 35.1,
+        "end": 41.0,
+        "speaker": "staff",
+        "text": "Dann plane ich den Wartungstermin vor Ort am Dienstag um halb zehn ein."
+      },
+      {
+        "start": 41.6,
+        "end": 43.4,
+        "speaker": "caller",
+        "text": "Ich melde mich dann."
+      },
+      {
+        "start": 44.0,
+        "end": 45.5,
+        "speaker": "staff",
+        "text": "Gern, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Ayla Demir: Dienstag um halb zehn.",
+        "confirmation": {
+          "caller_quote": "Dienstag um halb zehn, hm. Das muss ich erst mit unserer Produktionsleitung absprechen.",
+          "staff_quote": "Dann plane ich den Wartungstermin vor Ort am Dienstag um halb zehn ein."
+        },
+        "summaries": {
+          "de": "Ayla Demir will den Wartungstermin noch abstimmen.",
+          "en": "Ayla Demir wants to confirm the maintenance date later.",
+          "es": "Ayla Demir quiere confirmar la fecha del mantenimiento más tarde."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Ayla Demir",
+          "quote": "Guten Tag, hier ist Ayla Demir von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Molkerei Lindenhof",
+          "quote": "Guten Tag, hier ist Ayla Demir von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "site": {
+          "value": "Paderborn",
+          "quote": "Guten Tag, hier ist Ayla Demir von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "customer_number": {
+          "value": "40388",
+          "quote": "Guten Tag, hier ist Ayla Demir von Molkerei Lindenhof in Paderborn, Kundennummer 40388."
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Wir möchten die jährliche Wartung für unseren Kartonierer planen. Die Seriennummer suche ich Ihnen noch heraus."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Dann plane ich den Wartungstermin vor Ort am Dienstag um halb zehn ein."
+        },
+        "appointment": {
+          "value": "2026-11-24 09:30",
+          "quote": "Dienstag um halb zehn"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "planned_maintenance",
+    "outcome": "needs_staff",
+    "fields": {},
+    "language": "de",
+    "mixed": false
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "id": "en-37-service-planned-maintenance",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service planned maintenance",
+  "call": {
+    "caller": "+44 7700 900037",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:47:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 11.4,
+        "speaker": "caller",
+        "text": "Hello, this is Megan Holt from Pennine Bakeries in Leeds, customer number 51204."
+      },
+      {
+        "start": 12.0,
+        "end": 13.8,
+        "speaker": "staff",
+        "text": "How can I help?"
+      },
+      {
+        "start": 14.4,
+        "end": 22.5,
+        "speaker": "caller",
+        "text": "We would like to plan the yearly maintenance for our thermoformer. The serial number is HV 24 0117."
+      },
+      {
+        "start": 23.1,
+        "end": 28.1,
+        "speaker": "staff",
+        "text": "Of course. Our engineer could be on site Tuesday at 9:30."
+      },
+      {
+        "start": 28.7,
+        "end": 31.8,
+        "speaker": "caller",
+        "text": "Tuesday at 9:30, that works for us."
+      },
+      {
+        "start": 32.4,
+        "end": 37.8,
+        "speaker": "staff",
+        "text": "Then I'll book the maintenance visit on site for Tuesday at 9:30."
+      },
+      {
+        "start": 38.4,
+        "end": 40.2,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 40.8,
+        "end": 42.3,
+        "speaker": "staff",
+        "text": "You're welcome, goodbye."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Megan Holt: Tuesday at 9:30.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Then I'll book the maintenance visit on site for Tuesday at 9:30."
+        },
+        "summaries": {
+          "de": "Megan Holt plant eine Wartung.",
+          "en": "Megan Holt plans a maintenance visit.",
+          "es": "Megan Holt planifica un mantenimiento."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Megan Holt",
+          "quote": "Hello, this is Megan Holt from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Pennine Bakeries",
+          "quote": "Hello, this is Megan Holt from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "site": {
+          "value": "Leeds",
+          "quote": "Hello, this is Megan Holt from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "customer_number": {
+          "value": "51204",
+          "quote": "Hello, this is Megan Holt from Pennine Bakeries in Leeds, customer number 51204."
+        },
+        "machine_serial": {
+          "value": "HV240117",
+          "quote": "We would like to plan the yearly maintenance for our thermoformer. The serial number is HV 24 0117."
+        },
+        "machine_type": {
+          "value": "thermoformer",
+          "quote": "We would like to plan the yearly maintenance for our thermoformer. The serial number is HV 24 0117."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Then I'll book the maintenance visit on site for Tuesday at 9:30."
+        },
+        "appointment": {
+          "value": "2026-11-24 09:30",
+          "quote": "Tuesday at 9:30"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "planned_maintenance",
+    "outcome": "booked",
+    "fields": {
+      "name": "Megan Holt",
+      "phone": "+447700900037",
+      "company": "Pennine Bakeries",
+      "site": "Leeds",
+      "customer_number": "51204",
+      "machine_type": "thermoformer",
+      "visit_type": "onsite",
+      "appointment": {
+        "date": "2026-11-24",
+        "start": "09:30",
+        "end": null
+      },
+      "machine_serial": "HV240117"
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

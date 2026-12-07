@@ -96,6 +96,8 @@ class Settings:
     twilio_api_base: str = "https://api.twilio.com"
     twilio_delete_recordings: bool = True
     webhook_secret: str = ""
+    ticket_webhook_url: str = ""
+    ticket_webhook_secret: str = ""
     smtp_host: str = ""
     smtp_port: int = 25
     smtp_user: str = ""
@@ -176,6 +178,8 @@ class Settings:
             "twilio_api_base": env("TWILIO_API_BASE", "https://api.twilio.com").rstrip("/"),
             "twilio_delete_recordings": env_flag("TWILIO_DELETE_RECORDINGS", "1"),
             "webhook_secret": env("WEBHOOK_SECRET"),
+            "ticket_webhook_url": env("TICKET_WEBHOOK_URL"),
+            "ticket_webhook_secret": env("TICKET_WEBHOOK_SECRET"),
             "smtp_host": env("SMTP_HOST"),
             "smtp_port": int(env("SMTP_PORT", "25")),
             "smtp_user": env("SMTP_USER"),

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime, timedelta
 
+from .. import escalation
 from ..pipeline import ingest
 from ..store import connect, now_iso
 
@@ -48,9 +49,18 @@ def missed_reason(status):
     return f"Missed call: nobody answered ({status}); callback needed"
 
 
+def urgent_meta(meta, pending):
+    """A caller who pressed the urgent key is escalated whatever happens next (a service line only)."""
+    if pending is not None and pending["urgent"]:
+        return escalation.merge(meta, [escalation.KEY])
+    return meta
+
+
 def missed_call(services, pipeline, params, status, pending=None):
+    meta = urgent_meta({"missed": status, "recording_basis": "none: nobody answered, no recording of the call"},
+                       pending)
     return inbox_item(services, pipeline, params, reason=missed_reason(status), call_type=CALLBACK, pending=pending,
-                      meta={"missed": status, "recording_basis": "none: nobody answered, no recording of the call"})
+                      meta=meta)
 
 
 def declined_recording(services, pipeline, params, pending):

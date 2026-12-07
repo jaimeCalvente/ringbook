@@ -1,0 +1,151 @@
+{
+  "id": "hollweg-04-date-not-confirmed",
+  "profile": "packaging-machines-bielefeld",
+  "title": "English customer will confirm the maintenance date later",
+  "call": {
+    "caller": "+44 7700 900046",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:11:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 11.8,
+        "speaker": "caller",
+        "text": "Hello, this is Sophie Marsh from Harbour Fresh Foods in Grimsby, customer number 51377."
+      },
+      {
+        "start": 12.4,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "How can I help?"
+      },
+      {
+        "start": 14.8,
+        "end": 23.9,
+        "speaker": "caller",
+        "text": "We would like to plan the yearly maintenance for our cartoner. I still have to look up the serial number."
+      },
+      {
+        "start": 24.4,
+        "end": 30.3,
+        "speaker": "staff",
+        "text": "Of course. Our engineer could be on site Tuesday at half past ten."
+      },
+      {
+        "start": 30.9,
+        "end": 37.2,
+        "speaker": "caller",
+        "text": "Tuesday at half past ten, hm. Let me check with our production manager first."
+      },
+      {
+        "start": 37.8,
+        "end": 44.1,
+        "speaker": "staff",
+        "text": "Then I'll book the maintenance visit on site for Tuesday at half past ten."
+      },
+      {
+        "start": 44.7,
+        "end": 46.9,
+        "speaker": "caller",
+        "text": "I'll get back to you."
+      },
+      {
+        "start": 47.5,
+        "end": 49.0,
+        "speaker": "staff",
+        "text": "You're welcome, goodbye."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Sophie Marsh: Tuesday at half past ten.",
+        "confirmation": {
+          "caller_quote": "Tuesday at half past ten, hm. Let me check with our production manager first.",
+          "staff_quote": "Then I'll book the maintenance visit on site for Tuesday at half past ten."
+        },
+        "summaries": {
+          "de": "Sophie Marsh will den Wartungstermin noch abstimmen.",
+          "en": "Sophie Marsh wants to confirm the maintenance date later.",
+          "es": "Sophie Marsh quiere confirmar la fecha del mantenimiento más tarde."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Sophie Marsh",
+          "quote": "Hello, this is Sophie Marsh from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Harbour Fresh Foods",
+          "quote": "Hello, this is Sophie Marsh from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "site": {
+          "value": "Grimsby",
+          "quote": "Hello, this is Sophie Marsh from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "customer_number": {
+          "value": "51377",
+          "quote": "Hello, this is Sophie Marsh from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "We would like to plan the yearly maintenance for our cartoner. I still have to look up the serial number."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Then I'll book the maintenance visit on site for Tuesday at half past ten."
+        },
+        "appointment": {
+          "value": "2026-11-24 10:30",
+          "quote": "Tuesday at half past ten"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "planned_maintenance",
+    "outcome": "needs_staff",
+    "fields": {}
+  }
+}

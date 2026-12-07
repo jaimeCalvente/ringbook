@@ -1,6 +1,6 @@
 # Writing a business profile
 
-A profile is one YAML file in `profiles/` that holds everything specific to one business. Ringbook loads it at start-up (`RINGBOOK_PROFILE=<file name without .yaml>` or a path) and refuses to start if anything in it is inconsistent, with a message that says what is wrong. The four examples are the best starting point: copy the one closest to the new business and change it.
+A profile is one YAML file in `profiles/` that holds everything specific to one business. Ringbook loads it at start-up (`RINGBOOK_PROFILE=<file name without .yaml>` or a path) and refuses to start if anything in it is inconsistent, with a message that says what is wrong. The five examples are the best starting point: copy the one closest to the new business and change it.
 
 ## The parts of a profile
 
@@ -118,6 +118,7 @@ fields:
 | `money` | The amount is a number in the quote. The currency follows the region. |
 | `choice` | One of the `options`, and the quote contains one of that option's `keywords` (a keyword also matches longer words that start with it, so `waschmaschine` matches `Waschmaschinen`). |
 | `date_window` | A future date inside opening hours that agrees with the weekday, "tomorrow", day and month or time in the quote. |
+| `identifier` | A serial number, customer number or fault code. It is stored as capital letters and digits only, must hold a digit, and must be exactly the letters and digits of a run of whole words in the quote ("HV 24 0117" backs `HV240117`, "HV 24 0118" does not). An optional `pattern` (a regular expression the whole value must match, such as `HV\d{6}`) catches values of the wrong form. Number words ("zwei eins vier") are not read as digits, so such a value is rejected. |
 
 A profile that books (non-empty `book_on`) must have required fields called `name` (text), `phone` (phone) and `appointment` (date_window). Other fields go into the booking's details. A required field that is missing or fails its check sends the call to staff; an optional one that fails is left blank with a note. Only make a field required if a booking is useless without it.
 
@@ -145,6 +146,39 @@ model_privacy:
 ```
 
 Keep retention as short as the business can manage: recordings for a few days at most, transcripts for weeks, call records for months. Transcripts cannot be kept longer than the call records. Secrets (webhook secrets, SMTP passwords, chat webhook URLs) belong in the environment, not in the profile.
+
+`telephony.after_hours_numbers` (optional) are rung instead of `staff_numbers` outside opening hours and on closed days, for example an on-call mobile.
+
+### Service line (optional)
+
+A machine builder's service department or a plant's maintenance team needs urgent calls to reach the on-call engineer at once. The optional `service_line` block switches this on; a profile without it behaves exactly as before. [`profiles/packaging-machines-bielefeld.yaml`](../profiles/packaging-machines-bielefeld.yaml) is the full example and [the design note](industrial-service-line.md) explains the reasoning.
+
+```yaml
+service_line:
+  escalate_types: [safety_incident]          # always escalated; such a type cannot also be in book_on
+  escalate_unclassified: true                # a call that fits no type, or an unusable model answer, escalates
+  triage_types: [machine_fault]              # the fault types the "must establish" rule applies to
+  escalate_values:                           # an accepted choice value that escalates, whatever the call type
+    production_status: [stopped]
+    safety: [hazard]
+  must_establish: [production_status]        # missing or rejected on a fault call: escalated
+  escalation_keywords: [stillstand, linie steht, verletzt, line is down, injured, línea parada, herido]
+  on_call:                                   # alerted by SMS and email (and chat if set), each once per call
+    sms_to: [{address: "+49 160 9999 0401", language: de}]
+    email_to: [{address: rufbereitschaft@example.test, language: de}]
+  backup:                                    # alerted when nobody pressed "I'm on it" in time
+    sms_to: [{address: "+49 160 9999 0409", language: de}]
+  backup_after_minutes: 15
+  alert_details: true                        # put accepted machine values in the alert (never name or number)
+  ticket:
+    webhook: true                            # RINGBOOK_TICKET_WEBHOOK_URL and _SECRET from the environment
+    email_to: [{address: service@example.test, language: de}]
+  urgent_key: true                           # "press 9" rings the on-call numbers during the call
+  urgent_prompt: {de: "...", en: "...", es: "..."}
+  urgent_numbers: []                         # default: telephony.after_hours_numbers
+```
+
+The keywords are checked in the caller's words right after transcription, before any model, so the first alert goes out even when the model is down. A single word matches whole words that start with it; several words match as a phrase. Keywords cannot read negation ("niemand ist verletzt" escalates too), and a lone word like "steht" would also match "steht nicht still", so prefer phrases. Escalation always wins over booking: an escalated call waits for staff with the reasons first, the on-call engineer gets an SMS and email with the accepted values and a link, and the service ticket (a signed `ticket.upsert` POST and/or an email) is written at each outcome and when someone takes the call. Validation refuses rules that name unknown call types, fields or options, an escalation type that is also bookable, an empty `on_call`, and an urgent key without prompts in all three languages or numbers to ring.
 
 ## Testing a new profile
 

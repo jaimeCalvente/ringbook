@@ -43,7 +43,7 @@ _Erzeugt mit `python -m ringbook.tom --write` aus dem Code und den Profilen; nic
 ## 6. Auftragskontrolle und Nachweise
 
 - Weisungen des Verantwortlichen stehen im Profil (Aufnahmemodus, Fristen, Modell-Routing, Ziel der Buchungen) und in den Umgebungsvariablen; die Einstellungsseite zeigt, was gilt.
-- Automatische Tests und eine Auswertung mit 108 synthetischen Anrufen in drei Sprachen laufen bei jeder Änderung; die Fake-Auswertung darf keine falsche Buchung erzeugen.
+- Automatische Tests und eine Auswertung mit 144 synthetischen Anrufen in drei Sprachen laufen bei jeder Änderung; die Fake-Auswertung darf keine falsche Buchung erzeugen.
 - Schulung des Personals, Verpflichtung zur Vertraulichkeit, Betriebsvereinbarung: [OFFEN]
 
 ## 7. Konfiguration der mitgelieferten Profile
@@ -56,6 +56,7 @@ _Erzeugt mit `python -m ringbook.tom --write` aus dem Code und den Profilen; nic
 | Clínica Dental Marqués Soler | 24 Stunden | 7 Tage | 90 Tage | 180 Tage |
 | Whitlock Hair | 48 Stunden | 14 Tage | 90 Tage | 365 Tage |
 | Kanzlei Albers Voss | 24 Stunden | 14 Tage | 60 Tage | 365 Tage |
+| Hollweg Verpackungsmaschinen | 72 Stunden | 30 Tage | 365 Tage | 730 Tage |
 
 ### Verarbeitung durch Sprach- und Sprachmodelle
 
@@ -65,3 +66,4 @@ _Erzeugt mit `python -m ringbook.tom --write` aus dem Code und den Profilen; nic
 | Clínica Dental Marqués Soler | nur lokal (Loopback und private Adressen) | keine |
 | Whitlock Hair | Liste benannter Server | `api.mistral.ai` |
 | Kanzlei Albers Voss | nur lokal (Loopback und private Adressen) | keine |
+| Hollweg Verpackungsmaschinen | nur lokal (Loopback und private Adressen) | keine |

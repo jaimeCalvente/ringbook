@@ -1,0 +1,169 @@
+{
+  "id": "en-38-service-fault-with-remote-session",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service fault with remote session",
+  "call": {
+    "caller": "+44 7700 900038",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:48:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 11.8,
+        "speaker": "caller",
+        "text": "Hello, this is Dylan Price from Harbour Fresh Foods in Grimsby, customer number 51377."
+      },
+      {
+        "start": 12.4,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "How can I help?"
+      },
+      {
+        "start": 14.8,
+        "end": 26.6,
+        "speaker": "caller",
+        "text": "Our tray sealer has shown fault E 214 since this morning, the seal is sometimes leaking. The line is still running, but we get more rejects."
+      },
+      {
+        "start": 27.1,
+        "end": 33.0,
+        "speaker": "staff",
+        "text": "Then we will connect by remote session. I could do Wednesday at 2pm."
+      },
+      {
+        "start": 33.6,
+        "end": 36.8,
+        "speaker": "caller",
+        "text": "Wednesday at 2pm, that works for us."
+      },
+      {
+        "start": 37.4,
+        "end": 41.9,
+        "speaker": "staff",
+        "text": "Good, I'll book the remote session for Wednesday at 2pm."
+      },
+      {
+        "start": 42.5,
+        "end": 44.2,
+        "speaker": "caller",
+        "text": "Yes, perfect, thank you."
+      },
+      {
+        "start": 44.9,
+        "end": 46.4,
+        "speaker": "staff",
+        "text": "You're welcome, goodbye."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Dylan Price: Wednesday at 2pm.",
+        "confirmation": {
+          "caller_quote": "Yes, perfect, thank you.",
+          "staff_quote": "Good, I'll book the remote session for Wednesday at 2pm."
+        },
+        "summaries": {
+          "de": "Dylan Price meldet eine Störung, Fernwartung vereinbart.",
+          "en": "Dylan Price reports a fault, remote session agreed.",
+          "es": "Dylan Price avisa de una avería, conexión remota acordada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Dylan Price",
+          "quote": "Hello, this is Dylan Price from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Harbour Fresh Foods",
+          "quote": "Hello, this is Dylan Price from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "site": {
+          "value": "Grimsby",
+          "quote": "Hello, this is Dylan Price from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "customer_number": {
+          "value": "51377",
+          "quote": "Hello, this is Dylan Price from Harbour Fresh Foods in Grimsby, customer number 51377."
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Our tray sealer has shown fault E 214 since this morning, the seal is sometimes leaking. The line is still running, but we get more rejects."
+        },
+        "fault_code": {
+          "value": "E214",
+          "quote": "Our tray sealer has shown fault E 214 since this morning, the seal is sometimes leaking. The line is still running, but we get more rejects."
+        },
+        "symptom": {
+          "value": "the seal is sometimes leaking",
+          "quote": "Our tray sealer has shown fault E 214 since this morning, the seal is sometimes leaking. The line is still running, but we get more rejects."
+        },
+        "production_status": {
+          "value": "running",
+          "quote": "The line is still running"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "remote",
+          "quote": "Good, I'll book the remote session for Wednesday at 2pm."
+        },
+        "appointment": {
+          "value": "2026-11-25 14:00",
+          "quote": "Wednesday at 2pm"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "booked",
+    "fields": {
+      "name": "Dylan Price",
+      "phone": "+447700900038",
+      "company": "Harbour Fresh Foods",
+      "site": "Grimsby",
+      "customer_number": "51377",
+      "machine_type": "tray_sealer",
+      "visit_type": "remote",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "14:00",
+        "end": null
+      },
+      "fault_code": "E214",
+      "symptom": "the seal is sometimes leaking",
+      "production_status": "running"
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

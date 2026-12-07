@@ -9,6 +9,9 @@ Protocol: every request is a POST with a JSON body {"action": ..., ...} and thes
     X-Ringbook-Timestamp   Unix time in seconds
     X-Ringbook-Signature   v1=hex(HMAC-SHA256(secret, timestamp + "." + body))
     Idempotency-Key         on writes; a repeated key must return the first answer
+
+The same receiver also takes a service line's tickets (action "ticket.upsert", sent to
+RINGBOOK_TICKET_WEBHOOK_URL and signed with RINGBOOK_TICKET_WEBHOOK_SECRET).
 """
 from __future__ import annotations
 
@@ -27,6 +30,7 @@ class Store:
         self.customers = {}
         self.bookings = {}
         self.notes = []
+        self.tickets = {}
         self.answers = {}
         self.lock = Lock()
 
@@ -68,6 +72,14 @@ class Store:
             return {"ok": True}
         if action == "booking.get":
             return {"booking": self.bookings.get(request["booking_id"])}
+        if action == "ticket.upsert":
+            # A service line's ticket: one per call, a new revision at each outcome. Keep the latest; a revision
+            # that arrives late (after a newer one) is acknowledged and ignored.
+            ticket = request["ticket"]
+            current = self.tickets.get(ticket["id"])
+            if current is None or ticket["revision"] > current["revision"]:
+                self.tickets[ticket["id"]] = ticket
+            return {"ok": True, "revision": self.tickets[ticket["id"]]["revision"]}
         return 400, {"detail": f"unknown action {action!r}"}
 
 

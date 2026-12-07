@@ -1,0 +1,167 @@
+{
+  "id": "de-47-service-invented-serial",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service invented serial",
+  "call": {
+    "caller": "+49 151 9999 0047",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:12:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Heiko Vogel von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+      },
+      {
+        "start": 11.6,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Was kann ich für Sie tun?"
+      },
+      {
+        "start": 14.9,
+        "end": 22.1,
+        "speaker": "caller",
+        "text": "Wir möchten die jährliche Wartung für unsere Schlauchbeutelmaschine planen. Die Seriennummer suche ich Ihnen noch heraus."
+      },
+      {
+        "start": 22.7,
+        "end": 28.1,
+        "speaker": "staff",
+        "text": "Gern. Unser Techniker könnte am Mittwoch um acht Uhr vor Ort sein."
+      },
+      {
+        "start": 28.7,
+        "end": 32.2,
+        "speaker": "caller",
+        "text": "Mittwoch um acht Uhr, das passt uns gut."
+      },
+      {
+        "start": 32.9,
+        "end": 38.7,
+        "speaker": "staff",
+        "text": "Dann plane ich den Wartungstermin vor Ort am Mittwoch um acht Uhr ein."
+      },
+      {
+        "start": 39.3,
+        "end": 41.1,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 41.7,
+        "end": 43.2,
+        "speaker": "staff",
+        "text": "Gern, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Heiko Vogel: Mittwoch um acht Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann plane ich den Wartungstermin vor Ort am Mittwoch um acht Uhr ein."
+        },
+        "summaries": {
+          "de": "Heiko Vogel plant eine Wartung.",
+          "en": "Heiko Vogel plans a maintenance visit.",
+          "es": "Heiko Vogel planifica un mantenimiento."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Heiko Vogel",
+          "quote": "Guten Tag, hier ist Heiko Vogel von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Feinkost Brüggemann",
+          "quote": "Guten Tag, hier ist Heiko Vogel von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "site": {
+          "value": "Gütersloh",
+          "quote": "Guten Tag, hier ist Heiko Vogel von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "customer_number": {
+          "value": "40117",
+          "quote": "Guten Tag, hier ist Heiko Vogel von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "machine_serial": {
+          "value": "HV240118",
+          "quote": "Wir möchten die jährliche Wartung für unsere Schlauchbeutelmaschine planen. Die Seriennummer suche ich Ihnen noch heraus."
+        },
+        "machine_type": {
+          "value": "flow_wrapper",
+          "quote": "Wir möchten die jährliche Wartung für unsere Schlauchbeutelmaschine planen. Die Seriennummer suche ich Ihnen noch heraus."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "Dann plane ich den Wartungstermin vor Ort am Mittwoch um acht Uhr ein."
+        },
+        "appointment": {
+          "value": "2026-11-25 08:00",
+          "quote": "Mittwoch um acht Uhr"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "planned_maintenance",
+    "outcome": "booked",
+    "fields": {
+      "name": "Heiko Vogel",
+      "phone": "+4915199990047",
+      "company": "Feinkost Brüggemann",
+      "site": "Gütersloh",
+      "customer_number": "40117",
+      "machine_type": "flow_wrapper",
+      "visit_type": "onsite",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "08:00",
+        "end": null
+      },
+      "machine_serial": null
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

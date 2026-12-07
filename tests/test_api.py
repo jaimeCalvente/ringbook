@@ -180,7 +180,7 @@ def test_demo_mode_switches_profile_and_keeps_each_businesses_calls_apart(client
     login(client)
     load_samples(client)
     profiles = client.get("/api/demo").json()["profiles"]
-    assert len(profiles) == 4
+    assert len(profiles) == 5
     assert client.post("/api/demo/profile", json={"profile": "dental-clinic-valencia"}).status_code == 200
     assert client.get("/api/calls").json()["calls"] == []
     assert len(load_samples(client)) == 4

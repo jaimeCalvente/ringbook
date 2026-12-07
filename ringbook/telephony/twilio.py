@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape, quoteattr
 
@@ -57,8 +58,21 @@ def say(profile, texts, language=None):
     return f"<Say language={quoteattr(SAY_LANGUAGES[language])}>{escape(text)}</Say>"
 
 
-def dial(profile, public_url, *, record):
-    numbers = "".join(f"<Number>{escape(n)}</Number>" for n in profile.telephony.staff_numbers)
+def numbers_now(profile, now=None):
+    """Who to ring: the staff numbers, or outside opening hours and on closed days the after-hours (on-call)
+    numbers when the profile has them."""
+    if profile.telephony.after_hours_numbers and not profile.is_open(now or datetime.now(UTC)):
+        return profile.telephony.after_hours_numbers
+    return profile.telephony.staff_numbers
+
+
+def urgent_numbers(profile):
+    line = profile.service_line
+    return (line.urgent_numbers if line else []) or profile.telephony.after_hours_numbers
+
+
+def dial(profile, public_url, *, record, numbers=None, now=None):
+    numbers = "".join(f"<Number>{escape(n)}</Number>" for n in (numbers or numbers_now(profile, now)))
     # The action URL is called when the dialled leg ends, whatever the result; that is how a call nobody
     # answered is noticed.
     action = quoteattr(f"{public_url}/telephony/twilio/dial-status")
@@ -74,15 +88,38 @@ def twiml(body):
     return f'<?xml version="1.0" encoding="UTF-8"?><Response>{body}</Response>'
 
 
+def connect_staff(profile, public_url, *, record, language=None):
+    """Ring staff, or on a service line with the urgent key first offer it: pressing 9 rings the on-call engineer
+    at once (handled by the urgent endpoint, which then dials)."""
+    line = profile.service_line
+    if line and line.urgent_key:
+        action = quoteattr(f"{public_url}/telephony/twilio/urgent")
+        prompt = say(profile, line.urgent_prompt, language)
+        return (f'<Gather numDigits="1" timeout="5" action={action}>{prompt}</Gather>'
+                f"<Redirect>{escape(public_url)}/telephony/twilio/urgent</Redirect>")
+    return dial(profile, public_url, record=record)
+
+
+def after_urgent(profile, public_url, *, record, urgent):
+    """After the urgent prompt: 9 rings the urgent (on-call) numbers, anything else the usual ones."""
+    return twiml(dial(profile, public_url, record=record, numbers=urgent_numbers(profile) if urgent else None))
+
+
+def urgent_pressed(profile, digits):
+    line = profile.service_line
+    return bool(line and line.urgent_key) and (digits or "").strip() == "9"
+
+
 def answer(profile, public_url, language=None):
     """TwiML for an incoming call, following the profile's recording mode."""
-    if not profile.telephony.staff_numbers:
+    if not (profile.telephony.staff_numbers or profile.telephony.after_hours_numbers):
         return twiml("<Hangup/>")
     mode = profile.recording.mode
     if mode == "off":
-        return twiml(dial(profile, public_url, record=False))
+        return twiml(connect_staff(profile, public_url, record=False, language=language))
     if mode == "announce":
-        return twiml(say(profile, profile.recording.announcement, language) + dial(profile, public_url, record=True))
+        return twiml(say(profile, profile.recording.announcement, language)
+                     + connect_staff(profile, public_url, record=True, language=language))
     action = quoteattr(f"{public_url}/telephony/twilio/consent")
     prompt = say(profile, profile.recording.consent_prompt, language)
     gather = f'<Gather numDigits="1" timeout="6" action={action}>{prompt}</Gather>'
@@ -102,7 +139,7 @@ def consent_decision(profile, digits):
 
 def after_consent(profile, public_url, record, language=None):
     notice = "" if record else say(profile, profile.recording.declined_notice, language)
-    return twiml(notice + dial(profile, public_url, record=record))
+    return twiml(notice + connect_staff(profile, public_url, record=record, language=language))
 
 
 def after_dial(profile, public_url, status, language=None):

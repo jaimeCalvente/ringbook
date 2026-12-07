@@ -19,6 +19,7 @@
 | Clínica Dental Marqués Soler | 24 hours | 7 days | 90 days | 180 days |
 | Whitlock Hair | 48 hours | 14 days | 90 days | 365 days |
 | Kanzlei Albers Voss | 24 hours | 14 days | 60 days | 365 days |
+| Hollweg Verpackungsmaschinen | 72 hours | 30 days | 365 days | 730 days |
 <!-- /generated:retention -->
 
 Backups are kept 30 days by default, so a deleted recording can still be in a backup for that long.

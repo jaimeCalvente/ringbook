@@ -118,4 +118,32 @@ Estos bloques se generan a partir de los perfiles (`python -m ringbook.legal --w
 **SMS tras mensaje de voz (desactivado)**
 
 > Mensaje automático de Kanzlei Albers Voss: gracias por su mensaje, le devolveremos la llamada.
+
+#### Hollweg Verpackungsmaschinen
+
+- **Grabación:** solo con consentimiento (pulsar 1)
+
+**Aviso de consentimiento**
+
+> Le atiende el servicio técnico de Hollweg Verpackungsmaschinen. Este es un mensaje automático. Si hay personas heridas o hay fuego, cuelgue y llame primero al 112. Nos gustaría grabar esta llamada para anotar correctamente su aviso. Si está de acuerdo, pulse 1 ahora. Si no, permanezca en línea.
+
+**Aviso si quien llama rechaza**
+
+> Mensaje automático: esta llamada no se grabará. Le pasamos ahora con Hollweg Verpackungsmaschinen.
+
+**Aviso del buzón de voz**
+
+> Este es un mensaje automático. Lo sentimos, ahora mismo no hay nadie disponible. Si hay personas heridas o hay fuego, llame primero al 112. Después de la señal, diga su nombre, su empresa, su número de cliente, el número de serie de la máquina, el código de error y si la producción está parada. Su mensaje se guardará y se lo pasaremos al técnico de guardia.
+
+**SMS con enlace de reserva (desactivado)**
+
+> Mensaje automático del servicio Hollweg: hemos perdido su llamada. Puede enviar un aviso aquí:
+
+**SMS tras mensaje de voz (desactivado)**
+
+> Mensaje automático del servicio Hollweg: gracias por su aviso, se ha enviado al técnico de guardia.
+
+**Tecla de urgencia (línea de servicio)**
+
+> Si la producción está parada o hay un riesgo para la seguridad, pulse 9 ahora. Si no, permanezca en línea.
 <!-- /generated:notice -->

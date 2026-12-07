@@ -118,4 +118,32 @@ These blocks are generated from the profiles (`python -m ringbook.legal --write`
 **Voicemail thank-you text (off)**
 
 > Automated message from Kanzlei Albers Voss: thank you for your message, we will call you back.
+
+#### Hollweg Verpackungsmaschinen
+
+- **Recording:** only after consent (press 1)
+
+**Consent prompt**
+
+> Welcome to Hollweg packaging machine service. This is an automated message. If anyone is hurt or there is a fire, please hang up and call the emergency number 112 first. We would like to record this call so that we note your report correctly. If you agree, please press 1 now. If not, just stay on the line.
+
+**Notice when the caller declines**
+
+> Automated message: this call will not be recorded. We are connecting you now.
+
+**Voicemail prompt**
+
+> This is an automated message. Sorry, nobody is available right now. If anyone is hurt or there is a fire, please call the emergency number 112 first. After the tone, please say your name, your company, your customer number, the machine's serial number, the fault code and whether production has stopped. Your message will be saved and passed to the on-call engineer.
+
+**Booking-link text (off)**
+
+> Automated message from Hollweg service: we missed your call. You can report a fault here:
+
+**Voicemail thank-you text (off)**
+
+> Automated message from Hollweg service: thank you for your report, it has gone to the on-call engineer.
+
+**Urgent key (service line)**
+
+> If production has stopped or safety is at risk, press 9 now. Otherwise, stay on the line.
 <!-- /generated:notice -->

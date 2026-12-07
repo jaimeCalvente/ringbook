@@ -1,0 +1,129 @@
+{
+  "id": "en-41-service-safety-incident",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service safety incident",
+  "call": {
+    "caller": "+44 7700 900041",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-26T23:15:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.7,
+        "speaker": "staff",
+        "text": "Hollweg on-call service, Dennis Krüger speaking."
+      },
+      {
+        "start": 3.3,
+        "end": 13.2,
+        "speaker": "caller",
+        "text": "This is Aisha Khan from Pennine Bakeries. One of our operators got his hand injured on the cartoner, the guard was bypassed."
+      },
+      {
+        "start": 13.8,
+        "end": 16.1,
+        "speaker": "staff",
+        "text": "Has the ambulance been called?"
+      },
+      {
+        "start": 16.7,
+        "end": 25.2,
+        "speaker": "caller",
+        "text": "Yes, the first aider is here and the machine is switched off. We need someone to look at it."
+      },
+      {
+        "start": 25.8,
+        "end": 28.5,
+        "speaker": "staff",
+        "text": "I'll pass this on straight away."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "safety_incident",
+        "summary": "Aisha Khan: safety.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Aisha Khan meldet einen Sicherheitsvorfall.",
+          "en": "Aisha Khan reports a safety incident.",
+          "es": "Aisha Khan avisa de un incidente de seguridad."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Aisha Khan",
+          "quote": "This is Aisha Khan from Pennine Bakeries. One of our operators got his hand injured on the cartoner, the guard was bypassed."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Pennine Bakeries",
+          "quote": "This is Aisha Khan from Pennine Bakeries. One of our operators got his hand injured on the cartoner, the guard was bypassed."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "This is Aisha Khan from Pennine Bakeries. One of our operators got his hand injured on the cartoner, the guard was bypassed."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": "hazard",
+          "quote": "This is Aisha Khan from Pennine Bakeries. One of our operators got his hand injured on the cartoner, the guard was bypassed."
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "safety_incident",
+    "outcome": "escalated",
+    "fields": {
+      "safety": "hazard",
+      "machine_type": "cartoner"
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

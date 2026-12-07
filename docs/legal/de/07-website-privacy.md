@@ -25,6 +25,7 @@
 | Clínica Dental Marqués Soler | 24 Stunden | 7 Tage | 90 Tage | 180 Tage |
 | Whitlock Hair | 48 Stunden | 14 Tage | 90 Tage | 365 Tage |
 | Kanzlei Albers Voss | 24 Stunden | 14 Tage | 60 Tage | 365 Tage |
+| Hollweg Verpackungsmaschinen | 72 Stunden | 30 Tage | 365 Tage | 730 Tage |
 <!-- /generated:retention -->
 
 Sicherungen werden standardmäßig 30 Tage aufbewahrt.

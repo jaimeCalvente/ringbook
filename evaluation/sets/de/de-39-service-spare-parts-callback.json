@@ -1,0 +1,167 @@
+{
+  "id": "de-39-service-spare-parts-callback",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service spare parts callback",
+  "call": {
+    "caller": "+49 151 9999 0039",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:49:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 10.9,
+        "speaker": "caller",
+        "text": "Guten Tag, hier ist Sabine Wolter von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+      },
+      {
+        "start": 11.6,
+        "end": 14.2,
+        "speaker": "staff",
+        "text": "Was kann ich für Sie tun?"
+      },
+      {
+        "start": 14.9,
+        "end": 22.1,
+        "speaker": "caller",
+        "text": "Wir brauchen neue Messer für unsere Schlauchbeutelmaschine, Seriennummer HV 22 0931, und hätten gern ein Angebot."
+      },
+      {
+        "start": 22.7,
+        "end": 28.5,
+        "speaker": "staff",
+        "text": "Das macht unser Ersatzteilverkauf. Ein Rückruf wäre am Mittwoch um 14 Uhr möglich."
+      },
+      {
+        "start": 29.1,
+        "end": 32.7,
+        "speaker": "caller",
+        "text": "Mittwoch um 14 Uhr, das passt uns gut."
+      },
+      {
+        "start": 33.3,
+        "end": 37.8,
+        "speaker": "staff",
+        "text": "Dann notiere ich den Rückruf am Mittwoch um 14 Uhr."
+      },
+      {
+        "start": 38.4,
+        "end": 40.2,
+        "speaker": "caller",
+        "text": "Ja, perfekt, vielen Dank."
+      },
+      {
+        "start": 40.8,
+        "end": 42.3,
+        "speaker": "staff",
+        "text": "Gern, auf Wiederhören."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "spare_parts",
+        "summary": "Sabine Wolter: Mittwoch um 14 Uhr.",
+        "confirmation": {
+          "caller_quote": "Ja, perfekt, vielen Dank.",
+          "staff_quote": "Dann notiere ich den Rückruf am Mittwoch um 14 Uhr."
+        },
+        "summaries": {
+          "de": "Sabine Wolter braucht Ersatzteile, Rückruf vereinbart.",
+          "en": "Sabine Wolter needs spare parts, callback agreed.",
+          "es": "Sabine Wolter necesita repuestos, llamada acordada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Sabine Wolter",
+          "quote": "Guten Tag, hier ist Sabine Wolter von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Feinkost Brüggemann",
+          "quote": "Guten Tag, hier ist Sabine Wolter von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "site": {
+          "value": "Gütersloh",
+          "quote": "Guten Tag, hier ist Sabine Wolter von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "customer_number": {
+          "value": "40117",
+          "quote": "Guten Tag, hier ist Sabine Wolter von Feinkost Brüggemann in Gütersloh, Kundennummer 40117."
+        },
+        "machine_serial": {
+          "value": "HV220931",
+          "quote": "Wir brauchen neue Messer für unsere Schlauchbeutelmaschine, Seriennummer HV 22 0931, und hätten gern ein Angebot."
+        },
+        "machine_type": {
+          "value": "flow_wrapper",
+          "quote": "Wir brauchen neue Messer für unsere Schlauchbeutelmaschine, Seriennummer HV 22 0931, und hätten gern ein Angebot."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "callback",
+          "quote": "Dann notiere ich den Rückruf am Mittwoch um 14 Uhr."
+        },
+        "appointment": {
+          "value": "2026-11-25 14:00",
+          "quote": "Mittwoch um 14 Uhr"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "spare_parts",
+    "outcome": "booked",
+    "fields": {
+      "name": "Sabine Wolter",
+      "phone": "+4915199990039",
+      "company": "Feinkost Brüggemann",
+      "site": "Gütersloh",
+      "customer_number": "40117",
+      "machine_type": "flow_wrapper",
+      "visit_type": "callback",
+      "appointment": {
+        "date": "2026-11-25",
+        "start": "14:00",
+        "end": null
+      },
+      "machine_serial": "HV220931"
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

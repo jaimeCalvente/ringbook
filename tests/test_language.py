@@ -83,7 +83,9 @@ def test_each_language_has_at_least_thirty_labelled_calls_covering_the_hard_case
                      "not a booking", "sales call", "hang up", "dialect booking", "code switching",
                      "caller speaks"):
             assert case in titles, (lang, case)
-        assert len({f["expected"]["outcome"] for f in fixtures.values()}) == 3  # booked, needs staff, ignored
+        assert {f["expected"]["outcome"] for f in fixtures.values()} == {"booked", "needs_staff", "escalated", "ignored"}
+        service = [f for f in fixtures.values() if f["profile"] == "packaging-machines-bielefeld"]
+        assert len(service) == 12 and sum(f["expected"]["outcome"] == "escalated" for f in service) == 6
 
 
 def test_the_fake_provider_makes_no_false_booking_in_any_language(evaluated):
@@ -95,6 +97,8 @@ def test_the_fake_provider_makes_no_false_booking_in_any_language(evaluated):
     assert summary["booking_precision"][0] == summary["booking_precision"][1] > 10
     assert summary["field_accuracy"][0] == summary["field_accuracy"][1]
     assert summary["duplicate_customers"] == 0
+    assert summary["escalations_missed"] == summary["escalations_unexpected"] == 0
+    assert summary["escalation_precision"] == (6, 6)
 
 
 def test_the_language_of_every_call_and_every_mixed_call_is_recognised(evaluated):

@@ -1,0 +1,135 @@
+{
+  "id": "es-43-service-production-status-unknown",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service production status unknown",
+  "call": {
+    "caller": "+34 600 000 043",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:53:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 16.4,
+        "speaker": "caller",
+        "text": "Buenos días, soy Carmen Ortiz, de compras de Embutidos Sierra Alta, número de cliente 62015. Los compañeros dicen que nuestra termoselladora marca el error F 27."
+      },
+      {
+        "start": 16.9,
+        "end": 18.8,
+        "speaker": "staff",
+        "text": "¿La máquina sigue produciendo?"
+      },
+      {
+        "start": 19.3,
+        "end": 24.3,
+        "speaker": "caller",
+        "text": "No sabría decirle, estoy en la oficina. ¿Pueden mandar a alguien?"
+      },
+      {
+        "start": 24.9,
+        "end": 27.6,
+        "speaker": "staff",
+        "text": "Se lo paso a los técnicos."
+      },
+      {
+        "start": 28.2,
+        "end": 29.7,
+        "speaker": "caller",
+        "text": "Muchas gracias."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Carmen Ortiz: unknown.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Carmen Ortiz meldet einen Fehler, Produktion unklar.",
+          "en": "Carmen Ortiz reports a fault, production status unknown.",
+          "es": "Carmen Ortiz avisa de un error, no se sabe si producen."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Carmen Ortiz",
+          "quote": "Buenos días, soy Carmen Ortiz, de compras de Embutidos Sierra Alta, número de cliente 62015. Los compañeros dicen que nuestra termoselladora marca el error F 27."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Embutidos Sierra Alta",
+          "quote": "Buenos días, soy Carmen Ortiz, de compras de Embutidos Sierra Alta, número de cliente 62015. Los compañeros dicen que nuestra termoselladora marca el error F 27."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Buenos días, soy Carmen Ortiz, de compras de Embutidos Sierra Alta, número de cliente 62015. Los compañeros dicen que nuestra termoselladora marca el error F 27."
+        },
+        "fault_code": {
+          "value": "F27",
+          "quote": "Buenos días, soy Carmen Ortiz, de compras de Embutidos Sierra Alta, número de cliente 62015. Los compañeros dicen que nuestra termoselladora marca el error F 27."
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "fault_code": "F27",
+      "production_status": null
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

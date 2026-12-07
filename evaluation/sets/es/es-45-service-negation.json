@@ -1,0 +1,123 @@
+{
+  "id": "es-45-service-negation",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service negation",
+  "call": {
+    "caller": "+34 600 000 045",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-26T09:10:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, servicio técnico, buenos días, le atiende Mareike."
+      },
+      {
+        "start": 4.6,
+        "end": 22.2,
+        "speaker": "caller",
+        "text": "Buenos días, soy Hugo Beltrán, de Embutidos Sierra Alta, número de cliente 62015. Tranquilos, no hay ningún herido y la línea sigue funcionando. Pero a nuestra termoselladora le falta desde esta mañana la tapa de la estación de sellado."
+      },
+      {
+        "start": 22.8,
+        "end": 26.9,
+        "speaker": "staff",
+        "text": "Gracias por avisar. Se lo paso a los técnicos."
+      },
+      {
+        "start": 27.4,
+        "end": 28.9,
+        "speaker": "caller",
+        "text": "Muchas gracias."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Hugo Beltrán: cover.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Hugo Beltrán meldet eine fehlende Abdeckung.",
+          "en": "Hugo Beltrán reports a missing cover.",
+          "es": "Hugo Beltrán avisa de que falta una tapa."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Hugo Beltrán",
+          "quote": "Buenos días, soy Hugo Beltrán, de Embutidos Sierra Alta, número de cliente 62015. Tranquilos, no hay ningún herido y la línea sigue funcionando. Pero a nuestra termoselladora le falta desde esta mañana la tapa de la estación de sellado."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Embutidos Sierra Alta",
+          "quote": "Buenos días, soy Hugo Beltrán, de Embutidos Sierra Alta, número de cliente 62015. Tranquilos, no hay ningún herido y la línea sigue funcionando. Pero a nuestra termoselladora le falta desde esta mañana la tapa de la estación de sellado."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Buenos días, soy Hugo Beltrán, de Embutidos Sierra Alta, número de cliente 62015. Tranquilos, no hay ningún herido y la línea sigue funcionando. Pero a nuestra termoselladora le falta desde esta mañana la tapa de la estación de sellado."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "running",
+          "quote": "la línea sigue funcionando"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "running",
+      "safety": null
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

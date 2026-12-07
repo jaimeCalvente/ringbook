@@ -1,0 +1,135 @@
+{
+  "id": "en-43-service-production-status-unknown",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service production status unknown",
+  "call": {
+    "caller": "+44 7700 900043",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-24T09:53:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 15.0,
+        "speaker": "caller",
+        "text": "Hello, Chloe Barrett from purchasing at Pennine Bakeries, customer number 51204. My colleagues say our tray sealer shows fault F 27."
+      },
+      {
+        "start": 15.6,
+        "end": 17.9,
+        "speaker": "staff",
+        "text": "Is the machine still producing?"
+      },
+      {
+        "start": 18.5,
+        "end": 23.9,
+        "speaker": "caller",
+        "text": "I couldn't tell you, I'm in the office. Can you send someone?"
+      },
+      {
+        "start": 24.5,
+        "end": 27.6,
+        "speaker": "staff",
+        "text": "I'll pass it on to our engineers."
+      },
+      {
+        "start": 28.2,
+        "end": 29.7,
+        "speaker": "caller",
+        "text": "Thank you."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Chloe Barrett: unknown.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Chloe Barrett meldet einen Fehler, Produktion unklar.",
+          "en": "Chloe Barrett reports a fault, production status unknown.",
+          "es": "Chloe Barrett avisa de un error, no se sabe si producen."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Chloe Barrett",
+          "quote": "Hello, Chloe Barrett from purchasing at Pennine Bakeries, customer number 51204. My colleagues say our tray sealer shows fault F 27."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Pennine Bakeries",
+          "quote": "Hello, Chloe Barrett from purchasing at Pennine Bakeries, customer number 51204. My colleagues say our tray sealer shows fault F 27."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Hello, Chloe Barrett from purchasing at Pennine Bakeries, customer number 51204. My colleagues say our tray sealer shows fault F 27."
+        },
+        "fault_code": {
+          "value": "F27",
+          "quote": "Hello, Chloe Barrett from purchasing at Pennine Bakeries, customer number 51204. My colleagues say our tray sealer shows fault F 27."
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "fault_code": "F27",
+      "production_status": null
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

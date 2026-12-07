@@ -1,0 +1,137 @@
+{
+  "id": "en-42-service-misclassified-line-stop",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service misclassified line stop",
+  "call": {
+    "caller": "+44 7700 900042",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-23T09:52:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "en",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 5.0,
+        "speaker": "staff",
+        "text": "Hollweg packaging machines, service desk, good morning, this is Mareike speaking."
+      },
+      {
+        "start": 5.5,
+        "end": 14.1,
+        "speaker": "caller",
+        "text": "Good morning, Ben Ashworth from Harbour Fresh Foods, customer number 51377. Our cartoner is not running, production is down."
+      },
+      {
+        "start": 14.7,
+        "end": 21.0,
+        "speaker": "staff",
+        "text": "I'm sorry to hear that. An engineer could be on site Tuesday at 9:30."
+      },
+      {
+        "start": 21.6,
+        "end": 24.3,
+        "speaker": "caller",
+        "text": "Tuesday at 9:30, yes, that works."
+      },
+      {
+        "start": 24.9,
+        "end": 29.8,
+        "speaker": "staff",
+        "text": "Then I'll book the engineer on site for Tuesday at 9:30."
+      },
+      {
+        "start": 30.4,
+        "end": 31.9,
+        "speaker": "caller",
+        "text": "Thanks, goodbye."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "planned_maintenance",
+        "summary": "Ben Ashworth: maintenance.",
+        "confirmation": {
+          "caller_quote": "Tuesday at 9:30, yes, that works.",
+          "staff_quote": "Then I'll book the engineer on site for Tuesday at 9:30."
+        },
+        "summaries": {
+          "de": "Ben Ashworth plant eine Wartung.",
+          "en": "Ben Ashworth plans a maintenance visit.",
+          "es": "Ben Ashworth planifica un mantenimiento."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Ben Ashworth",
+          "quote": "Good morning, Ben Ashworth from Harbour Fresh Foods, customer number 51377. Our cartoner is not running, production is down."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Harbour Fresh Foods",
+          "quote": "Good morning, Ben Ashworth from Harbour Fresh Foods, customer number 51377. Our cartoner is not running, production is down."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Good morning, Ben Ashworth from Harbour Fresh Foods, customer number 51377. Our cartoner is not running, production is down."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "stopped",
+          "quote": "Our cartoner is not running"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": "onsite",
+          "quote": "An engineer could be on site Tuesday at 9:30."
+        },
+        "appointment": {
+          "value": "2026-11-24 09:30",
+          "quote": "Tuesday at 9:30"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "stopped"
+    },
+    "language": "en",
+    "mixed": false
+  }
+}

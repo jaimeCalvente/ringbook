@@ -17,6 +17,7 @@ from .router import ChatClient, FakeChat, HostPolicy
 from .speech import FakeSpeech, FasterWhisperSpeech, OpenAICompatibleSpeech
 from .store import connect, migrate
 from .telephony.twilio import TwilioRecordings
+from .tickets import TicketSender
 
 
 def make_llm(endpoint, policy, fixtures, transport=None):
@@ -50,6 +51,8 @@ def build_services(settings=None, profile=None, *, llm=None, stt=None, destinati
     twilio = None
     if settings.twilio_account_sid and settings.twilio_auth_token:
         twilio = TwilioRecordings(settings, transport=transport)
+    notifier = Notifier(settings, profile, transport=transport, vault=vault)
+    tickets = TicketSender(settings, profile, vault, notifier, transport=transport) if profile.service_line else None
     return Services(
         settings=settings,
         profile=profile,
@@ -57,9 +60,10 @@ def build_services(settings=None, profile=None, *, llm=None, stt=None, destinati
         llm=llm or make_llm(settings.llm, policy, fixtures, transport),
         stt=stt or make_stt(settings.stt, policy, fixtures, transport),
         destination=destination or make_destination(profile, settings, settings.db_path, vault, transport),
-        notifier=Notifier(settings, profile, transport=transport),
+        notifier=notifier,
         policy=policy,
         twilio=twilio,
+        tickets=tickets,
         geocoder=geocoder or make_geocoder(settings.geocoder, demo=settings.demo, transport=transport),
     )
 

@@ -1,0 +1,129 @@
+{
+  "id": "es-41-service-safety-incident",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service safety incident",
+  "call": {
+    "caller": "+34 600 000 041",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-26T23:15:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "es",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "speaker": "staff",
+        "text": "Servicio de guardia de Hollweg, le atiende Dennis Krüger."
+      },
+      {
+        "start": 4.6,
+        "end": 15.4,
+        "speaker": "caller",
+        "text": "Soy Elena Ríos, de Embutidos Sierra Alta. Un operario se ha herido en la mano con la estuchadora, la puerta de protección estaba puenteada."
+      },
+      {
+        "start": 16.1,
+        "end": 18.3,
+        "speaker": "staff",
+        "text": "¿Han avisado a la ambulancia?"
+      },
+      {
+        "start": 18.9,
+        "end": 26.1,
+        "speaker": "caller",
+        "text": "Sí, ya está aquí el socorrista y la máquina está apagada. Necesitamos que alguien la revise."
+      },
+      {
+        "start": 26.7,
+        "end": 28.5,
+        "speaker": "staff",
+        "text": "Lo paso ahora mismo."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "safety_incident",
+        "summary": "Elena Ríos: safety.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Elena Ríos meldet einen Sicherheitsvorfall.",
+          "en": "Elena Ríos reports a safety incident.",
+          "es": "Elena Ríos avisa de un incidente de seguridad."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Elena Ríos",
+          "quote": "Soy Elena Ríos, de Embutidos Sierra Alta. Un operario se ha herido en la mano con la estuchadora, la puerta de protección estaba puenteada."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Embutidos Sierra Alta",
+          "quote": "Soy Elena Ríos, de Embutidos Sierra Alta. Un operario se ha herido en la mano con la estuchadora, la puerta de protección estaba puenteada."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "cartoner",
+          "quote": "Soy Elena Ríos, de Embutidos Sierra Alta. Un operario se ha herido en la mano con la estuchadora, la puerta de protección estaba puenteada."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": null,
+          "quote": null
+        },
+        "safety": {
+          "value": "hazard",
+          "quote": "Soy Elena Ríos, de Embutidos Sierra Alta. Un operario se ha herido en la mano con la estuchadora, la puerta de protección estaba puenteada."
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "safety_incident",
+    "outcome": "escalated",
+    "fields": {
+      "safety": "hazard",
+      "machine_type": "cartoner"
+    },
+    "language": "es",
+    "mixed": false
+  }
+}

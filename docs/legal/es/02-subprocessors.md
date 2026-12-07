@@ -20,6 +20,7 @@
 | Clínica Dental Marqués Soler | solo local (loopback y direcciones privadas) | ninguno |
 | Whitlock Hair | lista de servidores | `api.mistral.ai` |
 | Kanzlei Albers Voss | solo local (loopback y direcciones privadas) | ninguno |
+| Hollweg Verpackungsmaschinen | solo local (loopback y direcciones privadas) | ninguno |
 <!-- /generated:routing -->
 
 Un servidor de la tabla recibe datos de llamadas solo si el entorno también lo permite (`RINGBOOK_PRIVACY_MODE`, `RINGBOOK_ALLOWED_MODEL_HOSTS`); prevalece lo más estricto entre perfil y entorno. La página de ajustes lista cada servidor que recibe datos de llamadas. Para cada servidor citado: [ABIERTO: empresa, país, contrato, base de la transferencia, si el proveedor usa los datos para entrenar].

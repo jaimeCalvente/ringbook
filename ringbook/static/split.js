@@ -51,6 +51,11 @@ export function shortReason(info) {
 
 function summary(call) {
   const first = call.reason_info?.[0];
+  if (call.state === "needs_staff" && !call.resolution && call.escalation) {
+    const taken = call.escalation.taken_by;
+    return h("span", { class: `dot escalated${taken ? " taken" : ""}` },
+      taken ? t("ui.row.on_call_taken", { name: taken }) : t("ui.row.on_call"));
+  }
   if (call.state === "needs_staff" && !call.resolution) {
     return h("span", { class: "dot needs_staff" }, shortReason(first));
   }

@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import secrets
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import language as detection, prompts
+from . import escalation, language as detection, prompts
 from .destinations import CustomerConflict, DestinationError
 from .evidence import (
     CURRENCIES,
@@ -26,6 +27,7 @@ from .evidence import (
     check_confirmation,
     check_fields,
     field_label,
+    identifier_form,
     parse_amount,
     parse_window,
 )
@@ -59,6 +61,7 @@ class Services:
     policy: object
     twilio: object = None
     geocoder: object = None
+    tickets: object = None  # the service ticket sender of a service line (ringbook/tickets.py)
 
     @property
     def db(self):
@@ -244,9 +247,29 @@ class Pipeline:
             columns["call_type"] = "callback"
             if not reasons[0].startswith("Missed call"):
                 reasons = ["Missed call: nobody answered, a callback is needed", *reasons]
+        escalated = escalation.reasons_of(call.meta) if self.services.profile.service_line else []
+        if escalated:
+            # An escalated call says why first, whatever else holds it.
+            reasons = [*escalated, *[r for r in reasons if r not in escalated]]
         self.advance(call, "needs_staff", reasons=json.dumps(reasons), **columns)
         summary = reasons[0] if len(reasons) == 1 else f"{reasons[0]} (and {len(reasons) - 1} more)"
         self.services.notifier.alert(call.id, summary)
+        if escalated:
+            self.services.notifier.escalation(call.id)
+        self.send_ticket(call)
+
+    def escalate(self, call, reasons, *, early=False):
+        """Add reasons to the call's escalation record (a service line only). Returns whether the call is escalated."""
+        if not self.services.profile.service_line:
+            return False
+        if reasons:
+            self.record(call, meta=json.dumps(escalation.merge(call.meta, reasons, early=early)))
+        return bool(escalation.reasons_of(call.meta))
+
+    def send_ticket(self, call):
+        tickets = self.services.tickets
+        if tickets is not None and self.services.profile.service_line:
+            tickets.send(call.id)
 
     def ignore(self, call, reason, **columns):
         """Spam: keep only minimal metadata and delete audio and transcript now."""
@@ -324,8 +347,15 @@ class Pipeline:
         spoken = found["language"] or self.services.profile.language
         transcript = {"language": spoken, "stt_language": result.get("language"), "segments": segments}
         meta = {**call.meta, "languages_seen": found["languages"] or [spoken], "mixed_languages": found["mixed"]}
+        # A service line looks for urgent words before any model: an engineer is alerted even if the model is down.
+        words = escalation.urgent_words(self.services.profile, segments)
+        early = bool(words) and not escalation.reasons_of(meta)
+        if words:
+            meta = escalation.merge(meta, [escalation.WORDS.format(words=", ".join(words))], early=True)
         self.advance(call, "transcribed", transcript_enc=self.services.vault.encrypt_json(transcript),
                      language=spoken, meta=json.dumps(meta))
+        if early:
+            self.services.notifier.escalation(call.id, kind="escalation_early")
         if meta.get("voicemail"):
             # A thank-you in the language the message was left in (the profile decides whether to send one).
             self.services.notifier.sms_caller(call.id, call.caller, spoken, kind="voicemail_ack")
@@ -347,12 +377,17 @@ class Pipeline:
             raise Stop(str(error)) from None
         except ModelError as error:
             log.warning("Call %s: classification unusable (%s)", call.id, error)
+            self.escalate(call, escalation.by_type(profile, None, model_failed=True))
             self.to_staff(call, ["The model's classification could not be used"])
             return
         call_type = answer.call_type
         spec = profile.call_types.get(call_type)
         verdict = {"answer": answer.model_dump(), "confirmation_problem": None}
-        if call.meta.get("missed") and call_type not in profile.book_on:
+        escalated = self.escalate(call, escalation.by_type(profile, call_type))
+        # On a service line a voicemail about a fault is extracted like a call, so the alert and the ticket have
+        # the machine and fault details. It still cannot book: a voicemail has no agreement from staff.
+        detail_voicemail = bool(profile.service_line) and bool(spec) and spec.extract and not spec.ignore
+        if call.meta.get("missed") and call_type not in profile.book_on and not detail_voicemail:
             # A voicemail that is not a booking stays a callback for staff, with the summary for context. The
             # model calling it spam is not enough to drop a missed call (only blocked numbers are dropped, in code).
             reason = ("Voicemail left after a missed call: callback needed" if not (spec and spec.ignore) else
@@ -369,7 +404,10 @@ class Pipeline:
             "summary_enc": self.services.vault.encrypt_text(answer.summary),
             "classification_enc": self.services.vault.encrypt_json(verdict),
         }
-        if spec and spec.ignore:
+        if spec and spec.ignore and escalated:
+            # Urgent words or the urgent key outweigh the model's "spam": the call is kept and escalated.
+            self.to_staff(call, ["Classified as spam, but kept because the call was escalated"], **columns)
+        elif spec and spec.ignore:
             self.ignore(call, "Classified as spam", call_type=call_type)
         elif spec and (spec.extract or call_type in profile.book_on):
             self.advance(call, "classified", **columns)
@@ -390,6 +428,8 @@ class Pipeline:
             raise Stop(str(error)) from None
         except ModelError as error:
             log.warning("Call %s: extraction unusable (%s)", call.id, error)
+            # On a fault call nothing was established, so the must_establish rule escalates it.
+            self.escalate(call, escalation.by_fields(profile, call.call_type, {}))
             self.to_staff(call, ["The model's extraction could not be used"])
             return
         proposals = {name: (value.model_dump() if value else None) for name, value in answer}
@@ -408,14 +448,16 @@ class Pipeline:
         phone = fields.get("phone", {})
         if phone.get("status") == "accepted" and phone.get("value") != call.caller:
             columns["contact_hash"] = number_hash(self.services.settings.hash_key, phone["value"])
+        # Escalation wins over booking: an urgent call is never booked on its own, even with a date agreed.
+        escalated = self.escalate(call, escalation.by_fields(profile, call.call_type, results))
         if call.call_type not in profile.book_on:
             follow_up = f"{field_label_text(call.call_type)} to follow up (this business does not book from calls)"
             self.to_staff(call, [follow_up, *reasons], **columns)
             return
         if verdict.get("confirmation_problem"):
             reasons.insert(0, verdict["confirmation_problem"])
-        if reasons:
-            self.to_staff(call, reasons, **columns)
+        if reasons or escalated:
+            self.to_staff(call, reasons or ["Escalated, so not booked automatically"], **columns)
             return
         self.advance(call, "checked", **columns)
 
@@ -473,6 +515,7 @@ class Pipeline:
         self.advance(call, "booked", actor=actor or "ringbook", booked_by=actor or "ringbook", last_error=None)
         self.resolve_alert(call)
         self.services.notifier.booking(call.id, booking["starts_at"])
+        self.send_ticket(call)
         log.info("Call %s booked as %s", call.id, found["id"])
 
     def resolve_alert(self, call):
@@ -548,6 +591,11 @@ def check_staff_value(spec, value, profile):
             if value not in {o.value for o in spec.options}:
                 raise ValueError(f"{field_label(spec)}: not one of the options")
             return value
+        case "identifier":
+            text = identifier_form(value)
+            if not text or (spec.pattern and not re.fullmatch(spec.pattern, text)):
+                raise ValueError(f"{field_label(spec)}: not in the expected form")
+            return text
         case "date_window":
             if isinstance(value, dict):
                 value = " ".join(filter(None, [value.get("date"), "-".join(filter(None, [value.get("start"),

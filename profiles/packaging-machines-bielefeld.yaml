@@ -1,0 +1,307 @@
+# The service line of a packaging machine builder in Bielefeld (thermoformers, tray sealers, flow wrappers and
+# cartoners for food and consumer-goods plants in Germany, Spain and the UK). The service desk answers in working
+# hours; outside them the call rings the on-call engineer, and nobody answering means voicemail.
+# Routine calls (planned maintenance, a remote session for a fault while production runs, a spare-part callback)
+# are booked when both sides agreed. Urgent ones (line stopped, safety, anything that cannot be placed) are
+# escalated to the on-call engineer at once, by SMS and email, and never booked on their own.
+id: packaging-machines-bielefeld
+business_name: Hollweg Verpackungsmaschinen
+business_kind: machine builder service line
+business_kind_labels: {de: Maschinenbau-Service, en: machine builder service line, es: servicio técnico de maquinaria}
+languages: [de, en, es]
+timezone: Europe/Berlin
+phone_region: DE
+opening_hours:
+  # The service desk. Outside these hours calls ring telephony.after_hours_numbers (the on-call phone).
+  mon: ["07:00-17:00"]
+  tue: ["07:00-17:00"]
+  wed: ["07:00-17:00"]
+  thu: ["07:00-17:00"]
+  fri: ["07:00-15:00"]
+
+recording:
+  # Texts are drafts: the wording is fixed with a lawyer and lives here. Every text a caller hears says that it
+  # is an automated message, and the service line says to call the emergency number first.
+  mode: consent_first
+  consent_style: press_to_record
+  consent_prompt:
+    de: >-
+      Willkommen beim Service von Hollweg Verpackungsmaschinen. Dies ist eine automatische Ansage. Wenn Menschen
+      verletzt sind oder es brennt, legen Sie bitte auf und rufen Sie zuerst den Notruf 112. Wir möchten dieses
+      Gespräch aufzeichnen, damit wir Ihre Störungsmeldung richtig erfassen. Wenn Sie einverstanden sind, drücken
+      Sie bitte jetzt die 1. Wenn nicht, bleiben Sie einfach dran.
+    en: >-
+      Welcome to Hollweg packaging machine service. This is an automated message. If anyone is hurt or there is a
+      fire, please hang up and call the emergency number 112 first. We would like to record this call so that we
+      note your report correctly. If you agree, please press 1 now. If not, just stay on the line.
+    es: >-
+      Le atiende el servicio técnico de Hollweg Verpackungsmaschinen. Este es un mensaje automático. Si hay
+      personas heridas o hay fuego, cuelgue y llame primero al 112. Nos gustaría grabar esta llamada para anotar
+      correctamente su aviso. Si está de acuerdo, pulse 1 ahora. Si no, permanezca en línea.
+  declined_notice:
+    de: "Automatische Ansage: Dieses Gespräch wird nicht aufgezeichnet. Wir verbinden Sie jetzt."
+    en: "Automated message: this call will not be recorded. We are connecting you now."
+    es: "Mensaje automático: esta llamada no se grabará. Le pasamos ahora con Hollweg Verpackungsmaschinen."
+
+voicemail:
+  # Played when nobody answers. A voicemail about a fault is checked like a call: an urgent one is escalated to
+  # the on-call engineer at once, with the details the caller gave.
+  enabled: true
+  max_seconds: 180
+  prompt:
+    de: >-
+      Dies ist eine automatische Ansage. Leider ist gerade niemand erreichbar. Wenn Menschen verletzt sind oder
+      es brennt, rufen Sie bitte zuerst den Notruf 112. Bitte nennen Sie nach dem Signalton Ihren Namen, Ihre
+      Firma, Ihre Kundennummer, die Seriennummer der Maschine, den Fehlercode und ob die Produktion steht. Ihre
+      Nachricht wird gespeichert und an die Rufbereitschaft weitergegeben.
+    en: >-
+      This is an automated message. Sorry, nobody is available right now. If anyone is hurt or there is a fire,
+      please call the emergency number 112 first. After the tone, please say your name, your company, your
+      customer number, the machine's serial number, the fault code and whether production has stopped. Your
+      message will be saved and passed to the on-call engineer.
+    es: >-
+      Este es un mensaje automático. Lo sentimos, ahora mismo no hay nadie disponible. Si hay personas heridas o
+      hay fuego, llame primero al 112. Después de la señal, diga su nombre, su empresa, su número de cliente, el
+      número de serie de la máquina, el código de error y si la producción está parada. Su mensaje se guardará y
+      se lo pasaremos al técnico de guardia.
+
+missed_call:
+  # Off: a machine builder's service line does not send booking links.
+  sms_booking_link: false
+  booking_url: https://service.example.test/hollweg
+  sms_text:
+    de: "Automatische Nachricht von Hollweg Service: Wir haben Ihren Anruf verpasst. Hier können Sie eine Meldung aufgeben:"
+    en: "Automated message from Hollweg service: we missed your call. You can report a fault here:"
+    es: "Mensaje automático del servicio Hollweg: hemos perdido su llamada. Puede enviar un aviso aquí:"
+  sms_voicemail_ack: false
+  voicemail_ack_text:
+    de: "Automatische Nachricht von Hollweg Service: Danke für Ihre Meldung, sie ist an die Rufbereitschaft gegangen."
+    en: "Automated message from Hollweg service: thank you for your report, it has gone to the on-call engineer."
+    es: "Mensaje automático del servicio Hollweg: gracias por su aviso, se ha enviado al técnico de guardia."
+
+call_types:
+  machine_fault:
+    labels: {de: Störungsmeldung, en: Machine fault, es: Avería de máquina}
+    description: >-
+      A customer's technician, shift lead or operator reports a fault on one of our machines: it stops, shows an
+      error code, runs badly or produces rejects. A service visit or a remote session may be agreed.
+    extract: true
+  safety_incident:
+    labels: {de: Sicherheitsvorfall, en: Safety incident, es: Incidente de seguridad}
+    description: >-
+      Someone was hurt at or by a machine, or there is fire, smoke, an electrical hazard, or a guard door, an
+      emergency stop or a safety switch is broken, bridged or bypassed.
+    extract: true
+  planned_maintenance:
+    labels: {de: Wartungstermin, en: Planned maintenance, es: Mantenimiento programado}
+    description: >-
+      The caller wants to plan a maintenance, inspection or retrofit visit for a machine that is working, and a
+      date is discussed.
+    extract: true
+  spare_parts:
+    labels: {de: Ersatzteile, en: Spare parts, es: Repuestos}
+    description: >-
+      The caller wants spare or wear parts, or a quote for them, and a time for us to call back is discussed.
+    extract: true
+  existing_ticket:
+    labels: {de: Laufender Vorgang, en: Existing ticket, es: Incidencia abierta}
+    description: >-
+      The caller asks about something already under way: an open ticket, a visit already planned, a delivery
+      or an invoice.
+  spam:
+    labels: {de: Spam, en: Spam, es: Publicidad o spam}
+    description: Sales calls, recorded advertising, wrong numbers and silent calls.
+    ignore: true
+book_on: [machine_fault, planned_maintenance, spare_parts]
+
+fields:
+  - name: name
+    labels: {de: Name, en: Name, es: Nombre}
+    type: text
+    description: The caller's full name, or at least the surname.
+    required: true
+  - name: phone
+    labels: {de: Telefon, en: Phone, es: Teléfono}
+    type: phone
+    description: A number to call the caller back on.
+    required: true
+    caller_id_fallback: true
+  - name: company
+    labels: {de: Firma, en: Company, es: Empresa}
+    type: text
+    description: The customer's company, as the caller says it.
+    required: true
+  - name: site
+    labels: {de: Standort, en: Site, es: Planta}
+    type: text
+    description: The plant, town or site where the machine is.
+  - name: customer_number
+    labels: {de: Kundennummer, en: Customer number, es: Número de cliente}
+    type: identifier
+    description: Our customer number for the company, five digits.
+    pattern: "\\d{5}"
+  - name: machine_serial
+    labels: {de: Seriennummer, en: Serial number, es: Número de serie}
+    type: identifier
+    description: The machine's serial number from its type plate, HV and six digits.
+    pattern: "HV\\d{6}"
+  - name: machine_type
+    labels: {de: Maschinentyp, en: Machine type, es: Tipo de máquina}
+    type: choice
+    description: The kind of machine.
+    options:
+      - value: thermoformer
+        label: Tiefziehverpackungsmaschine
+        labels: {de: Tiefziehverpackungsmaschine, en: Thermoformer, es: Termoformadora}
+        keywords: [tiefzieh, thermoformer, thermoforming, termoformadora]
+      - value: tray_sealer
+        label: Traysealer
+        labels: {de: Traysealer, en: Tray sealer, es: Termoselladora}
+        keywords: [traysealer, schalenverschließ, siegelmaschine, tray sealer, sealer, termoselladora, selladora]
+      - value: flow_wrapper
+        label: Schlauchbeutelmaschine
+        labels: {de: Schlauchbeutelmaschine, en: Flow wrapper, es: Envasadora flow pack}
+        keywords: [schlauchbeutel, flowpack, flow wrapper, flow pack, flowpack, envasadora flow, flow-pack]
+      - value: cartoner
+        label: Kartonierer
+        labels: {de: Kartonierer, en: Cartoner, es: Estuchadora}
+        keywords: [kartonier, faltschachtel, cartoner, carton, estuchadora, encartonadora]
+  - name: fault_code
+    labels: {de: Fehlercode, en: Fault code, es: Código de error}
+    type: identifier
+    description: The error or fault code the machine shows, for example E 214.
+    pattern: "[A-Z]{0,2}\\d{2,4}"
+  - name: symptom
+    labels: {de: Fehlerbild, en: Symptom, es: Síntoma}
+    type: text
+    description: What the machine does wrong, in the caller's words.
+  - name: production_status
+    labels: {de: Produktion, en: Production, es: Producción}
+    type: choice
+    description: Whether production on that machine or line has stopped, runs reduced, or runs normally.
+    options:
+      - value: stopped
+        label: Steht
+        labels: {de: Steht, en: Stopped, es: Parada}
+        keywords: [stillstand, steht, stehen, läuft nicht mehr, produktion steht, stopped, down, standstill,
+                   not running, parada, parado, detenida, no produce]
+      - value: reduced
+        label: Eingeschränkt
+        labels: {de: Eingeschränkt, en: Reduced, es: Reducida}
+        keywords: [eingeschränkt, langsamer, gedrosselt, halbe geschwindigkeit, reduced, slower, half speed,
+                   reducida, más despacio, más lenta, a medio ritmo]
+      - value: running
+        label: Läuft
+        labels: {de: Läuft, en: Running, es: Funciona}
+        # Only phrases that say production goes on: "läuft" alone would also match "läuft nicht mehr".
+        keywords: [läuft noch, läuft weiter, läuft normal, produziert noch, produzieren weiter, still running,
+                   keeps running, running normally, still producing, sigue funcionando, sigue produciendo,
+                   sigue en marcha, seguimos produciendo]
+  - name: safety
+    labels: {de: Sicherheit, en: Safety, es: Seguridad}
+    type: choice
+    description: Set only if the caller reports a danger to people (injury, fire, smoke, electrical hazard, a guard or emergency stop that is broken or bypassed).
+    options:
+      - value: hazard
+        label: Gefahr
+        labels: {de: Gefahr, en: Hazard, es: Peligro}
+        keywords: [verletzt, verletzung, unfall, brand, brennt, feuer, rauch, qualm, stromschlag, not aus, notaus,
+                   schutztür, überbrückt, injured, injury, accident, fire, smoke, electric shock, emergency stop,
+                   guard, bypassed, bridged, herido, herida, accidente, incendio, fuego, humo, descarga,
+                   seta de emergencia, puenteado, puenteada, anulado]
+  - name: visit_type
+    labels: {de: Einsatzart, en: Visit type, es: Tipo de intervención}
+    type: choice
+    description: Whether the agreed appointment is a technician on site or a remote session.
+    options:
+      - value: onsite
+        label: Vor Ort
+        labels: {de: Vor Ort, en: On site, es: En planta}
+        keywords: [vor ort, techniker, vorbeikommen, wartung, on site, onsite, visit, engineer, maintenance,
+                   en planta, visita, técnico, tecnico, mantenimiento]
+      - value: remote
+        label: Fernwartung
+        labels: {de: Fernwartung, en: Remote session, es: Conexión remota}
+        keywords: [fernwartung, aufschalten, remote, dial in, connect, remoto, remota, conectar, conexión]
+      - value: callback
+        label: Rückruf
+        labels: {de: Rückruf, en: Callback, es: Llamada de vuelta}
+        keywords: [rückruf, zurückrufen, rufen sie zurück, call back, call you back, callback, llamar, llamamos,
+                   le llamo, devolver la llamada]
+  - name: appointment
+    labels: {de: Termin, en: Appointment, es: Cita}
+    type: date_window
+    description: The agreed visit, remote session or callback date and, if given, the time.
+    required: true
+
+service_line:
+  escalate_types: [safety_incident]
+  escalate_unclassified: true
+  triage_types: [machine_fault]
+  escalate_values:
+    production_status: [stopped]
+    safety: [hazard]
+  must_establish: [production_status]
+  # Checked in the caller's words right after transcription, before any model. One word matches whole words that
+  # start with it; several words match as a phrase. They cannot read negation: "nobody is hurt" escalates too.
+  escalation_keywords: [stillstand, steht still, linie steht, anlage steht, maschine steht, produktion steht,
+                        läuft nicht mehr, produktionsausfall, verletzt, verletzung, unfall, brand, brennt, feuer,
+                        rauch, raucht, qualm, not aus, notaus, stromschlag, überbrückt,
+                        production is down, line is down, line down, machine is down, line has stopped,
+                        standstill, not running, injured, injury, accident, fire, smoke, electric shock,
+                        emergency stop, bypassed, bridged,
+                        línea parada, producción parada, máquina parada, está parada, no produce, herido, herida,
+                        accidente, incendio, fuego, humo, descarga eléctrica, seta de emergencia, puenteado,
+                        puenteada]
+  on_call:
+    sms_to: [{address: "+49 160 9999 0401", language: de}]
+    email_to: [{address: rufbereitschaft@hollweg-verpackung.test, language: de}]
+  backup:
+    sms_to: [{address: "+49 160 9999 0409", language: de}]
+    email_to: [{address: serviceleitung@hollweg-verpackung.test, language: de}]
+  backup_after_minutes: 15
+  alert_details: true
+  ticket:
+    webhook: true
+    email_to: [{address: service@hollweg-verpackung.test, language: de}]
+  urgent_key: true
+  urgent_prompt:
+    de: "Wenn die Produktion steht oder die Sicherheit gefährdet ist, drücken Sie jetzt die 9. Sonst bleiben Sie dran."
+    en: "If production has stopped or safety is at risk, press 9 now. Otherwise, stay on the line."
+    es: "Si la producción está parada o hay un riesgo para la seguridad, pulse 9 ahora. Si no, permanezca en línea."
+
+destination:
+  type: builtin
+  default_duration_minutes: 120
+
+notifications:
+  email_to: [{address: service@hollweg-verpackung.test, language: de}]
+  chat_webhook: false
+
+public_holidays:
+  country: DE
+  subdiv: NW
+
+closures:
+  # The service desk's own closed days. The on-call line works on these days too. Check and extend every year.
+  - {date: 2026-12-24, reason: Heiligabend}
+  - {date: 2026-12-31, reason: Silvester}
+  - {date: 2027-12-24, reason: Heiligabend}
+  - {date: 2027-12-31, reason: Silvester}
+
+retention:
+  audio_hours: 72
+  transcript_days: 30
+  record_days: 365
+  jobboard_days: 730
+
+spam:
+  min_duration_seconds: 6
+  blocked_numbers: ["+49 521 9999 0999"]
+
+telephony:
+  staff_numbers: ["+49 521 9999 0101", "+49 521 9999 0102"]
+  after_hours_numbers: ["+49 160 9999 0401"]
+
+model_privacy:
+  mode: local_only

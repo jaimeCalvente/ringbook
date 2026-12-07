@@ -1,0 +1,123 @@
+{
+  "id": "de-45-service-negation",
+  "profile": "packaging-machines-bielefeld",
+  "title": "service negation",
+  "call": {
+    "caller": "+49 151 9999 0045",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-26T09:10:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 4.5,
+        "speaker": "staff",
+        "text": "Hollweg Verpackungsmaschinen, Service, guten Tag, Sie sprechen mit Mareike Schulte."
+      },
+      {
+        "start": 5.1,
+        "end": 18.6,
+        "speaker": "caller",
+        "text": "Guten Tag, Ralf Zimmer von Feinkost Brüggemann, Kundennummer 40117. Keine Sorge, niemand ist verletzt und die Linie läuft weiter. Aber an unserem Traysealer fehlt seit heute die Abdeckung der Siegelstation."
+      },
+      {
+        "start": 19.2,
+        "end": 24.1,
+        "speaker": "staff",
+        "text": "Gut, dass Sie anrufen. Ich gebe das an die Technik weiter."
+      },
+      {
+        "start": 24.8,
+        "end": 26.2,
+        "speaker": "caller",
+        "text": "Danke schön."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Ralf Zimmer: cover.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Ralf Zimmer meldet eine fehlende Abdeckung.",
+          "en": "Ralf Zimmer reports a missing cover.",
+          "es": "Ralf Zimmer avisa de que falta una tapa."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Ralf Zimmer",
+          "quote": "Guten Tag, Ralf Zimmer von Feinkost Brüggemann, Kundennummer 40117. Keine Sorge, niemand ist verletzt und die Linie läuft weiter. Aber an unserem Traysealer fehlt seit heute die Abdeckung der Siegelstation."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Feinkost Brüggemann",
+          "quote": "Guten Tag, Ralf Zimmer von Feinkost Brüggemann, Kundennummer 40117. Keine Sorge, niemand ist verletzt und die Linie läuft weiter. Aber an unserem Traysealer fehlt seit heute die Abdeckung der Siegelstation."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": null,
+          "quote": null
+        },
+        "machine_type": {
+          "value": "tray_sealer",
+          "quote": "Guten Tag, Ralf Zimmer von Feinkost Brüggemann, Kundennummer 40117. Keine Sorge, niemand ist verletzt und die Linie läuft weiter. Aber an unserem Traysealer fehlt seit heute die Abdeckung der Siegelstation."
+        },
+        "fault_code": {
+          "value": null,
+          "quote": null
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "running",
+          "quote": "die Linie läuft weiter"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "running",
+      "safety": null
+    },
+    "language": "de",
+    "mixed": false
+  }
+}

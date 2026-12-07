@@ -1,0 +1,134 @@
+{
+  "id": "hollweg-02-line-stopped",
+  "profile": "packaging-machines-bielefeld",
+  "title": "Line stopped at night, error code and serial given",
+  "call": {
+    "caller": "+49 151 9999 0040",
+    "called": "+49 521 9999 0100",
+    "started_at": "2026-11-25T02:40:00+01:00",
+    "duration_seconds": 90
+  },
+  "setup": {
+    "customers": []
+  },
+  "transcript": {
+    "language": "de",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 1.8,
+        "speaker": "staff",
+        "text": "Hollweg Rufbereitschaft, Dennis Krüger."
+      },
+      {
+        "start": 2.4,
+        "end": 13.2,
+        "speaker": "caller",
+        "text": "Guten Abend, hier ist Emre Kaya von Molkerei Lindenhof, Schichtleitung. Unsere Linie steht, die Tiefziehmaschine zeigt Fehler E 312 und fährt nicht mehr an."
+      },
+      {
+        "start": 13.8,
+        "end": 16.1,
+        "speaker": "staff",
+        "text": "Welche Seriennummer hat die Maschine?"
+      },
+      {
+        "start": 16.7,
+        "end": 20.3,
+        "speaker": "caller",
+        "text": "HV 23 0458, und unsere Kundennummer ist 40388."
+      },
+      {
+        "start": 20.9,
+        "end": 23.1,
+        "speaker": "staff",
+        "text": "Ich kümmere mich sofort darum."
+      },
+      {
+        "start": 23.7,
+        "end": 26.0,
+        "speaker": "caller",
+        "text": "Danke, bitte beeilen Sie sich."
+      }
+    ]
+  },
+  "responses": {
+    "classification": [
+      {
+        "call_type": "machine_fault",
+        "summary": "Emre Kaya: stopped.",
+        "confirmation": null,
+        "summaries": {
+          "de": "Emre Kaya meldet einen Stillstand der Linie.",
+          "en": "Emre Kaya reports that the line has stopped.",
+          "es": "Emre Kaya avisa de que la línea está parada."
+        }
+      }
+    ],
+    "extraction": [
+      {
+        "name": {
+          "value": "Emre Kaya",
+          "quote": "Guten Abend, hier ist Emre Kaya von Molkerei Lindenhof, Schichtleitung. Unsere Linie steht, die Tiefziehmaschine zeigt Fehler E 312 und fährt nicht mehr an."
+        },
+        "phone": {
+          "value": null,
+          "quote": null
+        },
+        "company": {
+          "value": "Molkerei Lindenhof",
+          "quote": "Guten Abend, hier ist Emre Kaya von Molkerei Lindenhof, Schichtleitung. Unsere Linie steht, die Tiefziehmaschine zeigt Fehler E 312 und fährt nicht mehr an."
+        },
+        "site": {
+          "value": null,
+          "quote": null
+        },
+        "customer_number": {
+          "value": null,
+          "quote": null
+        },
+        "machine_serial": {
+          "value": "HV230458",
+          "quote": "HV 23 0458, und unsere Kundennummer ist 40388."
+        },
+        "machine_type": {
+          "value": "thermoformer",
+          "quote": "Guten Abend, hier ist Emre Kaya von Molkerei Lindenhof, Schichtleitung. Unsere Linie steht, die Tiefziehmaschine zeigt Fehler E 312 und fährt nicht mehr an."
+        },
+        "fault_code": {
+          "value": "E312",
+          "quote": "Guten Abend, hier ist Emre Kaya von Molkerei Lindenhof, Schichtleitung. Unsere Linie steht, die Tiefziehmaschine zeigt Fehler E 312 und fährt nicht mehr an."
+        },
+        "symptom": {
+          "value": null,
+          "quote": null
+        },
+        "production_status": {
+          "value": "stopped",
+          "quote": "Unsere Linie steht"
+        },
+        "safety": {
+          "value": null,
+          "quote": null
+        },
+        "visit_type": {
+          "value": null,
+          "quote": null
+        },
+        "appointment": {
+          "value": null,
+          "quote": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "call_type": "machine_fault",
+    "outcome": "escalated",
+    "fields": {
+      "production_status": "stopped",
+      "fault_code": "E312",
+      "machine_serial": "HV230458"
+    }
+  }
+}

@@ -32,6 +32,8 @@ WORDS = {
     "booking_sms": {"de": "SMS mit Buchungslink (aus)", "en": "Booking-link text (off)", "es": "SMS con enlace de reserva (desactivado)"},
     "ack_sms": {"de": "SMS nach Mailbox-Nachricht (aus)", "en": "Voicemail thank-you text (off)",
                 "es": "SMS tras mensaje de voz (desactivado)"},
+    "urgent": {"de": "Notfalltaste (Servicelinie)", "en": "Urgent key (service line)",
+               "es": "Tecla de urgencia (línea de servicio)"},
     "audio": {"de": "Aufnahmen", "en": "Recordings", "es": "Grabaciones"},
     "transcripts": {"de": "Transkripte", "en": "Transcripts", "es": "Transcripciones"},
     "records": {"de": "Anrufdatensätze", "en": "Call records", "es": "Registros de llamadas"},
@@ -70,6 +72,8 @@ def render_notice(lang):
         rows = [("consent_prompt", profile.recording.consent_prompt), ("declined", profile.recording.declined_notice),
                 ("voicemail", profile.voicemail.prompt), ("booking_sms", profile.missed_call.sms_text),
                 ("ack_sms", profile.missed_call.voicemail_ack_text)]
+        if profile.service_line and profile.service_line.urgent_key:
+            rows.append(("urgent", profile.service_line.urgent_prompt))
         for key, texts in rows:
             lines += ["", f"**{w(key, lang)}**", "", quote(texts[lang])]
         lines.append("")

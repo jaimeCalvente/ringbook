@@ -9,10 +9,11 @@ def base():
     return yaml.safe_load((PROFILE_DIR / "hair-salon-manchester.yaml").read_text(encoding="utf-8"))
 
 
-def test_the_four_example_profiles_load():
+def test_the_five_example_profiles_load():
     profiles = all_profiles()
     assert set(profiles) == {"appliance-repair-berlin", "dental-clinic-valencia", "hair-salon-manchester",
-                             "law-firm-hamburg"}
+                             "law-firm-hamburg", "packaging-machines-bielefeld"}
+    assert [p.id for p in profiles.values() if p.service_line] == ["packaging-machines-bielefeld"]
     assert profiles["law-firm-hamburg"].book_on == []
     assert {p.language for p in profiles.values()} == {"de", "es", "en"}
 
